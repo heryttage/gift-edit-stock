@@ -180,7 +180,7 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:18px 18px 0 0
 </div>
 <div class="panel" id="teamPanel"><h2>Team · who has opened the app</h2><div id="team"></div></div>
 <div class="panel listwrap"><h2>Recent movements</h2><div class="tablewrap" id="recent"></div></div>
-<p class="subtle" style="text-align:center;margin:14px 0 4px">Recording as <b id="whoFoot"></b> · <a href="#" id="whoFootLink">change name</a></p>
+<p class="subtle" style="text-align:center;margin:14px 0 4px">Recording as <b id="whoFoot"></b> · <a href="#" id="whoFootLink">change name</a><span id="ownerLinks" style="display:none"> · <a href="#" id="signOutLink">sign out</a><a href="#" id="ownerSignInLink">owner sign-in</a></span></p>
 </section>
 <!-- INVENTORY -->
 <section id="tab-inventory" class="hidden">
@@ -272,12 +272,17 @@ dialog{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:18px 18px 0 0
 </dialog>
 <dialog id="dlgPin">
 <form method="dialog" id="formPin" autocomplete="off">
-<div class="dlg-head">Enter your PIN</div>
+<div class="dlg-head" id="pinHead">Enter your PIN</div>
 <div class="dlg-body">
+<div class="full" id="googleBox" style="display:none">
+<div id="googleBtn" style="display:flex;justify-content:center;min-height:44px"></div>
+<p class="subtle" style="text-align:center;margin:6px 0 0">Owner: sign in with your Google account.</p>
+<p class="subtle" style="text-align:center;margin:12px 0 2px">&mdash; or, for staff &mdash;</p>
+</div>
 <div class="full"><label>PIN / password</label><div class="pinwrap"><input id="pinInput" type="password" autocomplete="current-password" required><button type="button" class="eye" id="pinEye" aria-label="Show PIN" aria-pressed="false"></button></div></div>
 <div class="err" id="pinErr"></div>
 </div>
-<div class="dlg-foot"><button type="submit" class="btn primary">Open</button></div>
+<div class="dlg-foot"><button type="button" class="btn" id="pinClose" style="display:none">Close</button><button type="submit" class="btn primary">Open</button></div>
 </form>
 </dialog>
 <div id="loading"></div>
@@ -292,9 +297,9 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const money = n => CUR + " " + Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const int = n => Number(n || 0).toLocaleString();
 /* ---- talking to Google Apps Script (Code.gs) ---- */
-let PIN = "", SHEET_URL = "", pinPromise = null, loadingCount = 0;
+let PIN = "", SESSION = "", SHEET_URL = "", pinPromise = null, pinResolve = null, loadingCount = 0, STARTED = false;
 let WHO = "";
-try { PIN = localStorage.getItem("giftedit_pin") || ""; WHO = localStorage.getItem("giftedit_name") || ""; } catch (e) {}
+try { PIN = localStorage.getItem("giftedit_pin") || ""; SESSION = localStorage.getItem("giftedit_session") || ""; WHO = localStorage.getItem("giftedit_name") || ""; } catch (e) {}
 function sayHello() { if (WHO) request("hello", {by: WHO}).catch(() => {}); }
 function showWho() { $("#whoLine").textContent = WHO ? WHO + " (change)" : "set your name"; $("#whoFoot").textContent = WHO || "nobody yet"; }
 function askName() {
@@ -318,12 +323,15 @@ $("#whoLine").onclick = $("#whoFootLink").onclick = e => { e.preventDefault(); a
 function loading(d) { loadingCount += d; $("#loading").classList.toggle("on", loadingCount > 0); }
 // Set only when this page is hosted outside Google (GitHub Pages): the Apps Script web app URL (.../exec)
 const API_URL = "https://script.google.com/macros/s/AKfycbwZfcPF83HdAtI63vFidfIEEfwLgW0QbiccAbj6J53i46BcvvMC97ZYTYHGwTW6Cwc/exec";
+// Set only on the GitHub Pages copy: the Google OAuth client ID that lets the owner sign in with Google
+const GOOGLE_CLIENT_ID = "106114178879-n42p79v3sdp151vqvobb3hig6betm03k.apps.googleusercontent.com";
+const GOOGLE_ON = !!(API_URL && GOOGLE_CLIENT_ID);
 const OFFLINE_MSG = "Couldn't reach Google. Check your internet connection and try again.";
 function gas(action, payload) {
 if (API_URL) {
 loading(1);
 return fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
-body: JSON.stringify({pin: PIN, action, payload: payload || {}})})
+body: JSON.stringify({pin: PIN, session: SESSION, action, payload: payload || {}})})
 .then(r => r.json())
 .then(r => { loading(-1); return r; })
 .catch(() => { loading(-1); throw new Error(OFFLINE_MSG); });
@@ -346,28 +354,81 @@ $("#pinEye").setAttribute("aria-label", show ? "Hide PIN" : "Show PIN");
 }
 $("#pinEye").onclick = () => { showPin($("#pinInput").type === "password"); $("#pinInput").focus(); };
 showPin(false);
-function askPin(message) {
+function askPin(message, optional) {
 if (pinPromise) return pinPromise;
 pinPromise = new Promise(resolve => {
 const dlg = $("#dlgPin");
+pinResolve = resolve;
 $("#pinErr").textContent = message || "";
 $("#pinInput").value = ""; showPin(false);
+$("#googleBox").style.display = GOOGLE_ON ? "" : "none";
+$("#pinHead").textContent = GOOGLE_ON ? "Sign in" : "Enter your PIN";
+$("#pinClose").style.display = optional ? "" : "none";
+$("#pinClose").onclick = () => { dlg.close(); pinPromise = null; pinResolve = null; resolve(); };
 dlg.oncancel = e => e.preventDefault();
 $("#formPin").onsubmit = e => {
 e.preventDefault();
 PIN = $("#pinInput").value.trim();
 try { localStorage.setItem("giftedit_pin", PIN); } catch (x) {}
-dlg.close(); pinPromise = null; resolve();
+dlg.close(); pinPromise = null; pinResolve = null; resolve();
+if (optional) location.reload();
 };
 if (!dlg.open) dlg.showModal();
+if (GOOGLE_ON) drawGoogleButton();
 $("#pinInput").focus();
 });
 return pinPromise;
 }
+/* ---- Google sign-in (owner only; GitHub Pages copy) ---- */
+let gisReady = false, gisLoading = false;
+function drawGoogleButton() {
+if (!gisReady) { loadGis(); return; }
+const box = $("#googleBtn"); box.innerHTML = "";
+google.accounts.id.renderButton(box, {type: "standard", theme: "outline", size: "large", text: "signin_with", shape: "pill", logo_alignment: "left", width: 260});
+}
+function loadGis() {
+if (gisLoading || !GOOGLE_ON) return;
+gisLoading = true;
+const sc = document.createElement("script");
+sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+sc.onload = () => {
+google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, auto_select: false, cancel_on_tap_outside: false});
+gisReady = true;
+if ($("#dlgPin").open) drawGoogleButton();
+};
+sc.onerror = () => { gisLoading = false; $("#googleBox").style.display = "none"; };
+document.head.appendChild(sc);
+}
+async function onGoogleCredential(resp) {
+$("#pinErr").textContent = "Signing in…";
+let r;
+try {
+loading(1);
+r = await fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+body: JSON.stringify({action: "googleLogin", payload: {credential: resp.credential}})}).then(x => x.json());
+} catch (e) { r = {ok: false, error: OFFLINE_MSG}; }
+loading(-1);
+if (!r || !r.ok) { $("#pinErr").textContent = (r && r.error) || "Sign-in failed. Try again."; return; }
+SESSION = r.data.session;
+try { localStorage.setItem("giftedit_session", SESSION); localStorage.removeItem("giftedit_pin"); } catch (x) {}
+PIN = "";
+const dlg = $("#dlgPin"); if (dlg.open) dlg.close();
+const res = pinResolve; pinPromise = null; pinResolve = null;
+if (STARTED) { location.reload(); return; }
+if (res) res();
+}
+function clearSession() { SESSION = ""; try { localStorage.removeItem("giftedit_session"); } catch (x) {} }
+$("#signOutLink").onclick = async e => {
+e.preventDefault();
+try { await gas("signOut", {}); } catch (x) {}
+clearSession(); location.reload();
+};
+$("#ownerSignInLink").onclick = e => { e.preventDefault(); askPin("", true); };
 async function request(action, payload) {
 for (;;) {
 const r = await gas(action, payload);
 if (r && r.ok) return r.data;
+if (r && r.code === "SESSION") { clearSession(); await askPin(GOOGLE_ON ? "Please sign in again." : r.error); continue; }
 if (r && (r.code === "AUTH" || r.code === "LOCKED")) { await askPin(r.error); continue; }
 throw new Error((r && r.error) || "Something went wrong.");
 }
@@ -611,11 +672,17 @@ try {
 const c = await api("/api/config");
 CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || ""; ROLE = c.role || "owner";
 applyRole();
+if (GOOGLE_ON) {
+$("#ownerLinks").style.display = "";
+$("#signOutLink").style.display = SESSION ? "" : "none";
+$("#ownerSignInLink").style.display = SESSION ? "none" : "";
+}
 if (c.business) { $("#brandName").textContent = c.business; document.title = c.business + " · Stock"; }
 } catch (e) {
 document.querySelector("main").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`;
 return;
 }
+STARTED = true;
 showWho();
 if (WHO) await request("hello", {by: WHO}).catch(() => {});
 showTab("dashboard");
