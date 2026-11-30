@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2320">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gift Edit Stock">
+<title>Gift Edit Stock</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  /* no visible scrollbars (scrolling by finger or wheel still works) */
+  html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+  *::-webkit-scrollbar{display:none;width:0;height:0}
+  :root{
+    --bg:#f8f4ed; --card:#fffdf9; --ink:#241d18; --muted:#7a6e63; --line:#e6dccd;
+    --gold:#b08d57; --gold-d:#8f6f3f; --dark:#2b2320;
+    --ok:#2f7d4f; --ok-bg:#e3f2e8; --low:#a8650d; --low-bg:#fbeacc; --out:#b0302c; --out-bg:#fbe0de;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  header{background:var(--dark);color:#f3e6c8;padding:14px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-size:21px;letter-spacing:.5px}
+  .brand small{display:block;font:11px "Segoe UI",sans-serif;letter-spacing:2px;text-transform:uppercase;color:#b9a77f}
+  nav{display:flex;gap:4px}
+  nav button{background:none;border:0;color:#cbbd9f;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+  nav button.active{background:#41352f;color:#fff}
+  .spacer{flex:1}
+  main{max-width:1250px;margin:0 auto;padding:24px 28px 60px}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .btn.primary:hover{background:var(--gold-d)}
+  .btn.danger{color:var(--out)}
+  .btn.sm{padding:4px 9px;font-size:13px}
+  header .btn{background:#41352f;border-color:#53443c;color:#f3e6c8}
+  header .btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .card .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .card .value{font-family:Georgia,serif;font-size:27px;margin-top:4px}
+  .card .sub{color:var(--muted);font-size:12px}
+  .card.warn .value{color:var(--low)} .card.bad .value{color:var(--out)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:850px){.grid2{grid-template-columns:1fr} main{padding:16px}}
+  h2{font-family:Georgia,serif;font-weight:normal;font-size:19px;margin:0 0 12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid #f0e8db;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tablewrap{overflow-x:auto}
+  .sku{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .name{font-weight:600} .subtle{color:var(--muted);font-size:13px}
+  .badge{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.low{background:var(--low-bg);color:var(--low)} .badge.out{background:var(--out-bg);color:var(--out)}
+  .pos{color:var(--ok)} .neg{color:var(--out)}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid #e4d3b0;border-color:var(--gold)}
+  .toolbar input[type=search]{max-width:300px} .toolbar select{max-width:200px} .toolbar #moveSku{max-width:320px}
+  .actions{white-space:nowrap;text-align:right}
+  .empty{color:var(--muted);text-align:center;padding:36px 10px}
+  dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  dialog::backdrop{background:rgba(30,22,16,.55)}
+  .dlg-head{padding:16px 22px;border-bottom:1px solid var(--line);font-family:Georgia,serif;font-size:19px}
+  .dlg-body{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .dlg-body .full{grid-column:1/-1}
+  .dlg-body label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:block;margin-bottom:4px}
+  .dlg-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#faf6ee;border-radius:0 0 14px 14px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg label{flex:1;margin:0;text-align:center;padding:8px;cursor:pointer;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);background:#fff}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700}
+  .seg label:has(input:checked){background:var(--dark);color:#f3e6c8}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .err{color:var(--out);font-size:13.5px;grid-column:1/-1;min-height:18px}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:#f3e6c8;padding:10px 20px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  #toast.show{opacity:1}
+  .hidden{display:none!important}
+  #loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent) no-repeat;background-size:40% 100%;animation:slide 1s linear infinite}
+  #loading.on{opacity:1}
+  @keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
+  .ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  td.actions .btn{vertical-align:middle}
+  .seg label{display:flex;align-items:center;justify-content:center}
+  .seg label span{display:inline-flex;align-items:center;gap:7px}
+  nav button.active .ic{color:#e6cd9a}
+
+  /* ---- card lists (used on phones) ---- */
+  .only-mobile,.fab,nav i{display:none}
+  .pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .pc-top>div:first-child{min-width:0;overflow-wrap:anywhere}
+  .pc-stock{text-align:center;min-width:72px;flex-shrink:0;border-radius:10px;padding:6px 8px;line-height:1.1}
+  .pc-stock b{font-size:22px;display:block;font-family:Georgia,serif}
+  .pc-stock small{font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .pc-stock.ok{background:var(--ok-bg);color:var(--ok)} .pc-stock.low{background:var(--low-bg);color:var(--low)} .pc-stock.out{background:var(--out-bg);color:var(--out)}
+  .pc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px;margin:8px 0 10px}
+  .pc-actions{display:flex;gap:8px}
+  .pc-actions .btn{flex:1;padding:11px 6px;font-size:15px}
+  .btn.in{background:var(--ok-bg);border-color:#bfe0cb;color:var(--ok);font-weight:600}
+  .btn.out{background:var(--dark);border-color:var(--dark);color:#f3e6c8;font-weight:600}
+  .mcard{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .mc-r{text-align:right;white-space:nowrap} .mc-r b{font-size:20px;display:block} .mc-r small{color:var(--muted);font-size:12px}
+
+  /* ---- phone layout ---- */
+  @media(max-width:720px){
+    body{font-size:16px}
+    header{padding:10px 14px;gap:10px;flex-wrap:nowrap}
+    .brand{font-size:17px;white-space:nowrap}
+    .brand small,header .lbl{display:none}
+    #btnMove{display:none}
+    header .btn{padding:9px 13px}
+    nav{position:fixed;left:0;right:0;bottom:0;background:var(--dark);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:20;border-top:1px solid #41352f}
+    nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 4px}
+    nav i{display:block;line-height:0}
+    nav .ic{width:24px;height:24px;stroke-width:1.7}
+    main{padding:14px 12px calc(130px + env(safe-area-inset-bottom))}
+    .only-desktop{display:none!important}
+    .only-mobile{display:block}
+    .listwrap{background:none!important;border:0!important;padding:0!important}
+    .cards{grid-template-columns:1fr 1fr;gap:10px}
+    .card{padding:12px 14px} .card .value{font-size:21px}
+    .panel{padding:14px}
+    input,select,textarea{font-size:16px;padding:11px 12px}
+    .toolbar input[type=search],.toolbar select,.toolbar #moveSku{max-width:none;flex:1 1 100%}
+    .fab{display:flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:19;
+      background:var(--gold);color:#fff;border:0;border-radius:99px;padding:14px 22px;font:600 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    dialog{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:18px 18px 0 0;max-height:94vh}
+    .dlg-head{padding:14px 18px} .dlg-body{padding:14px 18px}
+    .dlg-foot{position:sticky;bottom:0;border-radius:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+    .dlg-foot .btn{padding:11px 20px;font-size:15px}
+    #toast{bottom:calc(150px + env(safe-area-inset-bottom));max-width:90vw;text-align:center;border-radius:14px}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-adjust" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+</svg>
+<header>
+  <div class="brand"><span id="brandName">The Gift Edit Gallery</span><small>Stock tracker · <a href="#" id="whoLine" style="color:inherit"></a></small></div>
+  <nav>
+    <button data-tab="dashboard" class="active"><i><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg></i><span>Dashboard</span></button>
+    <button data-tab="inventory"><i><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></i><span>Inventory</span></button>
+    <button data-tab="movements"><i><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg></i><span>History</span></button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn" id="btnDownload" title="Open the Google Sheet" aria-label="Open the Google Sheet"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span class="lbl">Google Sheet</span></button>
+  <button class="btn" id="btnMove"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
+  <button class="btn primary" id="btnAdd" aria-label="Add perfume"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add perfume</span></button>
+  <button class="fab" id="fab"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Sell</span></button>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard">
+    <div class="cards" id="cards"></div>
+    <div class="grid2">
+      <div class="panel"><h2>Needs attention</h2><div id="attention"></div></div>
+      <div class="panel"><h2>Top sellers · last 30 days</h2><div id="top"></div></div>
+    </div>
+    <div class="panel"><h2>Team · who has opened the app</h2><div id="team"></div></div>
+    <div class="panel listwrap"><h2>Recent movements</h2><div class="tablewrap" id="recent"></div></div>
+    <p class="subtle" style="text-align:center;margin:14px 0 4px">Recording as <b id="whoFoot"></b> · <a href="#" id="whoFootLink">change name</a></p>
+  </section>
+
+  <!-- INVENTORY -->
+  <section id="tab-inventory" class="hidden">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name, brand, SKU…">
+      <select id="statusFilter">
+        <option value="">All stock levels</option>
+        <option value="low">Low stock</option>
+        <option value="out">Out of stock</option>
+        <option value="ok">Healthy</option>
+      </select>
+    </div>
+    <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
+  </section>
+
+  <!-- MOVEMENTS -->
+  <section id="tab-movements" class="hidden">
+    <div class="toolbar">
+      <select id="moveSku"></select>
+      <select id="moveType">
+        <option value="">All types</option><option value="IN">Stock in</option>
+        <option value="OUT">Sales / out</option><option value="ADJUST">Adjustments</option>
+      </select>
+    </div>
+    <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="movements"></div></div>
+    <div class="panel" style="margin-top:14px"><h2>Changes to perfumes</h2><div id="auditList"></div></div>
+  </section>
+</main>
+
+<!-- Product dialog -->
+<dialog id="dlgProduct">
+  <form method="dialog" id="formProduct" autocomplete="off">
+    <div class="dlg-head" id="prodTitle">Add perfume</div>
+    <div class="dlg-body">
+      <div><label>SKU</label><input id="p_sku" placeholder="Auto-generated if blank"></div>
+      <div><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
+      <div class="full"><label>Name *</label><input id="p_name" required></div>
+      <div><label>Brand</label><input id="p_brand"></div>
+      <div><label>Category</label>
+        <input id="p_category" list="cats" placeholder="e.g. Eau de Parfum">
+        <datalist id="cats"><option>Eau de Parfum</option><option>Eau de Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
+      </div>
+      <div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
+      <div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
+      <div><label>Low-stock level</label><input id="p_reorder" type="number" min="0" step="1" placeholder="Default"></div>
+      <div id="openingWrap"><label>Opening stock</label><input id="p_opening" type="number" min="0" step="1" value="0"></div>
+      <div class="full"><label>Supplier</label><input id="p_supplier"></div>
+      <div class="full"><label>Notes</label><textarea id="p_notes" rows="2"></textarea></div>
+      <div class="err" id="prodErr"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger hidden" id="btnDelProd" style="margin-right:auto">Remove</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Movement dialog -->
+<dialog id="dlgMove">
+  <form method="dialog" id="formMove" autocomplete="off">
+    <div class="dlg-head">Stock movement</div>
+    <div class="dlg-body">
+      <div class="full"><label>Perfume</label><select id="m_sku" required></select>
+        <div class="hint" id="m_info"></div></div>
+      <div class="full"><div class="seg">
+        <label><input type="radio" name="mtype" value="IN" checked><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Stock in</span></label>
+        <label><input type="radio" name="mtype" value="OUT"><span><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg>Sale / out</span></label>
+        <label><input type="radio" name="mtype" value="ADJUST"><span><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg>Adjust</span></label>
+      </div></div>
+      <div><label id="m_qtyLabel">Quantity</label><input id="m_qty" type="number" step="1" required></div>
+      <div><label>Unit price</label><input id="m_price" type="number" min="0" step="any"></div>
+      <div class="full hint" id="m_hint"></div>
+      <div class="full"><label>Note</label><input id="m_note" placeholder="Supplier invoice, customer name, reason…"></div>
+      <div class="err" id="moveErr"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Record</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgName">
+  <form method="dialog" id="formName" autocomplete="off">
+    <div class="dlg-head">Who is using this phone?</div>
+    <div class="dlg-body">
+      <div class="full"><label>Your name</label><input id="nameInput" maxlength="40" placeholder="e.g. Ama" required>
+        <div class="subtle" style="margin-top:6px">Your name is saved with every sale or stock change you record, and shown in the alerts.</div></div>
+    </div>
+    <div class="dlg-foot"><button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPin">
+  <form method="dialog" id="formPin" autocomplete="off">
+    <div class="dlg-head">Enter your PIN</div>
+    <div class="dlg-body">
+      <div class="full"><label>PIN / password</label><input id="pinInput" type="password" autocomplete="current-password" required></div>
+      <div class="err" id="pinErr"></div>
+    </div>
+    <div class="dlg-foot"><button type="submit" class="btn primary">Open</button></div>
+  </form>
+</dialog>
+
+<div id="loading"></div>
+<div id="toast"></div>
+
+<script>
+let CUR = "", LOW = 2;
+let PRODUCTS = [];
+const $ = s => document.querySelector(s);
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => CUR + " " + Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const int = n => Number(n || 0).toLocaleString();
+
+/* ---- talking to Google Apps Script (Code.gs) ---- */
+let PIN = "", SHEET_URL = "", pinPromise = null, loadingCount = 0;
+let WHO = "";
+try { PIN = localStorage.getItem("giftedit_pin") || ""; WHO = localStorage.getItem("giftedit_name") || ""; } catch (e) {}
+function sayHello() { if (WHO) request("hello", {by: WHO}).catch(() => {}); }
+function showWho() { $("#whoLine").textContent = WHO ? WHO + " (change)" : "set your name"; $("#whoFoot").textContent = WHO || "nobody yet"; }
+function askName() {
+  return new Promise(resolve => {
+    const dlg = $("#dlgName");
+    $("#nameInput").value = WHO;
+    dlg.oncancel = e => { if (!WHO) e.preventDefault(); };
+    $("#formName").onsubmit = e => {
+      e.preventDefault();
+      const v = $("#nameInput").value.trim();
+      if (!v) return;
+      WHO = v.slice(0, 40);
+      try { localStorage.setItem("giftedit_name", WHO); } catch (x) {}
+      showWho(); dlg.close(); resolve(); sayHello();
+    };
+    if (!dlg.open) dlg.showModal();
+    $("#nameInput").focus();
+  });
+}
+$("#whoLine").onclick = $("#whoFootLink").onclick = e => { e.preventDefault(); askName(); };
+
+function loading(d) { loadingCount += d; $("#loading").classList.toggle("on", loadingCount > 0); }
+
+// Set only when this page is hosted outside Google (GitHub Pages): the Apps Script web app URL (.../exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbwZfcPF83HdAtI63vFidfIEEfwLgW0QbiccAbj6J53i46BcvvMC97ZYTYHGwTW6Cwc/exec";
+const OFFLINE_MSG = "Couldn't reach Google. Check your internet connection and try again.";
+
+function gas(action, payload) {
+  if (API_URL) {
+    loading(1);
+    return fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                           body: JSON.stringify({pin: PIN, action, payload: payload || {}})})
+      .then(r => r.json())
+      .then(r => { loading(-1); return r; })
+      .catch(() => { loading(-1); throw new Error(OFFLINE_MSG); });
+  }
+  return new Promise((resolve, reject) => {
+    loading(1);
+    google.script.run
+      .withSuccessHandler(r => { loading(-1); resolve(r); })
+      .withFailureHandler(() => { loading(-1); reject(new Error(OFFLINE_MSG)); })
+      .rpc(PIN, action, payload || {});
+  });
+}
+
+function askPin(message) {
+  if (pinPromise) return pinPromise;
+  pinPromise = new Promise(resolve => {
+    const dlg = $("#dlgPin");
+    $("#pinErr").textContent = message || "";
+    $("#pinInput").value = "";
+    dlg.oncancel = e => e.preventDefault();
+    $("#formPin").onsubmit = e => {
+      e.preventDefault();
+      PIN = $("#pinInput").value.trim();
+      try { localStorage.setItem("giftedit_pin", PIN); } catch (x) {}
+      dlg.close(); pinPromise = null; resolve();
+    };
+    if (!dlg.open) dlg.showModal();
+    $("#pinInput").focus();
+  });
+  return pinPromise;
+}
+
+async function request(action, payload) {
+  for (;;) {
+    const r = await gas(action, payload);
+    if (r && r.ok) return r.data;
+    if (r && (r.code === "AUTH" || r.code === "LOCKED")) { await askPin(r.error); continue; }
+    throw new Error((r && r.error) || "Something went wrong.");
+  }
+}
+
+// The page below was written for a web server; this maps its requests onto Code.gs actions.
+async function api(path, opts = {}) {
+  const method = (opts.method || "GET").toUpperCase();
+  const body = opts.body ? JSON.parse(opts.body) : {};
+  const u = new URL(path, "http://x");
+  const parts = u.pathname.split("/").filter(Boolean);          // ["api", "products", "PF-0001"]
+  const res = parts[1], sku = parts[2] ? decodeURIComponent(parts[2]) : "";
+  if (res === "config") return request("config");
+  if (res === "summary") return request("summary");
+  if (res === "staff") return request("staff");
+  if (res === "audit") return request("audit", {limit: 100});
+  if (res === "products") {
+    if (method === "GET") return request("products");
+    if (method === "POST") return request("addProduct", body);
+    if (method === "PUT") return request("updateProduct", Object.assign({}, body, {sku}));
+    if (method === "DELETE") return request("deleteProduct", {sku, by: WHO});
+  }
+  if (res === "movements") {
+    if (method === "GET") return request("movements", {sku: u.searchParams.get("sku") || "", limit: Number(u.searchParams.get("limit")) || 500});
+    if (method === "POST") return request("addMovement", body);
+  }
+  throw new Error("Unknown request");
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600);
+}
+const badge = p => ({ok: '<span class="badge ok">In stock</span>', low: '<span class="badge low">Low</span>', out: '<span class="badge out">Out</span>'}[p.status]);
+
+/* ---------- tabs ---------- */
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
+  if (name === "dashboard") loadDashboard();
+  if (name === "inventory") renderInventory();
+  if (name === "movements") loadMovements();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+const activeTab = () => document.querySelector("nav button.active").dataset.tab;
+
+async function loadProducts() { PRODUCTS = await api("/api/products"); }
+async function refresh() { await loadProducts(); showTab(activeTab()); }
+
+/* ---------- dashboard ---------- */
+async function loadDashboard() {
+  await loadProducts();
+  const s = await api("/api/summary");
+  $("#cards").innerHTML = `
+    <div class="card"><div class="label">Perfumes</div><div class="value">${int(s.products)}</div><div class="sub">${int(s.units)} units on hand</div></div>
+    <div class="card"><div class="label">Stock value (cost)</div><div class="value">${money(s.stock_value)}</div><div class="sub">Retail ${money(s.retail_value)}</div></div>
+    <div class="card"><div class="label">Sales · 30 days</div><div class="value">${money(s.revenue_30d)}</div><div class="sub">${int(s.sold_units_30d)} units sold</div></div>
+    <div class="card ${s.low ? "warn" : ""}"><div class="label">Low stock</div><div class="value">${int(s.low)}</div><div class="sub">at or below ${int(LOW)} units</div></div>
+    <div class="card ${s.out ? "bad" : ""}"><div class="label">Out of stock</div><div class="value">${int(s.out)}</div><div class="sub">needs restocking</div></div>`;
+  $("#attention").innerHTML = s.attention.length ? `<table>${s.attention.map(p => `
+    <tr><td><div class="name">${esc(p.name)}</div><div class="sku">${esc(p.sku)}</div></td>
+    <td class="num">${int(p.stock)} / ${int(p.reorder_level)}</td><td>${badge(p)}</td>
+    <td class="actions"><button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')">Restock</button></td></tr>`).join("")}</table>`
+    : '<div class="empty">Nothing is running low.</div>';
+  try {
+    const team = await api("/api/staff");
+    $("#team").innerHTML = team.length ? `<table>${team.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)}</div><div class="subtle">Joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
+      : '<div class="empty">Nobody yet.</div>';
+  } catch (e) { $("#team").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+  $("#top").innerHTML = s.top_sellers.length ? `<table>${s.top_sellers.map(t => `
+    <tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td><td class="num">${int(t.units)} sold</td></tr>`).join("")}</table>`
+    : '<div class="empty">No sales recorded in the last 30 days.</div>';
+  const mv = await api("/api/movements?limit=8");
+  $("#recent").innerHTML = movesTable(mv);
+}
+
+/* ---------- inventory ---------- */
+function renderInventory() {
+  const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
+  const rows = PRODUCTS.filter(p => (!f || p.status === f) &&
+    (!q || [p.name, p.brand, p.sku, p.category, p.supplier].some(x => x.toLowerCase().includes(q))));
+  if (!rows.length) {
+    $("#inventory").innerHTML = `<div class="empty">${PRODUCTS.length ? "No perfumes match your filter." : "No perfumes yet — click “Add perfume” to start."}</div>`;
+    return;
+  }
+  $("#inventory").innerHTML = invCards(rows) + `<div class="only-desktop"><table><thead><tr>
+    <th>Perfume</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th><th class="num">Low at</th>
+    <th class="num">Cost</th><th class="num">Price</th><th class="num">Margin</th><th class="num">Stock value</th><th>Status</th><th></th></tr></thead><tbody>
+    ${rows.map(p => {
+      const margin = p.sell_price ? Math.round((p.sell_price - p.cost_price) / p.sell_price * 100) : 0;
+      return `<tr>
+      <td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div></td>
+      <td>${esc(p.category)}</td><td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
+      <td class="num"><b>${int(p.stock)}</b></td><td class="num">${int(p.reorder_level)}</td>
+      <td class="num">${money(p.cost_price)}</td><td class="num">${money(p.sell_price)}</td>
+      <td class="num">${margin}%</td><td class="num">${money(p.stock_value)}</td><td>${badge(p)}</td>
+      <td class="actions">
+        <button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')" title="Stock in" aria-label="Stock in">${ic("plus")}</button>
+        <button class="btn sm" onclick="openMove('${esc(p.sku)}','OUT')" title="Sell / stock out" aria-label="Sell">${ic("minus")}</button>
+        <button class="btn sm" onclick="openProduct('${esc(p.sku)}')">Edit</button>
+        <button class="btn sm danger" onclick="removeProduct('${esc(p.sku)}')">Remove</button>
+      </td></tr>`;}).join("")}
+    </tbody></table></div>`;
+}
+function invCards(rows) {
+  const word = {ok: "in stock", low: "low", out: "out"};
+  return `<div class="only-mobile">${rows.map(p => `
+    <div class="pcard">
+      <div class="pc-top">
+        <div><div class="name">${esc(p.name)}</div>
+          <div class="subtle">${esc([p.brand, p.size_ml ? p.size_ml + " ml" : "", p.category].filter(Boolean).join(" · "))}</div>
+          <div class="sku">${esc(p.sku)}</div></div>
+        <div class="pc-stock ${p.status}"><b>${int(p.stock)}</b><small>${word[p.status]}</small></div>
+      </div>
+      <div class="pc-meta"><span>Price <b>${money(p.sell_price)}</b></span><span>Low at ${int(p.reorder_level)}</span></div>
+      <div class="pc-actions">
+        <button class="btn in" onclick="openMove('${esc(p.sku)}','IN')">${ic("plus")} Stock in</button>
+        <button class="btn out" onclick="openMove('${esc(p.sku)}','OUT')">${ic("minus")} Sell</button>
+        <button class="btn" onclick="openProduct('${esc(p.sku)}')">Edit</button>
+      </div>
+    </div>`).join("")}</div>`;
+}
+$("#q").oninput = renderInventory; $("#statusFilter").onchange = renderInventory;
+
+/* ---------- movements ---------- */
+function movesTable(list) {
+  if (!list.length) return '<div class="empty">No movements yet.</div>';
+  const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
+  return movesCards(list) + `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Perfume</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>By</th><th>Note</th></tr></thead><tbody>
+    ${list.map(m => `<tr><td>${esc(m.date)}</td>
+      <td><div class="name">${esc(m.name)}</div><div class="sku">${esc(m.sku)}</div></td>
+      <td>${label[m.type] || esc(m.type)}</td>
+      <td class="num ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b></td>
+      <td class="num">${money(m.unit_price)}</td><td class="num">${money(Math.abs(m.qty_change) * m.unit_price)}</td>
+      <td>${esc(m.by)}</td><td>${esc(m.note)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function movesCards(list) {
+  const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
+  return `<div class="only-mobile">${list.map(m => `
+    <div class="mcard">
+      <div><div class="name">${esc(m.name)}</div>
+        <div class="sku">${esc(m.date)} · ${label[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
+        ${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</div>
+      <div class="mc-r ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b>
+        <small>${money(Math.abs(m.qty_change) * m.unit_price)}</small></div>
+    </div>`).join("")}</div>`;
+}
+async function loadMovements() {
+  await loadProducts();
+  const sel = $("#moveSku"), keep = sel.value;
+  sel.innerHTML = '<option value="">All perfumes</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
+  sel.value = keep;
+  let list = await api("/api/movements?limit=1000" + (sel.value ? "&sku=" + encodeURIComponent(sel.value) : ""));
+  const t = $("#moveType").value; if (t) list = list.filter(m => m.type === t);
+  $("#movements").innerHTML = movesTable(list);
+  try {
+    const log = await api("/api/audit");
+    $("#auditList").innerHTML = log.length ? log.map(a => `<div class="mcard" style="display:block"><div class="name">${esc(a.action)} · ${esc(a.item)}</div>
+      <div class="sku">${esc(a.when)}${a.by ? " · " + esc(a.by) : ""}</div><div class="subtle">${esc(a.details)}</div></div>`).join("")
+      : '<div class="empty">No changes yet.</div>';
+  } catch (e) { $("#auditList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+}
+$("#moveSku").onchange = loadMovements; $("#moveType").onchange = loadMovements;
+
+/* ---------- dialogs ---------- */
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+let editingSku = null;
+
+function openProduct(sku) {
+  editingSku = sku || null;
+  const p = sku ? PRODUCTS.find(x => x.sku === sku) : null;
+  $("#prodTitle").textContent = p ? "Edit perfume" : "Add perfume";
+  $("#p_sku").value = p ? p.sku : ""; $("#p_sku").disabled = !!p;
+  $("#p_name").value = p ? p.name : ""; $("#p_brand").value = p ? p.brand : "";
+  $("#p_category").value = p ? p.category : ""; $("#p_size").value = p ? p.size_ml || "" : "";
+  $("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
+  $("#p_reorder").value = p ? p.reorder_level : ""; $("#p_opening").value = 0;
+  $("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : "";
+  $("#openingWrap").classList.toggle("hidden", !!p);
+  $("#btnDelProd").classList.toggle("hidden", !p);
+  $("#prodErr").textContent = "";
+  $("#dlgProduct").showModal();
+}
+$("#formProduct").onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  const body = {sku: $("#p_sku").value, name: $("#p_name").value, brand: $("#p_brand").value,
+    category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
+    sell_price: $("#p_price").value, reorder_level: $("#p_reorder").value,
+    opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value};
+  try {
+    if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
+    else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
+    $("#dlgProduct").close(); toast(editingSku ? "Perfume updated" : "Perfume added"); refresh();
+  } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; }
+};
+async function removeProduct(sku) {
+  const p = PRODUCTS.find(x => x.sku === sku);
+  if (!confirm(`Remove “${p.name}” from the app?\n\nIt disappears from the lists, but its history is kept and the removal is written to the Audit sheet.`)) return false;
+  try { await api("/api/products/" + encodeURIComponent(sku), {method: "DELETE"}); toast("Removed"); refresh(); return true; }
+  catch (err) { toast(err.message); return false; }
+}
+$("#btnDelProd").onclick = async () => { if (await removeProduct(editingSku)) $("#dlgProduct").close(); };
+
+function openMove(sku, type) {
+  if (!PRODUCTS.length) { toast("Add a perfume first"); return; }
+  $("#m_sku").innerHTML = PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} · ${int(p.stock)} left</option>`).join("");
+  if (sku) $("#m_sku").value = sku;
+  document.querySelector(`input[name=mtype][value=${type || "IN"}]`).checked = true;
+  $("#m_qty").value = ""; $("#m_note").value = ""; $("#moveErr").textContent = "";
+  syncMove(true); $("#dlgMove").showModal(); $("#m_qty").focus();
+}
+function syncMove(resetPrice) {
+  const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); if (!p) return;
+  const t = document.querySelector("input[name=mtype]:checked").value;
+  $("#m_info").textContent = `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${money(p.sell_price)}`;
+  $("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
+  $("#m_hint").textContent = t === "IN" ? "Adds to stock. Unit price = what you paid per bottle."
+    : t === "OUT" ? "Removes from stock. Unit price = what the customer paid per bottle."
+    : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
+  if (resetPrice) $("#m_price").value = t === "OUT" ? p.sell_price : p.cost_price;
+}
+$("#m_sku").onchange = () => syncMove(true);
+document.querySelectorAll("input[name=mtype]").forEach(r => r.onchange = () => syncMove(true));
+$("#formMove").onsubmit = async e => {
+  e.preventDefault();
+  if (!WHO) await askName();
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  const body = {sku: $("#m_sku").value, type: document.querySelector("input[name=mtype]:checked").value,
+    qty: $("#m_qty").value, unit_price: $("#m_price").value, note: $("#m_note").value, by: WHO};
+  try {
+    const r = await api("/api/movements", {method: "POST", body: JSON.stringify(body)});
+    $("#dlgMove").close(); toast("Recorded · " + r.new_stock + " now in stock"); refresh();
+  } catch (err) { $("#moveErr").textContent = err.message; } finally { btn.disabled = false; }
+};
+
+$("#btnAdd").onclick = () => openProduct(null);
+$("#btnMove").onclick = () => openMove(null, "IN");
+$("#fab").onclick = () => openMove(null, "OUT");
+$("#btnDownload").onclick = () => { if (SHEET_URL) window.open(SHEET_URL, "_blank"); else toast("Sheet link not available"); };
+
+/* ---------- start ---------- */
+(async () => {
+  try {
+    const c = await api("/api/config");
+    CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || "";
+    if (c.business) { $("#brandName").textContent = c.business; document.title = c.business + " · Stock"; }
+  } catch (e) {
+    document.querySelector("main").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`;
+    return;
+  }
+  showWho();
+  if (WHO) await request("hello", {by: WHO}).catch(() => {});
+  showTab("dashboard");
+  if (!WHO) askName();
+})();
+</script>
+</body>
+</html>
