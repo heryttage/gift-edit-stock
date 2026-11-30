@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Gift Edit Stock">
 <title>Gift Edit Stock</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -417,22 +419,32 @@ const res = pinResolve; pinPromise = null; pinResolve = null;
 if (STARTED) { location.reload(); return; }
 if (res) res();
 }
-function clearSession() { SESSION = ""; try { localStorage.removeItem("giftedit_session"); } catch (x) {} }
+function clearSession() { SESSION = ""; try { localStorage.removeItem("giftedit_session"); } catch (x) {} clearCache(); }
 $("#signOutLink").onclick = async e => {
 e.preventDefault();
 try { await gas("signOut", {}); } catch (x) {}
 clearSession(); location.reload();
 };
 $("#ownerSignInLink").onclick = e => { e.preventDefault(); askPin("", true); };
+let mainHidden = false;
+function hideMain(on) { if (mainHidden === on) return; mainHidden = on; document.querySelector("main").style.visibility = on ? "hidden" : ""; }
 async function request(action, payload) {
 for (;;) {
 const r = await gas(action, payload);
-if (r && r.ok) return r.data;
-if (r && r.code === "SESSION") { clearSession(); await askPin(GOOGLE_ON ? "Please sign in again." : r.error); continue; }
-if (r && (r.code === "AUTH" || r.code === "LOCKED")) { await askPin(r.error); continue; }
+if (r && r.ok) { hideMain(false); return r.data; }
+if (r && r.code === "SESSION") { clearSession(); clearCache(); hideMain(true); await askPin(GOOGLE_ON ? "Please sign in again." : r.error); continue; }
+if (r && (r.code === "AUTH" || r.code === "LOCKED")) { clearCache(); hideMain(true); await askPin(r.error); continue; }
 throw new Error((r && r.error) || "Something went wrong.");
 }
 }
+/* ---------- saved copy (shows the last dashboard instantly while the fresh one loads) ---------- */
+const CACHE_KEY = "giftedit_cache";
+const cacheKind = () => SESSION ? "owner" : "staff";
+function saveCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({kind: cacheKind(), d})); } catch (e) {} }
+function readCache() {
+try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return c && c.kind === cacheKind() && c.d && c.d.config ? c.d : null; } catch (e) { return null; }
+}
+function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
 // The page below was written for a web server; this maps its requests onto Code.gs actions.
 async function api(path, opts = {}) {
 const method = (opts.method || "GET").toUpperCase();
@@ -466,21 +478,47 @@ clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 26
 }
 const badge = p => ({ok: '<span class="badge ok">In stock</span>', low: '<span class="badge low">Low</span>', out: '<span class="badge out">Out</span>'}[p.status]);
 /* ---------- tabs ---------- */
-function showTab(name) {
+function showTab(name, localOnly) {          // localOnly: draw from what is already on the phone, no server trip
 document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
 document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
-if (name === "dashboard") loadDashboard();
+if (name === "dashboard") loadDashboard(localOnly);
 if (name === "inventory") renderInventory();
-if (name === "movements") loadMovements();
+if (name === "movements" && !localOnly) loadMovements();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 const activeTab = () => document.querySelector("nav button.active").dataset.tab;
-async function loadProducts() { PRODUCTS = await api("/api/products"); }
-async function refresh() { await loadProducts(); showTab(activeTab()); }
+/* One trip to Google brings everything the dashboard needs (each trip takes about 2 seconds). */
+let SUMMARY = null, TEAM = [], RECENT = [], BOOT_AT = 0, bootInflight = null;
+function applyBoot(d) {
+const c = d.config;
+CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || ""; ROLE = c.role || "owner";
+PRODUCTS = d.products; SUMMARY = d.summary; RECENT = d.movements; TEAM = d.staff || [];
+BOOT_AT = Date.now();
+applyRole();
+if (GOOGLE_ON) {
+$("#ownerLinks").style.display = "";
+$("#signOutLink").style.display = SESSION ? "" : "none";
+$("#ownerSignInLink").style.display = SESSION ? "none" : "";
+}
+if (c.business) { $("#brandName").textContent = c.business; document.title = c.business + " · Stock"; }
+}
+function loadBoot() {
+if (!bootInflight) {
+bootInflight = request("boot", {by: WHO, recent: 8}).then(d => { applyBoot(d); saveCache(d); return d; })
+.finally(() => { bootInflight = null; });
+}
+return bootInflight;
+}
+const loadProducts = loadBoot;
+async function refresh() { BOOT_AT = 0; await loadBoot(); if (activeTab() === "movements") loadMovements(); else rerender(); }
+function rerender() { const t = activeTab(); if (t === "dashboard") renderDashboard(); else if (t === "inventory") renderInventory(); }
 /* ---------- dashboard ---------- */
-async function loadDashboard() {
-await loadProducts();
-const s = await api("/api/summary");
+async function loadDashboard(localOnly) {
+if (!localOnly && Date.now() - BOOT_AT > 20000) await loadBoot();      // fresh within 20 seconds: no trip needed
+renderDashboard();
+}
+function renderDashboard() {
+const s = SUMMARY; if (!s) return;
 $("#cards").innerHTML = `
 <div class="card"><div class="label">Perfumes</div><div class="value">${int(s.products)}</div><div class="sub">${int(s.units)} units on hand</div></div>
 ${isOwner() ? `<div class="card"><div class="label">Stock value (cost)</div><div class="value">${money(s.stock_value)}</div><div class="sub">Retail ${money(s.retail_value)}</div></div>` : ""}
@@ -492,16 +530,15 @@ $("#attention").innerHTML = s.attention.length ? `<table>${s.attention.map(p => 
 <td class="num">${int(p.stock)} / ${int(p.reorder_level)}</td><td>${badge(p)}</td>
 <td class="actions"><button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')">Restock</button></td></tr>`).join("")}</table>`
 : '<div class="empty">Nothing is running low.</div>';
-if (isOwner()) try {
-const team = await api("/api/staff");
+if (isOwner()) {
+const team = TEAM;
 $("#team").innerHTML = team.length ? `<table>${team.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)}</div><div class="subtle">Joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
 : '<div class="empty">Nobody yet.</div>';
-} catch (e) { $("#team").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+}
 $("#top").innerHTML = s.top_sellers.length ? `<table>${s.top_sellers.map(t => `
 <tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td><td class="num">${int(t.units)} sold</td></tr>`).join("")}</table>`
 : '<div class="empty">No sales recorded in the last 30 days.</div>';
-const mv = await api("/api/movements?limit=8");
-$("#recent").innerHTML = movesTable(mv);
+$("#recent").innerHTML = movesTable(RECENT);
 }
 /* ---------- inventory ---------- */
 function renderInventory() {
@@ -575,16 +612,19 @@ ${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</div>
 <small>${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : ""}</small></div>
 </div>`).join("")}</div>`;
 }
+const HISTORY_LIMIT = 300;
 async function loadMovements() {
-await loadProducts();
+if (!BOOT_AT) await loadBoot();
 const sel = $("#moveSku"), keep = sel.value;
 sel.innerHTML = '<option value="">All perfumes</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
 sel.value = keep;
-let list = await api("/api/movements?limit=1000" + (sel.value ? "&sku=" + encodeURIComponent(sel.value) : ""));
+const h = await request("history", {sku: sel.value, limit: HISTORY_LIMIT, audit: isOwner()});
+let list = h.movements;
+const more = list.length >= HISTORY_LIMIT;
 const t = $("#moveType").value; if (t) list = list.filter(m => m.type === t);
-$("#movements").innerHTML = movesTable(list);
+$("#movements").innerHTML = movesTable(list) + (more ? `<div class="subtle" style="text-align:center;margin:10px 0">Showing the latest ${HISTORY_LIMIT}. Older entries are kept in the Google Sheet.</div>` : "");
 if (isOwner()) try {
-const log = await api("/api/audit");
+const log = h.audit || [];
 $("#auditList").innerHTML = log.length ? log.map(a => `<div class="mcard" style="display:block"><div class="name">${esc(a.action)} · ${esc(a.item)}</div>
 <div class="sku">${esc(a.when)}${a.by ? " · " + esc(a.by) : ""}</div><div class="subtle">${esc(a.details)}</div></div>`).join("")
 : '<div class="empty">No changes yet.</div>';
@@ -659,7 +699,10 @@ const body = {sku: $("#m_sku").value, type: document.querySelector("input[name=m
 qty: $("#m_qty").value, unit_price: (isOwner() || $("input[name=mtype]:checked").value === "OUT") ? $("#m_price").value : "", note: $("#m_note").value, by: WHO};
 try {
 const r = await api("/api/movements", {method: "POST", body: JSON.stringify(body)});
-$("#dlgMove").close(); toast("Recorded · " + r.new_stock + " now in stock"); refresh();
+const p = PRODUCTS.find(x => x.sku === body.sku);          // show the new stock at once; the fresh copy follows
+if (p) { p.stock = r.new_stock; p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok";
+if ("stock_value" in p) p.stock_value = Math.round(p.stock * p.cost_price * 100) / 100; }
+$("#dlgMove").close(); toast("Recorded · " + r.new_stock + " now in stock"); rerender(); refresh();
 } catch (err) { $("#moveErr").textContent = err.message; } finally { btn.disabled = false; }
 };
 $("#btnAdd").onclick = () => openProduct(null);
@@ -668,24 +711,20 @@ $("#fab").onclick = () => openMove(null, "OUT");
 $("#btnDownload").onclick = () => { if (SHEET_URL) window.open(SHEET_URL, "_blank"); else toast("Sheet link not available"); };
 /* ---------- start ---------- */
 (async () => {
-try {
-const c = await api("/api/config");
-CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || ""; ROLE = c.role || "owner";
-applyRole();
-if (GOOGLE_ON) {
-$("#ownerLinks").style.display = "";
-$("#signOutLink").style.display = SESSION ? "" : "none";
-$("#ownerSignInLink").style.display = SESSION ? "none" : "";
+const saved = (SESSION || PIN) ? readCache() : null;       // last dashboard seen on this phone, for an instant first screen
+if (saved) {
+applyBoot(saved); BOOT_AT = 0; STARTED = true; showWho(); showTab("dashboard", true);
 }
-if (c.business) { $("#brandName").textContent = c.business; document.title = c.business + " · Stock"; }
+try {
+await loadBoot();
 } catch (e) {
+if (saved) { toast("No connection: showing the last saved copy"); return; }
 document.querySelector("main").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`;
 return;
 }
 STARTED = true;
 showWho();
-if (WHO) await request("hello", {by: WHO}).catch(() => {});
-showTab("dashboard");
+if (saved) rerender(); else showTab("dashboard", true);
 if (!WHO) askName();
 })();
 </script>
