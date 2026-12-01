@@ -1939,10 +1939,13 @@ function openNotes() {
 $("#btnBell").onclick = openNotes;
 $("#ntHistory").onclick = () => { $("#dlgNotes").close(); go("movements"); window.scrollTo(0, 0); };
 // keep the phone up to date while the app is open: a quiet check every minute, and again when the phone is picked up
-let POLLING = false;
-async function pollBoot() {
+let POLLING = false, LAST_TOUCH = Date.now(), LAST_POLL = Date.now();       // the app has just loaded its data, so the clock starts now
+const IDLE_MS = 3 * 60000;                                   // nobody touched the phone for 3 minutes = idle: stop asking Google until it is touched again
+const isIdle = () => Date.now() - LAST_TOUCH > IDLE_MS;
+async function pollBoot(wake) {
   if (POLLING || document.hidden || !STARTED || !(PIN || SESSION) || SAVING_MOVE || document.querySelector("dialog[open]")) return;
-  POLLING = true;
+  if (wake !== true && isIdle()) return;                     // the quiet minute-by-minute check never runs on an idle phone
+  POLLING = true; LAST_POLL = Date.now();
   try {
     const sig = () => PRODUCTS.map(p => p.sku + ":" + p.stock).join("|"), before = sig();
     const d = await request("boot", {recent: 30}, true);
@@ -1950,8 +1953,13 @@ async function pollBoot() {
     if (sig() !== before) rerender();                     // someone sold or restocked: show the new stock counts
   } catch (e) {} finally { POLLING = false; }
 }
-setInterval(pollBoot, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) pollBoot(); });
+setInterval(() => pollBoot(), 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { LAST_TOUCH = Date.now(); pollBoot(true); } });
+/* the first touch after a quiet spell refreshes at once; while the phone is being used, a touch refreshes at most once a minute */
+["pointerdown", "keydown", "touchstart", "scroll"].forEach(ev => window.addEventListener(ev, () => {
+  const wasIdle = isIdle(), now = Date.now(); LAST_TOUCH = now;
+  if (wasIdle || now - LAST_POLL > 60000) pollBoot(true);
+}, {passive: true, capture: true}));
 
 /* ---------- v26: cancel a sale, running costs, sales saved offline, scanning, labels, export and share ---------- */
 let CFG = {now: "", cancel_minutes: 10}, CFG_AT = 0;
