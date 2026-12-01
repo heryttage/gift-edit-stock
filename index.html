@@ -1311,7 +1311,7 @@ function applyBoot(d) {
 }
 function loadBoot() {
   if (!bootInflight) {
-    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { applyBoot(d); saveCache(d); noteCheck(); return d; })
+    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); return d; })
       .finally(() => { bootInflight = null; });
   }
   return bootInflight;
@@ -1939,6 +1939,8 @@ function openNotes() {
 $("#btnBell").onclick = openNotes;
 $("#ntHistory").onclick = () => { $("#dlgNotes").close(); go("movements"); window.scrollTo(0, 0); };
 // keep the phone up to date while the app is open: a quiet check every minute, and again when the phone is picked up
+let CHG = null, LAST_FULL = Date.now();                       // CHG = the server's change counter at our last full load
+const FULL_MS = 5 * 60000;                                  // safety net: a full reload at least every 5 minutes, even if the counter did not move (someone may have edited the Google Sheet by hand)
 let POLLING = false, LAST_TOUCH = Date.now(), LAST_POLL = Date.now();       // the app has just loaded its data, so the clock starts now
 const IDLE_MS = 3 * 60000;                                   // nobody touched the phone for 3 minutes = idle: stop asking Google until it is touched again
 const isIdle = () => Date.now() - LAST_TOUCH > IDLE_MS;
@@ -1948,7 +1950,12 @@ async function pollBoot(wake) {
   POLLING = true; LAST_POLL = Date.now();
   try {
     const sig = () => PRODUCTS.map(p => p.sku + ":" + p.stock).join("|"), before = sig();
+    if (CHG !== null && Date.now() - LAST_FULL < FULL_MS) {       // ask the tiny question first: "has anything changed?"
+      let c = null; try { c = await request("changed", {}, true); } catch (e) {}
+      if (c && c.v === CHG) return;                              // nothing changed: nothing more to download
+    }
     const d = await request("boot", {recent: 30}, true);
+    CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now();
     applyBoot(d); saveCache(d); noteCheck();
     if (sig() !== before) rerender();                     // someone sold or restocked: show the new stock counts
   } catch (e) {} finally { POLLING = false; }
