@@ -150,6 +150,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .cards.k4{grid-template-columns:repeat(4,1fr)}
   .grid21{display:grid;grid-template-columns:1.7fr 1fr;gap:12px;align-items:start}
   .grid21>div{min-width:0}
+  .dbar.invtop{justify-content:flex-end;margin:0 0 10px}
   .dbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 6px}
   .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
   .filters select,.filters input{width:auto;min-width:0;padding:6px 10px;font-size:14px;border-radius:8px}
@@ -530,9 +531,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 .batch,.costnote{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px;white-space:normal}
 .mrow small.costnote{margin-top:2px;white-space:normal}
 .mrow>div:first-child{min-width:0}
-#p_sku::placeholder{font-size:15px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
-@media(max-width:359px){#p_sku::placeholder{font-size:14px}}
-#q::placeholder{font-size:13px;opacity:.75}
+input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
 
   /* ---- v26 additions: payment choice, cancel, running costs, offline queue, scanning, labels, share ---- */
   .rowflex{display:flex;gap:8px;align-items:stretch} .rowflex select{flex:1;min-width:0}
@@ -721,6 +720,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 
   <!-- INVENTORY -->
   <section id="tab-inventory" class="hidden">
+    <div class="dbar invtop" data-owner><button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button></div>
     <div class="cards six hidden" id="stockCards"></div>
     <div class="toolbar">
       <input type="search" id="q" placeholder="Search name, brand, SKU…">
@@ -734,7 +734,6 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <button class="btn" type="button" id="btnScanInv" aria-label="Scan a barcode or QR code to find an item" title="Scan a code to find an item"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan</span></button>
       <button class="btn" type="button" id="btnExportItems" data-owner title="Download the item list as a file Excel can open"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export</span></button>
       <button class="btn" type="button" id="btnLabels" data-owner title="Print QR labels to stick on items"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span>Labels</span></button>
-      <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
     </div>
     <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
   </section>
@@ -782,7 +781,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <div class="full"><label>Name *</label><input id="p_name" required></div>
       <div><label>Brand</label><input id="p_brand"></div>
       <div><label>Category</label>
-        <input id="p_category" list="cats" placeholder="e.g. Eau de Parfum">
+        <input id="p_category" list="cats" placeholder="e.g. Parfum">
         <datalist id="cats"><option>Eau de Parfum</option><option>Eau de Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
       </div>
       <div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
@@ -823,7 +822,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
         <label><input type="radio" name="mpay" value="Card"><span>Card</span></label>
         <label><input type="radio" name="mpay" value="Other"><span>Other</span></label>
       </div></div>
-      <div class="full"><label>Note</label><input id="m_note" placeholder="Supplier invoice, customer name, reason…"></div>
+      <div class="full"><label>Note</label><input id="m_note" placeholder="Supplier, customer, reason…"></div>
       <div class="err" id="moveErr"></div>
     </div>
     <div class="dlg-foot">
@@ -872,7 +871,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
     <div class="dlg-body">
       <div class="full" id="cancelWhat"></div>
       <div class="full hint">The items go back into stock and the sale is left out of your sales and profit. Nothing is deleted: the sale stays in History marked Cancelled.</div>
-      <div class="full"><label>Reason <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><input id="cancelReason" maxlength="120" placeholder="e.g. wrong item, customer changed their mind"></div>
+      <div class="full"><label>Reason <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><input id="cancelReason" maxlength="120" placeholder="e.g. wrong item"></div>
       <div class="err" id="cancelErr"></div>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" data-close>Keep the sale</button><button type="submit" class="btn danger" id="cancelGo">Cancel the sale</button></div>
@@ -1195,7 +1194,6 @@ function applyRole() {
   $("#moveType").classList.toggle("hidden", !o); if (!o) $("#moveType").value = "";
   $("#btnMove span").textContent = o ? "Stock movement" : "Record a sale";
   $("#roleFoot").textContent = o ? "Admin" : "Staff";
-  document.querySelector("#tab-inventory .toolbar .eyebtn").classList.toggle("hidden", !o);       // staff see prices always, so no eye needed there
   if ((CURTAB === "team" || CURTAB === "insights") && !o) showTab("dashboard", true);
   showDTab(DTAB);
 }
