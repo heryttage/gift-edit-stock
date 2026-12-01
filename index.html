@@ -703,8 +703,6 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
         <div class="cards six" id="perfCards"></div>
         <div class="tools" id="finTools">
           <button class="btn" type="button" id="btnShare"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span>Share summary</span></button>
-          <button class="btn" type="button" id="btnExportSales"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export sales</span></button>
-          <button class="btn" type="button" id="btnExportCosts"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export costs</span></button>
         </div>
         <div class="grid2">
           <div class="panel" id="costPanel"><h2>Running costs <button class="btn sm primary" type="button" id="btnAddCost" style="float:right">Add cost</button></h2><div id="costBox"></div></div>
@@ -732,7 +730,6 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
         <option value="ok">Healthy</option>
       </select>
       <button class="btn" type="button" id="btnScanInv" aria-label="Scan a barcode or QR code to find an item" title="Scan a code to find an item"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan</span></button>
-      <button class="btn" type="button" id="btnExportItems" data-owner title="Download the item list as a file Excel can open"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export</span></button>
       <button class="btn" type="button" id="btnLabels" data-owner title="Print QR labels to stick on items"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span>Labels</span></button>
     </div>
     <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
@@ -2177,44 +2174,7 @@ $("#labPrint").onclick = () => {
   window.addEventListener("afterprint", done); setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains("printing") && !document.hasFocus) done(); }, 1000); }, 60);
 };
 
-/* ---- export (opens in Excel or Google Sheets) and share ---- */
-function csvCell(v) {
-  if (v === null || v === undefined) return "";
-  let t = String(v);
-  if (typeof v === "string" && /^[=+\-@\t\r]/.test(t)) t = "'" + t;          // a text that starts like a formula stays text when the file is opened
-  return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
-}
-function downloadCsv(name, rows) {
-  const text = "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
-  const url = URL.createObjectURL(new Blob([text], {type: "text/csv;charset=utf-8"}));
-  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
-}
-const periodTag = () => { const a = periodArgs(); if (a.all) return "all-time"; const f = a.from || baseToday(), t = a.to || f; return f === t ? f : f + "_to_" + t; };
-$("#btnExportItems").onclick = () => {
-  const rows = [["SKU", "Name", "Brand", "Category", "Size (ml)", "In stock", "Low at", "Cost price", "Sell price", "Stock at cost", "Supplier", "Barcode", "Notes"]];
-  PRODUCTS.forEach(p => rows.push([p.sku, p.name, p.brand, p.category, p.size_ml, p.stock, p.reorder_level, p.cost_price, p.sell_price, p.stock_value, p.supplier, p.barcode, p.notes]));
-  downloadCsv("items-" + baseToday() + ".csv", rows); toast("Item list downloaded", true);
-};
-$("#btnExportSales").onclick = async () => {
-  try {
-    const pa = periodArgs(), a = pa.all ? pa : {from: pa.from || baseToday(), to: pa.to || pa.from || baseToday()}, all = (await request("movements", {limit: 20000})) || [];
-    const day = m => String(m.date).slice(0, 10), inR = m => a.all || (day(m) >= a.from && day(m) <= a.to);
-    const rows = [["Date", "Item", "SKU", "What", "Qty", "Unit price", "Total", "Paid with", "By", "Note", "Cancelled"]];
-    const what = {IN: "Stock in", OUT: "Sale", ADJUST: "Adjustment", VOID: "Sale cancelled"};
-    all.filter(inR).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.id - y.id).forEach(m => {
-      const u = m.type === "VOID" ? "" : m.unit_price;
-      rows.push([m.date, m.name, m.sku, what[m.type] || m.type, m.qty_change, u, u === "" ? "" : Math.round(Math.abs(m.qty_change) * u * 100) / 100, m.payment || "", m.by, m.note, m.cancelled ? "Yes" : ""]);
-    });
-    downloadCsv("sales-and-stock-" + periodTag() + ".csv", rows); toast(rows.length - 1 + " lines downloaded", true);
-  } catch (err) { toast(err.message); }
-};
-$("#btnExportCosts").onclick = () => {
-  const r = REPORT; if (!r) return;
-  const rows = [["Date", "What for", "Amount", "Note", "By"]];
-  (r.cost_list || []).slice().reverse().forEach(c => rows.push([c.date, c.category, c.amount, c.note, c.by]));
-  downloadCsv("running-costs-" + periodTag() + ".csv", rows); toast("Costs downloaded", true);
-};
+/* ---- share ---- */
 function summaryText() {
   const r = REPORT, s = SUMMARY; if (!r) return "";
   const m = n => CUR + " " + fmtMoney(n), L = [];
