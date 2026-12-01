@@ -652,7 +652,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
         <div class="cards six" id="perfCards"></div>
         <div class="panel"><h2>Revenue and profit over time</h2><div id="finTrend"></div></div>
         <div class="panel"><h2>Profit by perfume</h2><div id="byPerfume"></div></div>
-        <p class="subtle hint">Profit = revenue minus what you paid for the items sold. Expenses show the stock you bought in this period; they are not taken off profit a second time.</p>
+        <p class="subtle hint">Profit = revenue minus the cost price of the items sold (the cost price the perfume had when it was sold, so changing a cost price later never changes old profit). Expenses = the stock you bought in this period. Profit after expenses = profit minus expenses.</p>
       </div>
 
     </div>
@@ -1300,6 +1300,8 @@ function renderPerf() {
   if (!r) { ["#ovCards", "#perfCards", "#trend", "#ovSales", "#top", "#periodSales", "#topFull", "#finTrend", "#byPerfume"].forEach(i => $(i).innerHTML = ""); return; }
   const avg = r.sales_count ? r.revenue / r.sales_count : 0;
   const pc = r.profit < 0 ? "neg" : r.profit > 0 ? "pos" : "";
+  const paeV = r.profit_after_expenses ?? Math.round((r.profit - r.expenses) * 100) / 100;       // (a copy saved before this figure existed has none)
+  const pae = paeV < 0 ? "neg" : paeV > 0 ? "pos" : "";
   const marginTxt = r.margin === null ? "No sales yet" : "Margin " + (HIDE ? "••" : r.margin) + "%";
   const att = s ? s.low + s.out : 0;
   $("#ovCards").innerHTML = `
@@ -1309,11 +1311,12 @@ function renderPerf() {
     <div class="card ${att ? "warn" : ""}"><div class="label">Needs attention</div><div class="value">${int(att)}</div><div class="sub">${s ? int(s.low) + " low · " + int(s.out) + " out" : ""}</div></div>`;
   $("#perfCards").innerHTML = `
     <div class="card"><div class="label">Revenue</div><div class="value">${money(r.revenue)}</div><div class="sub">${int(r.sales_count)} ${r.sales_count === 1 ? "sale" : "sales"}</div></div>
-    <div class="card"><div class="label">Cost of items sold</div><div class="value">${money(r.cogs)}</div><div class="sub">what you paid for them</div></div>
+    <div class="card"><div class="label">Cost of items sold</div><div class="value">${money(r.cogs)}</div><div class="sub">cost price when sold</div></div>
     <div class="card profit"><div class="label">Profit</div><div class="value ${pc}">${money(r.profit)}</div><div class="sub">${marginTxt}</div></div>
+    <div class="card"><div class="label">Expenses · stock bought</div><div class="value">${money(r.expenses)}</div><div class="sub">${int(r.expense_units)} ${r.expense_units === 1 ? "item" : "items"} bought</div></div>
+    <div class="card profit"><div class="label">Profit after expenses</div><div class="value ${pae}">${money(paeV)}</div><div class="sub">profit − stock bought</div></div>
     <div class="card"><div class="label">Items sold</div><div class="value">${int(r.units)}</div><div class="sub">bottles sold</div></div>
-    <div class="card"><div class="label">Average sale</div><div class="value">${money(avg)}</div><div class="sub">per sale</div></div>
-    <div class="card"><div class="label">Expenses · stock bought</div><div class="value">${money(r.expenses)}</div><div class="sub">${int(r.expense_units)} ${r.expense_units === 1 ? "item" : "items"} bought</div></div>`;
+    <div class="card"><div class="label">Average sale</div><div class="value">${money(avg)}</div><div class="sub">per sale</div></div>`;
   const chart = trendHtml(r, false);
   $("#trend").innerHTML = chart; $("#ovTrendPanel").classList.toggle("hidden", !chart);
   $("#finTrend").innerHTML = trendHtml(r, true) || '<div class="empty" style="padding:18px 8px">A chart needs more than one day. Pick a longer period.</div>';
