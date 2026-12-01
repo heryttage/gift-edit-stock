@@ -51,7 +51,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .brand small{display:block;font:10.5px "Segoe UI",sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#b9a77f;margin-top:3px}
   .brand small a{letter-spacing:0;text-transform:none;font-size:12px}
   .mono{display:none;font:600 15px Georgia,serif;color:#f3e6c8;letter-spacing:.5px}
-  .sb-toggle{background:none;border:0;color:#cbbd9f;cursor:pointer;padding:6px;border-radius:8px;line-height:0;flex:none}
+  .sb-toggle{background:none;border:0;color:#cbbd9f;cursor:pointer;padding:10px;min-width:36px;min-height:36px;border-radius:8px;line-height:0;flex:none}
   .sb-toggle:hover{background:#3a2f29;color:#fff}
   .sb-toggle .ic{transition:transform .18s}
   .sb-nav{flex:1;overflow-y:auto;padding:6px 10px 10px;display:flex;flex-direction:column;gap:2px}
@@ -342,7 +342,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .avatar{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 14px var(--ui);color:#2b2320;background:linear-gradient(135deg,#e8cf9b,#c49a58);box-shadow:0 0 0 2px rgba(255,255,255,.08)}
   .sb-who{min-width:0;line-height:1.2} .sb-who b{display:block;color:#f3e6c8;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sb-who small{color:#a8977a;font-size:11.5px;letter-spacing:.04em}
-  .sb-links{margin-top:8px;font-size:12px;color:#8f8068} .sb-links a{color:#d8c38f;text-decoration:none} .sb-links a:hover{text-decoration:underline}
+  .sb-links{margin-top:4px;font-size:12px;color:#8f8068} .sb-links a{color:#d8c38f;text-decoration:none;display:inline-block;padding:10px 6px;min-height:36px;box-sizing:border-box} .sb-links a:hover{text-decoration:underline}
   .app.rail .brand{display:none}
   .app.rail .sb-top{padding:16px 0 10px;gap:10px}
   .app.rail .sb-foot{display:block;padding:12px 0;text-align:center;background:none}
@@ -531,6 +531,33 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 .mrow small.costnote{margin-top:2px;white-space:normal}
 .mrow>div:first-child{min-width:0}
 #p_sku::placeholder{font-size:10px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
+
+  /* ---- v26 additions: payment choice, cancel, running costs, offline queue, scanning, labels, share ---- */
+  .rowflex{display:flex;gap:8px;align-items:stretch} .rowflex select{flex:1;min-width:0}
+  .rowflex .btn{flex:none;padding:0 12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .seg.four label{padding:8px 4px;font-size:13px;min-height:40px;box-sizing:border-box}
+  .btn.cancelbtn{color:var(--out);margin-top:6px;min-height:36px}
+  .cancelled-row{opacity:.62} .cancelled-row .name{text-decoration:line-through}
+  .tag-cancel{display:inline-block;font-size:11px;font-weight:700;color:var(--out);background:var(--out-bg);border-radius:6px;padding:1px 6px;margin-left:6px;text-transform:uppercase;letter-spacing:.4px}
+  .paytag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .tools .btn{display:inline-flex;align-items:center;gap:7px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;background:var(--input)}
+  .pendbtn{position:relative;color:var(--warn-ink,#8a5a00)} .pendbtn.bad{color:var(--out)}
+  .qitem{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:var(--input)}
+  .qitem.bad{border-color:var(--out)}
+  .scanbox{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;max-height:46vh;width:100%}
+  .scanbox video{width:100%;height:100%;object-fit:cover}
+  .scanbox .frame{position:absolute;inset:18% 12%;border:2px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
+  #printArea{display:none}
+  .lab{border:1px dashed #999;padding:6px 8px;display:flex;gap:8px;align-items:center;break-inside:avoid;font:12px/1.25 system-ui,sans-serif;color:#000;background:#fff}
+  .lab svg{width:64px;height:64px;flex:none} .lab b{display:block;font-size:12px} .lab small{display:block;color:#333}
+  @media print{
+    body.printing > *:not(#printArea){display:none!important}
+    body.printing #printArea{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;padding:8mm;background:#fff}
+    body.printing{background:#fff!important}
+  }
 </style>
 </head>
 <body>
@@ -565,6 +592,10 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
   <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M7 12h10"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 </svg>
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Main menu">
@@ -599,6 +630,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <div class="spacer"></div>
   <div class="tb-actions">
     <button class="modeswitch" id="btnTheme" type="button" aria-label="Switch to dark mode" title="Switch between light and dark mode"><span class="ms-thumb" aria-hidden="true"></span><svg class="ic ms-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ms-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button class="btn iconbtn pendbtn hidden" id="pendBtn" type="button" aria-label="Sales waiting to be sent" title="Sales saved on this phone, waiting for the internet"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span class="nb" id="pendCount">0</span></button>
     <button class="btn iconbtn bellbtn" id="btnBell" type="button" aria-label="Notifications" title="Sales by your team"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="nb hidden" id="bellCount"></span></button>
     <button class="btn" id="btnMove" type="button"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
     <button class="btn primary" id="btnAdd" type="button" aria-label="Add item" title="Add an item"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add</span></button>
@@ -668,9 +700,18 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 
       <div class="dview hidden" id="dv-fin">
         <div class="cards six" id="perfCards"></div>
+        <div class="tools" id="finTools">
+          <button class="btn" type="button" id="btnShare"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span>Share summary</span></button>
+          <button class="btn" type="button" id="btnExportSales"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export sales</span></button>
+          <button class="btn" type="button" id="btnExportCosts"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export costs</span></button>
+        </div>
+        <div class="grid2">
+          <div class="panel" id="costPanel"><h2>Running costs <button class="btn sm primary" type="button" id="btnAddCost" style="float:right">Add cost</button></h2><div id="costBox"></div></div>
+          <div class="panel" id="payPanel"><h2>How customers paid</h2><div id="payBox"></div></div>
+        </div>
         <div class="panel"><h2>Revenue and profit over time</h2><div id="finTrend"></div></div>
         <div class="panel"><h2>Profit by item</h2><div id="byPerfume"></div></div>
-        <p class="subtle hint">Profit = revenue minus what the items sold cost you: the oldest items are sold first, each at the price you paid for its batch (first in, first out). The cost is saved on the sale, so later price changes never change old profit. Expenses = the stock you bought in this period. Profit after expenses = profit minus expenses.</p>
+        <p class="subtle hint">Profit = revenue minus what the items sold cost you: the oldest items are sold first, each at the price you paid for its batch (first in, first out). The cost is saved on the sale, so later price changes never change old profit. Running costs are the bills you add yourself (rent, transport, packaging…). Profit after expenses = profit minus running costs. The stock you buy is not counted twice: its cost is already in the cost of items sold.</p>
       </div>
 
     </div>
@@ -688,6 +729,9 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
         <option value="out">Out of stock</option>
         <option value="ok">Healthy</option>
       </select>
+      <button class="btn" type="button" id="btnScanInv" aria-label="Scan a barcode or QR code to find an item" title="Scan a code to find an item"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><span>Scan</span></button>
+      <button class="btn" type="button" id="btnExportItems" data-owner title="Download the item list as a file Excel can open"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span>Export</span></button>
+      <button class="btn" type="button" id="btnLabels" data-owner title="Print QR labels to stick on items"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg><span>Labels</span></button>
       <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
     </div>
     <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
@@ -706,6 +750,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <!-- TEAM (owner) -->
   <section id="tab-team" class="hidden">
     <div class="panel"><h2 style="margin:0 0 8px;font-size:16px">Team · who has opened the app</h2><div id="team"></div></div>
+    <div class="panel" id="backupPanel"><h2 style="margin:0 0 8px;font-size:16px">Backup of your Google Sheet</h2><div id="backupBox"></div></div>
   </section>
 
   <!-- MOVEMENTS -->
@@ -715,7 +760,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <select id="moveSku"></select>
       <select id="moveType">
         <option value="">All types</option><option value="IN">Stock in</option>
-        <option value="OUT">Sales / out</option><option value="ADJUST">Adjustments</option>
+        <option value="OUT">Sales / out</option><option value="ADJUST">Adjustments</option><option value="VOID">Cancelled sales</option>
       </select>
       <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
     </div>
@@ -743,6 +788,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
       <div><label>Low-stock level</label><input id="p_reorder" type="number" min="0" step="1" placeholder="Default"></div>
       <div id="openingWrap"><label>Opening stock</label><input id="p_opening" type="number" min="0" step="1" value="0"></div>
+      <div class="full"><label>Barcode or QR code <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><div class="rowflex"><input id="p_barcode" maxlength="64" placeholder="Scan it or type it" autocapitalize="off" autocomplete="off"><button type="button" class="btn" id="btnScanProd" aria-label="Scan a barcode or QR code" title="Scan a barcode or QR code"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></button></div></div>
       <div class="full"><label>Supplier</label><input id="p_supplier"></div>
       <div class="full"><label>Notes</label><textarea id="p_notes" rows="2"></textarea></div>
       <div class="err" id="prodErr"></div>
@@ -760,7 +806,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <form method="dialog" id="formMove" autocomplete="off">
     <div class="dlg-head" id="moveTitle">Stock movement</div>
     <div class="dlg-body">
-      <div class="full"><label>Item</label><select id="m_sku" required></select>
+      <div class="full"><label>Item</label><div class="rowflex"><select id="m_sku" required></select><button type="button" class="btn" id="btnScanSale" aria-label="Scan a barcode or QR code" title="Scan a barcode or QR code"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></button></div>
         <div class="hint" id="m_info"></div></div>
       <div class="full" id="typeRow"><div class="seg">
         <label id="inLabel"><input type="radio" name="mtype" value="IN" checked><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Stock in</span></label>
@@ -770,6 +816,12 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <div><label id="m_qtyLabel">Quantity</label><input id="m_qty" type="number" step="1" required></div>
       <div id="priceWrap"><label>Unit price</label><input id="m_price" type="number" min="0" step="any"></div>
       <div class="full hint" id="m_hint"></div>
+      <div class="full" id="payWrap"><label>Paid with</label><div class="seg four" id="paySeg">
+        <label><input type="radio" name="mpay" value="Cash" checked><span>Cash</span></label>
+        <label><input type="radio" name="mpay" value="MoMo"><span>MoMo</span></label>
+        <label><input type="radio" name="mpay" value="Card"><span>Card</span></label>
+        <label><input type="radio" name="mpay" value="Other"><span>Other</span></label>
+      </div></div>
       <div class="full"><label>Note</label><input id="m_note" placeholder="Supplier invoice, customer name, reason…"></div>
       <div class="err" id="moveErr"></div>
     </div>
@@ -813,10 +865,76 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   </form>
 </dialog>
 
+<dialog id="dlgCancel">
+  <form method="dialog" id="formCancel" autocomplete="off">
+    <div class="dlg-head">Cancel this sale?</div>
+    <div class="dlg-body">
+      <div class="full" id="cancelWhat"></div>
+      <div class="full hint">The items go back into stock and the sale is left out of your sales and profit. Nothing is deleted: the sale stays in History marked Cancelled.</div>
+      <div class="full"><label>Reason <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><input id="cancelReason" maxlength="120" placeholder="e.g. wrong item, customer changed their mind"></div>
+      <div class="err" id="cancelErr"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn" data-close>Keep the sale</button><button type="submit" class="btn danger" id="cancelGo">Cancel the sale</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgCost">
+  <form method="dialog" id="formCost" autocomplete="off">
+    <div class="dlg-head">Add a running cost</div>
+    <div class="dlg-body">
+      <div><label>Amount *</label><input id="c_amount" type="number" min="0" step="any" inputmode="decimal" required></div>
+      <div><label>Date</label><input id="c_date" type="date"></div>
+      <div class="full"><label>What for *</label><input id="c_cat" list="costcats" maxlength="40" placeholder="e.g. Rent, Transport, Packaging" required>
+        <datalist id="costcats"><option>Rent</option><option>Transport</option><option>Packaging</option><option>Advertising</option><option>Salaries</option><option>Electricity and water</option><option>Phone and data</option><option>Other</option></datalist></div>
+      <div class="full"><label>Note</label><input id="c_note" maxlength="200" placeholder="Optional"></div>
+      <div class="full hint">Running costs come off your profit. Do not add the stock you buy here: buy stock with Stock in, and the app already works out its cost when it sells.</div>
+      <div class="err" id="costErr"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgQueue">
+  <div class="dlg-head">Sales waiting to be sent</div>
+  <div class="dlg-body"><div class="full" id="queueBox"></div></div>
+  <div class="dlg-foot"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" id="queueSend">Send now</button></div>
+</dialog>
+
+<dialog id="dlgScan">
+  <div class="dlg-head"><span id="scanTitle">Scan a code</span></div>
+  <div class="dlg-body">
+    <div class="full" id="scanCam"><div class="scanbox"><video id="scanVideo" playsinline muted></video><div class="frame"></div></div>
+      <div class="hint" id="scanMsg" style="margin-top:8px">Point the camera at the barcode or QR code.</div></div>
+    <div class="full"><label>Or type or scan with a scanner</label><div class="rowflex"><input id="scanType" autocomplete="off" autocapitalize="off" placeholder="Barcode or SKU"><button type="button" class="btn" id="scanOk">OK</button></div></div>
+    <div class="full hidden" id="scanLink"><label>No item has this code yet. Link it to</label><div class="rowflex"><select id="scanPick"></select><button type="button" class="btn primary" id="scanSave">Link</button></div></div>
+  </div>
+  <div class="dlg-foot"><button type="button" class="btn" id="scanClose">Close</button></div>
+</dialog>
+
+<dialog id="dlgShare">
+  <div class="dlg-head">Share summary</div>
+  <div class="dlg-body"><div class="full"><label>Message (you can edit it before sending)</label><textarea id="shareText" rows="11" style="width:100%"></textarea>
+    <div class="hint" id="shareHint">Anyone you send this to will see the amounts.</div></div></div>
+  <div class="dlg-foot"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn" id="shareCopy">Copy</button><button type="button" class="btn primary" id="shareGo">Share / WhatsApp</button></div>
+</dialog>
+
+<dialog id="dlgLabels">
+  <div class="dlg-head">Print labels</div>
+  <div class="dlg-body">
+    <div class="full hint">Each label has a QR code. Stick it on the item or the shelf. When you scan it in the app, that item is picked. It holds the item's barcode if it has one, otherwise its SKU.</div>
+    <div class="full"><label>Which items</label><select id="labWhich"><option value="nocode">Items with no barcode</option><option value="shown">The items in the list now</option><option value="all">All items</option></select></div>
+    <div class="full hint" id="labCount"></div>
+  </div>
+  <div class="dlg-foot"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn primary" id="labPrint">Print</button></div>
+</dialog>
+<div id="printArea" aria-hidden="true"></div>
+
 <div id="loading"></div>
 <div id="toast"></div>
 
 <script>
+/* qrcode-generator 1.4.4 by Kazuhiko Arase, MIT licence: makes the QR codes on the printed labels */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 let CUR = "", LOW = 2, ROLE = "owner";
 const isOwner = () => ROLE === "owner";
 let PRODUCTS = [];
@@ -1053,6 +1171,8 @@ async function api(path, opts = {}) {
   if (res === "summary") return request("summary");
   if (res === "staff") return request("staff");
   if (res === "audit") return request("audit", {limit: 100});
+  if (res === "cancel") return request("cancelSale", body);
+  if (res === "costs") { if (method === "POST") return request("addExpense", body); if (method === "DELETE") return request("deleteExpense", {id: Number(sku), by: WHO}); }
   if (res === "products") {
     if (method === "GET") return request("products");
     if (method === "POST") return request("addProduct", body);
@@ -1181,6 +1301,8 @@ function applyBoot(d) {
   BOOTREPORT = d.report || null; if (BOOTREPORT && PMODE === "today") REPORT = BOOTREPORT;
   if (BOOTREPORT && !FILTERS_READY) { FILTERS_READY = true; setupFilters(); }
   BOOT_AT = Date.now();
+  CFG = {now: c.now || "", cancel_minutes: c.cancel_minutes || 10}; CFG_AT = Date.now(); LASTBACKUP = c.last_backup || null;
+  applyQueuedStock();
   applyRole();
   if (GOOGLE_ON) {
     $("#ownerLinks").style.display = "";
@@ -1294,13 +1416,13 @@ function costNote(m) {
 function salesRows(list, empty) {
   if (!list.length) return `<div class="empty" style="padding:18px 8px">${empty}</div>`;
   const when = m => { const d = String(m.date); return d.slice(8, 10) + "/" + d.slice(5, 7) + " " + d.slice(11, 16); };   // 30/11 11:15
-  return `<div class="only-mobile">${list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}</div>
-      <small>${esc(when(m))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small>${costNote(m) ? `<small class="costnote">${esc(costNote(m))}</small>` : ""}</div>
+  return `<div class="only-mobile">${list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}${payTag(m)}</div>
+      <small>${esc(when(m))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small>${costNote(m) ? `<small class="costnote">${esc(costNote(m))}</small>` : ""}${cancelBtn(m, m.qty)}</div>
       <div class="mr"><b>${money(m.qty * m.unit_price)}</b><small>${int(m.qty)}× · <span class="${m.profit < 0 ? "neg" : "pos"}">+${money(m.profit)}</span></small></div></div>`).join("")}</div>
-    <div class="only-desktop" style="overflow-x:auto"><table><thead><tr><th>When</th><th>Item</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Cost</th><th class="num">Profit</th><th>By</th></tr></thead><tbody>
+    <div class="only-desktop" style="overflow-x:auto"><table><thead><tr><th>When</th><th>Item</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Cost</th><th class="num">Profit</th><th>Paid</th><th>By</th><th></th></tr></thead><tbody>
     ${list.map(m => `<tr><td class="sku">${esc(when(m))}</td><td><div class="name">${esc(m.name)}</div>${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}${costNote(m) ? `<div class="subtle costnote">${esc(costNote(m))}</div>` : ""}</td>
       <td class="num">${int(m.qty)}</td><td class="num">${money(m.qty * m.unit_price)}</td><td class="num">${money(m.cost)}</td>
-      <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${esc(m.by)}</td></tr>`).join("")}</tbody></table></div>`;
+      <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${esc(m.payment || "")}</td><td>${esc(m.by)}</td><td>${cancelBtn(m, m.qty)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 const topList = (list, empty) => list.length ? `<table>${list.map(t => `
     <tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td>
@@ -1335,7 +1457,7 @@ function renderPerf() {
   if (!r) { ["#ovCards", "#perfCards", "#trend", "#ovSales", "#top", "#periodSales", "#topFull", "#finTrend", "#byPerfume"].forEach(i => $(i).innerHTML = ""); return; }
   const avg = r.sales_count ? r.revenue / r.sales_count : 0;
   const pc = r.profit < 0 ? "neg" : r.profit > 0 ? "pos" : "";
-  const paeV = r.profit_after_expenses ?? Math.round((r.profit - r.expenses) * 100) / 100;       // (a copy saved before this figure existed has none)
+  const paeV = r.running_costs === undefined ? r.profit : r.profit_after_expenses;       // (a copy saved before running costs existed has none)
   const pae = paeV < 0 ? "neg" : paeV > 0 ? "pos" : "";
   const marginTxt = r.margin === null ? "No sales yet" : "Margin " + (HIDE ? "••" : r.margin) + "%";
   const att = s ? s.low + s.out : 0;
@@ -1348,9 +1470,9 @@ function renderPerf() {
     <div class="card"><div class="label">Revenue</div><div class="value">${money(r.revenue)}</div><div class="sub">${int(r.sales_count)} ${r.sales_count === 1 ? "sale" : "sales"}</div></div>
     <div class="card"><div class="label">Cost of sales</div><div class="value">${money(r.cogs)}</div><div class="sub">Cost of items sold</div></div>
     <div class="card profit"><div class="label">Profit</div><div class="value ${pc}">${money(r.profit)}</div><div class="sub">${marginTxt}</div></div>
-    <div class="card"><div class="label">Expenses · stock bought</div><div class="value">${money(r.expenses)}</div><div class="sub">${int(r.expense_units)} ${r.expense_units === 1 ? "item" : "items"} bought</div></div>
-    <div class="card profit"><div class="label">Profit after expenses</div><div class="value ${pae}">${money(paeV)}</div><div class="sub">profit − stock bought</div></div>
-    <div class="card"><div class="label">Items sold</div><div class="value">${int(r.units)}</div><div class="sub">units sold</div></div>
+    <div class="card"><div class="label">Running costs</div><div class="value">${money(r.running_costs || 0)}</div><div class="sub">rent, transport, packaging…</div></div>
+    <div class="card profit"><div class="label">Profit after expenses</div><div class="value ${pae}">${money(paeV)}</div><div class="sub">profit − running costs</div></div>
+    <div class="card"><div class="label">Items sold</div><div class="value">${int(r.units)}</div><div class="sub">${int(r.expense_units)} ${r.expense_units === 1 ? "item" : "items"} bought (stock)</div></div>
     <div class="card"><div class="label">Average sale</div><div class="value">${money(avg)}</div><div class="sub">per sale</div></div>`;
   const chart = trendHtml(r, false);
   $("#trend").innerHTML = chart; $("#ovTrendPanel").classList.toggle("hidden", !chart);
@@ -1362,6 +1484,7 @@ function renderPerf() {
     + (r.sales_total > r.sales.length ? `<div class="subtle" style="text-align:center;padding:8px">Showing the latest ${int(r.sales.length)} of ${int(r.sales_total)} sales.</div>` : "");
   $("#salesCount").textContent = r.sales_total ? "· " + int(r.sales_total) : "";
   $("#byPerfume").innerHTML = byPerfumeHtml(r.top);
+  renderCosts(r); renderPayments(r);
 }
 
 function renderStockCards() {                  // owner: stock figures sit at the top of the Inventory page
@@ -1375,8 +1498,8 @@ function renderStockCards() {                  // owner: stock figures sit at th
     <div class="card ${s.low ? "warn" : ""}"><div class="label">Low stock</div><div class="value">${int(s.low)}</div><div class="sub">at or below ${int(LOW)} units</div></div>
     <div class="card ${s.out ? "bad" : ""}"><div class="label">Out of stock</div><div class="value">${int(s.out)}</div><div class="sub">needs restocking</div></div>`;
 }
-const staffRows = list => list.length ? list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}</div>
-  <small>${esc(String(m.date).slice(11, 16))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small></div>
+const staffRows = list => list.length ? list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}${payTag(m)}</div>
+  <small>${esc(String(m.date).slice(11, 16))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small>${cancelBtn(m, m.qty)}</div>
   <div class="mr"><b>${money(m.qty * m.unit_price)}</b><small>${int(m.qty)}×</small></div></div>`).join("") : '<div class="empty" style="padding:18px 8px">No sales yet today.</div>';
 function renderDashboard() {
   const s = SUMMARY; if (!s) return;
@@ -1386,6 +1509,7 @@ function renderDashboard() {
     $("#attention").innerHTML = attentionHtml(s.attention.slice(0, 4), more);
     $("#team").innerHTML = TEAM.length ? `<table>${TEAM.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)} · joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
       : '<div class="empty" style="padding:18px 8px">Nobody yet.</div>';
+    renderBackup();
     renderPerf();
   } else {
     const sales = s.today_sales || [], myList = sales.filter(mine);
@@ -1546,18 +1670,33 @@ function batchNote(p) {
   return "Cost of what is in stock — " + show.join(" · ") + (b.length > 4 ? ` · and ${b.length - 4} more` : "");
 }
 const batchLine = p => batchNote(p) ? `<div class="batch">${esc(batchNote(p))}</div>` : "";
+/* Big lists: build only the layout in use (cards under 720px, table above) and show the items in batches, so 1,000 items stay as light as 50.
+   Search and the status filter still look through every item; "Show more" adds the next batch. */
+const INV_BATCH = 60;
+let INV_SHOW = INV_BATCH, INV_KEY = "";
+const SMALL = window.matchMedia ? matchMedia("(max-width:720px)") : {matches: false};
+if (SMALL.addEventListener) SMALL.addEventListener("change", () => { if (activeTab() === "inventory") renderInventory(); });
+function moreInventory() { INV_SHOW += INV_BATCH; renderInventory(); }
+function filteredInventory() {
+  const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
+  return PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) &&
+    (!q || [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode].some(x => String(x || "").toLowerCase().includes(q))));
+}
 function renderInventory() {
   renderStockCards();
   const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
-  const rows = PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) &&
-    (!q || [p.name, p.brand, p.sku, p.category, p.supplier].some(x => x.toLowerCase().includes(q))));
+  const rows = filteredInventory();
   if (!rows.length) {
     $("#inventory").innerHTML = `<div class="empty">${PRODUCTS.length ? "No items match your filter." : "No items yet — click “Add item” to start."}</div>`;
     return;
   }
   const fifoHint = isOwner() && rows.some(p => p.batches && p.batches.length > 1)
     ? `<div class="hint" style="margin:0 0 10px">Some items were bought at different prices. The oldest items are sold first, each at the price you paid for it.</div>` : "";
-  $("#inventory").innerHTML = fifoHint + invCards(rows) + `<div class="only-desktop"><table><thead><tr>
+  const key = q + "|" + f; if (key !== INV_KEY) { INV_KEY = key; INV_SHOW = INV_BATCH; }     // a new search starts again from the top
+  const total = rows.length; rows.length > INV_SHOW && (rows.length = INV_SHOW);
+  const more = total > rows.length ? `<div style="text-align:center;margin:12px 0"><div class="subtle" style="margin-bottom:8px">Showing ${rows.length} of ${total} items</div><button class="btn" id="invMore" onclick="moreInventory()">Show ${Math.min(INV_BATCH, total - rows.length)} more</button></div>` : "";
+  if (SMALL.matches) { $("#inventory").innerHTML = fifoHint + invCards(rows) + more; return; }
+  $("#inventory").innerHTML = fifoHint + `<div class="only-desktop"><table><thead><tr>
     <th>Item</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th><th class="num">Low at</th>
     ${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num">Margin</th><th class="num">Stock at cost</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
     ${rows.map(p => {
@@ -1574,7 +1713,7 @@ function renderInventory() {
         ${isOwner() ? `<button class="btn sm" onclick="openProduct('${esc(p.sku)}')">Edit</button>
         <button class="btn sm danger" onclick="removeProduct('${esc(p.sku)}')">Remove</button>` : ""}
       </td></tr>`;}).join("")}
-    </tbody></table></div>`;
+    </tbody></table></div>` + more;
 }
 function invCards(rows) {
   const word = {ok: "in stock", low: "low", out: "out"};
@@ -1599,25 +1738,27 @@ $("#q").oninput = renderInventory; $("#statusFilter").onchange = renderInventory
 
 /* ---------- movements ---------- */
 // Staff don't see what was paid when restocking (the server blanks it too)
-const showPrice = m => isOwner() || m.type === "OUT";
+const showPrice = m => m.type === "OUT" || (isOwner() && m.type !== "VOID");
+const moveLabel = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment", VOID: "Sale cancelled"};
+const moveQty = m => Math.abs(m.qty_change);
+const moveBadge = m => m.cancelled ? '<span class="tag-cancel">Cancelled</span>' : "";
 function movesTable(list) {
   if (!list.length) return '<div class="empty">No movements yet.</div>';
-  const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
-  return movesCards(list) + `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>By</th><th>Note</th></tr></thead><tbody>
-    ${list.map(m => `<tr><td>${esc(m.date)}</td>
+  return movesCards(list) + `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>Paid</th><th>By</th><th>Note</th><th></th></tr></thead><tbody>
+    ${list.map(m => `<tr class="${m.cancelled ? "cancelled-row" : ""}"><td>${esc(m.date)}</td>
       <td><div class="name">${esc(m.name)}</div><div class="sku">${esc(m.sku)}</div></td>
-      <td>${label[m.type] || esc(m.type)}</td>
+      <td>${moveLabel[m.type] || esc(m.type)}${moveBadge(m)}</td>
       <td class="num ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b></td>
       <td class="num">${showPrice(m) ? money(m.unit_price) : "—"}</td><td class="num">${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : "—"}</td>
-      <td>${esc(m.by)}</td><td>${esc(m.note)}</td></tr>`).join("")}</tbody></table></div>`;
+      <td>${esc(m.payment || "")}</td><td>${esc(m.by)}</td><td>${esc(m.note)}</td>
+      <td>${m.type === "OUT" && !m.cancelled ? cancelBtn(m, moveQty(m)) : ""}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function movesCards(list) {
-  const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
   return `<div class="only-mobile">${list.map(m => `
-    <div class="mcard">
-      <div><div class="name">${esc(m.name)}</div>
-        <div class="sku">${esc(m.date)} · ${label[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
-        ${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</div>
+    <div class="mcard ${m.cancelled ? "cancelled-row" : ""}">
+      <div><div class="name">${esc(m.name)}${moveBadge(m)}${payTag(m)}</div>
+        <div class="sku">${esc(m.date)} · ${moveLabel[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
+        ${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}${m.type === "OUT" && !m.cancelled ? cancelBtn(m, moveQty(m)) : ""}</div>
       <div class="mc-r ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b>
         <small>${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : ""}</small></div>
     </div>`).join("")}</div>`;
@@ -1659,7 +1800,7 @@ function openProduct(sku) {
   $("#p_category").value = p ? p.category : ""; $("#p_size").value = p ? p.size_ml || "" : "";
   $("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
   $("#p_reorder").value = p ? p.reorder_level : ""; $("#p_opening").value = 0;
-  $("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : "";
+  $("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : ""; $("#p_barcode").value = p ? (p.barcode || "") : "";
   $("#openingWrap").classList.toggle("hidden", !!p);
   $("#btnDelProd").classList.toggle("hidden", !p);
   $("#prodErr").textContent = "";
@@ -1671,11 +1812,12 @@ $("#formProduct").onsubmit = async e => {
   const body = {sku: $("#p_sku").value, name: $("#p_name").value, brand: $("#p_brand").value,
     category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
     sell_price: $("#p_price").value, reorder_level: $("#p_reorder").value,
-    opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value};
+    opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim()};
+  if (!editingSku) body.rid = rid_("prod", JSON.stringify(body));
   try {
     if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
     else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
-    $("#dlgProduct").close(); toast(editingSku ? "Item updated" : "Item added", true); refresh();
+    delete RID.prod; $("#dlgProduct").close(); toast(editingSku ? "Item updated" : "Item added", true); refresh();
   } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; }
 };
 async function removeProduct(sku) {
@@ -1693,6 +1835,8 @@ function openMove(sku, type) {
   if (!isOwner()) type = "OUT";                                    // staff only record sales
   document.querySelector(`input[name=mtype][value=${type || "IN"}]`).checked = true;
   $("#m_qty").value = ""; $("#m_note").value = ""; $("#moveErr").textContent = "";
+  let lastPay = "Cash"; try { lastPay = localStorage.getItem("giftedit_pay") || "Cash"; } catch (e) {}
+  (document.querySelector(`input[name=mpay][value="${lastPay}"]`) || document.querySelector("input[name=mpay]")).checked = true;
   syncMove(true); $("#dlgMove").showModal(); $("#m_qty").focus();
 }
 function syncMove(resetPrice) {
@@ -1701,6 +1845,7 @@ function syncMove(resetPrice) {
   $("#m_info").textContent = isOwner() ? `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${price(p.sell_price)}`
     : `Currently ${int(p.stock)} in stock · price ${price(p.sell_price)}`;
   $("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
+  $("#payWrap").classList.toggle("hidden", t !== "OUT");
   $("#typeRow").classList.toggle("hidden", !isOwner()); $("#moveTitle").textContent = isOwner() ? "Stock movement" : "Record a sale";
   $("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
   $("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds a new batch. Unit price = what you paid per item for this batch; the oldest items are sold first, each at its own cost." : "Adds the items you received to stock.")
@@ -1711,6 +1856,13 @@ function syncMove(resetPrice) {
 $("#m_sku").onchange = () => syncMove(true);
 $("#m_qty").oninput = $("#m_price").oninput = () => syncMove(false);
 document.querySelectorAll("input[name=mtype]").forEach(r => r.onchange = () => syncMove(true));
+// A save carries a request id. If the reply is lost after Google saved, tapping Record again re-sends the SAME id, so the server
+// recognises it and does not write the sale twice. Changing anything in the form makes a new id; a success clears it.
+const RID = {};
+function rid_(key, sig) {
+  if (!RID[key] || RID[key].sig !== sig) RID[key] = {sig, id: "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12)};
+  return RID[key].id;
+}
 let SAVING_MOVE = false;                                   // one Record tap at a time: a second tap is ignored until the first finishes
 $("#formMove").onsubmit = async e => {
   e.preventDefault();
@@ -1720,13 +1872,24 @@ $("#formMove").onsubmit = async e => {
   try { if (!WHO) await askName(); } catch (x) {}
   const body = {sku: $("#m_sku").value, type: document.querySelector("input[name=mtype]:checked").value,
     qty: $("#m_qty").value, unit_price: (isOwner() || $("input[name=mtype]:checked").value === "OUT") ? $("#m_price").value : "", note: $("#m_note").value, by: WHO};
+  if (body.type === "OUT") { body.payment = document.querySelector("input[name=mpay]:checked").value; try { localStorage.setItem("giftedit_pay", body.payment); } catch (e) {} }
+  body.rid = rid_("move", JSON.stringify(body));
   try {
     const r = await api("/api/movements", {method: "POST", body: JSON.stringify(body)});
+    delete RID.move;
     const p = PRODUCTS.find(x => x.sku === body.sku);          // show the new stock at once; the fresh copy follows
     if (p) { p.stock = r.new_stock; p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok";
       if ("stock_value" in p) p.stock_value = Math.round(p.stock * p.cost_price * 100) / 100; }
     $("#dlgMove").close(); toast({IN: "Stock added", OUT: "Sale recorded", ADJUST: "Count adjusted"}[body.type] || "Recorded", true, r.new_stock + " now in stock"); rerender(); refresh();
-  } catch (err) { $("#moveErr").textContent = err.message === OFFLINE_MSG ? NOT_RECORDED_MSG : err.message; }
+  } catch (err) {
+    if (err.message === OFFLINE_MSG && body.type === "OUT") {          // no internet: keep the sale on this phone and send it by itself later
+      const p = PRODUCTS.find(x => x.sku === body.sku), qn = Number(body.qty);
+      if (p && qn > p.stock) $("#moveErr").textContent = "Not enough stock. " + p.name + " has only " + int(p.stock) + " left.";
+      else if (!(qn > 0) || qn !== Math.round(qn)) $("#moveErr").textContent = NOT_RECORDED_MSG;
+      else if (queueSale(body)) { delete RID.move; $("#dlgMove").close(); toast("Saved on this phone. It will be sent when the internet is back."); rerender(); }
+      else $("#moveErr").textContent = NOT_RECORDED_MSG;
+    } else $("#moveErr").textContent = err.message === OFFLINE_MSG ? NOT_RECORDED_MSG : err.message;
+  }
   finally { SAVING_MOVE = false; btn.disabled = false; btn.textContent = label; }
 };
 
@@ -1793,11 +1956,313 @@ async function pollBoot() {
 setInterval(pollBoot, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) pollBoot(); });
 
+/* ---------- v26: cancel a sale, running costs, sales saved offline, scanning, labels, export and share, backup ---------- */
+let CFG = {now: "", cancel_minutes: 10}, CFG_AT = 0, LASTBACKUP = null;
+const parseShop = s => { const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(s || "")); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
+/* how old a sale is, in minutes, by the SHOP's clock (the phone's clock and time zone do not matter) */
+const saleAgeMin = m => CFG.now ? (parseShop(CFG.now) + (Date.now() - CFG_AT) - parseShop(m.date)) / 60000 : NaN;
+const canCancel = m => isOwner() || (mine(m) && saleAgeMin(m) >= -5 && saleAgeMin(m) <= CFG.cancel_minutes);
+const cancelBtn = (m, qty) => canCancel(m) ? `<button class="btn sm cancelbtn" type="button" data-cancel="${m.id}" data-what="${esc(int(qty) + "× " + m.name + " · " + (m.unit_price !== undefined ? price(qty * m.unit_price) : "") + " · " + String(m.date).slice(11, 16))}">Cancel sale</button>` : "";
+const payTag = m => m.payment ? `<span class="paytag">${esc(m.payment)}</span>` : "";
+
+/* ---- a request id per save: if the reply is lost and the person taps again, the server sees the same id and does not save twice ---- */
+let CANCELING = 0;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-cancel]"); if (!b) return;
+  CANCELING = Number(b.dataset.cancel);
+  $("#cancelWhat").innerHTML = `<b>${esc(b.dataset.what)}</b>`; $("#cancelReason").value = ""; $("#cancelErr").textContent = "";
+  $("#dlgCancel").showModal();
+});
+$("#formCancel").onsubmit = async e => {
+  e.preventDefault();
+  if (!CANCELING) return;
+  const btn = $("#cancelGo"); if (btn.disabled) return; btn.disabled = true;
+  try { if (!WHO) await askName(); } catch (x) {}
+  try {
+    const r = await api("/api/cancel", {method: "POST", body: JSON.stringify({id: CANCELING, by: WHO, reason: $("#cancelReason").value, rid: rid_("cancel" + CANCELING, "")})});
+    delete RID["cancel" + CANCELING];
+    $("#dlgCancel").close(); toast("Sale cancelled", true, r.new_stock + " now in stock"); CANCELING = 0; refresh();
+  } catch (err) { $("#cancelErr").textContent = err.message === OFFLINE_MSG ? "Internet connectivity weak, not cancelled. Try again." : err.message; }
+  finally { btn.disabled = false; }
+};
+
+/* ---- running costs ---- */
+$("#btnAddCost").onclick = () => { $("#c_amount").value = ""; $("#c_cat").value = ""; $("#c_note").value = ""; $("#c_date").value = baseToday(); $("#costErr").textContent = ""; $("#dlgCost").showModal(); $("#c_amount").focus(); };
+$("#formCost").onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type=submit]"); if (btn.disabled) return; btn.disabled = true;
+  const body = {amount: $("#c_amount").value, category: $("#c_cat").value, date: $("#c_date").value, note: $("#c_note").value, by: WHO};
+  body.rid = rid_("cost", JSON.stringify(body));
+  try {
+    await api("/api/costs", {method: "POST", body: JSON.stringify(body)});
+    delete RID.cost; $("#dlgCost").close(); toast("Cost added", true); refresh();
+  } catch (err) { $("#costErr").textContent = err.message === OFFLINE_MSG ? NOT_RECORDED_MSG : err.message; }
+  finally { btn.disabled = false; }
+};
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-delcost]"); if (!b) return;
+  if (!confirm("Remove this cost from your figures?\n\nIt is kept in the Expenses sheet, marked Removed, and written to the Audit sheet.")) return;
+  try { await api("/api/costs/" + b.dataset.delcost, {method: "DELETE"}); toast("Cost removed", true); refresh(); } catch (err) { toast(err.message); }
+});
+function renderCosts(r) {
+  const cats = (r.running_by_category || []);
+  $("#costBox").innerHTML = (r.cost_total ? `<div class="chips">${cats.map(c => `<span class="chip">${esc(c.category)} · ${money(c.amount)}</span>`).join("")}</div>
+    <table>${r.cost_list.map(c => `<tr><td><div class="name">${esc(c.category)}</div><div class="subtle">${esc(nice(c.date))}${c.note ? " · " + esc(c.note) : ""}</div></td>
+      <td class="num">${money(c.amount)}</td><td class="actions"><button class="btn sm" type="button" data-delcost="${c.id}" aria-label="Remove this cost">Remove</button></td></tr>`).join("")}</table>
+    ${r.cost_total > r.cost_list.length ? `<div class="subtle" style="text-align:center;padding:8px">Showing the latest ${int(r.cost_list.length)} of ${int(r.cost_total)}.</div>` : ""}`
+    : '<div class="empty" style="padding:18px 8px">No running costs in this period. Add rent, transport, packaging and so on, and they come off your profit.</div>');
+}
+function renderPayments(r) {
+  const list = r.payments || [], tot = list.reduce((t, x) => t + x.revenue, 0);
+  $("#payBox").innerHTML = list.length ? `<table>${list.map(x => `<tr><td><div class="name">${esc(x.method)}</div><div class="subtle">${int(x.count)} ${x.count === 1 ? "sale" : "sales"}</div></td>
+    <td class="num"><b>${money(x.revenue)}</b><div class="subtle">${tot ? (HIDE ? "••" : Math.round(x.revenue / tot * 100)) + "%" : ""}</div></td></tr>`).join("")}</table>`
+    : '<div class="empty" style="padding:18px 8px">No sales in this period.</div>';
+}
+
+/* ---- sales saved on the phone while the internet is down: they are sent by themselves when it is back ---- */
+const QKEY = "giftedit_queue";
+let QUEUE = [], QFAIL = [], FLUSHING = false;
+try { const q = JSON.parse(localStorage.getItem(QKEY) || "null"); if (q) { QUEUE = q.wait || []; QFAIL = q.failed || []; } } catch (e) {}
+function saveQueue() { try { localStorage.setItem(QKEY, JSON.stringify({wait: QUEUE, failed: QFAIL})); return true; } catch (e) { return false; } }
+const queuedQty = sku => QUEUE.filter(q => q.body.sku === sku).reduce((t, q) => t + Number(q.body.qty || 0), 0);
+function applyQueuedStock() {          // the server copy does not have the waiting sales yet: take them off the counts shown
+  if (!QUEUE.length) return;
+  PRODUCTS.forEach(p => { const q = queuedQty(p.sku); if (q) { p.stock = p.stock - q; p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok"; } });
+}
+function renderPending() {
+  const n = QUEUE.length + QFAIL.length, b = $("#pendBtn");
+  b.classList.toggle("hidden", !n); b.classList.toggle("bad", QFAIL.length > 0);
+  $("#pendCount").textContent = n; b.title = n ? (QFAIL.length ? "Some sales could not be saved: tap to see" : n + " sale" + (n === 1 ? "" : "s") + " waiting for the internet: tap to see") : "";
+  b.setAttribute("aria-label", b.title || "Sales waiting to be sent");
+}
+function queueSale(body) {
+  const p = PRODUCTS.find(x => x.sku === body.sku);
+  QUEUE.push({rid: body.rid, at: Date.now(), name: p ? p.name : body.sku, body});
+  if (!saveQueue()) { QUEUE.pop(); return false; }
+  if (p) { p.stock -= Number(body.qty); p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok"; }
+  renderPending(); return true;
+}
+async function flushQueue(manual) {
+  if (FLUSHING || !QUEUE.length || !STARTED || !(PIN || SESSION)) return;
+  FLUSHING = true; let sent = 0, stop = "";
+  try {
+    while (QUEUE.length) {
+      const q = QUEUE[0]; let r;
+      try { r = await gas("addMovement", Object.assign({}, q.body, {rid: q.rid, ago_min: Math.max(0, Math.round((Date.now() - q.at) / 60000))}), true); }
+      catch (e) { stop = "offline"; break; }                                   // still no internet: try again later, nothing lost
+      if (r && r.ok) { QUEUE.shift(); saveQueue(); sent++; }
+      else if (r && ["SESSION", "AUTH", "LOCKED", "HOURS"].includes(r.code)) { stop = "signin"; break; }   // needs a sign-in first: keep it, ask nothing in the background
+      else { QUEUE.shift(); QFAIL.push(Object.assign({}, q, {error: (r && r.error) || "It could not be saved."})); saveQueue(); }
+    }
+  } finally { FLUSHING = false; renderPending(); }
+  if (sent) { toast(sent + (sent === 1 ? " waiting sale was sent" : " waiting sales were sent"), true); refresh(); }
+  if (manual && stop === "offline") toast("Still no internet. Your sales are safe on this phone.");
+  if (manual && stop === "signin") toast("Please sign in again to send your waiting sales.");
+  if (QFAIL.length && !sent) { /* the badge turns red */ }
+}
+function openQueue() {
+  const when = t => new Date(t).toLocaleString(undefined, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"});
+  $("#queueBox").innerHTML = (QUEUE.length ? `<div class="hint" style="margin-bottom:8px">These are saved on this phone and are sent by themselves when the internet is back.</div>${QUEUE.map(q => `<div class="qitem"><b>${int(q.body.qty)}× ${esc(q.name)}</b><div class="subtle">${esc(when(q.at))}${q.body.payment ? " · " + esc(q.body.payment) : ""}</div></div>`).join("")}` : "")
+    + (QFAIL.length ? `<div class="hint" style="margin:10px 0 8px;color:var(--out)">These could not be saved:</div>${QFAIL.map((q, i) => `<div class="qitem bad"><b>${int(q.body.qty)}× ${esc(q.name)}</b><div class="subtle">${esc(when(q.at))}</div><div style="color:var(--out);margin:4px 0">${esc(q.error)}</div><button class="btn sm" type="button" data-qdrop="${i}">Remove from this list</button></div>`).join("")}` : "");
+  if (!QUEUE.length && !QFAIL.length) $("#queueBox").innerHTML = '<div class="empty">Nothing is waiting.</div>';
+  $("#queueSend").classList.toggle("hidden", !QUEUE.length);
+  if (!$("#dlgQueue").open) $("#dlgQueue").showModal();
+}
+$("#pendBtn").onclick = openQueue;
+$("#queueSend").onclick = async () => { await flushQueue(true); openQueue(); };
+document.addEventListener("click", e => { const b = e.target.closest("[data-qdrop]"); if (!b) return; QFAIL.splice(Number(b.dataset.qdrop), 1); saveQueue(); renderPending(); openQueue(); });
+window.addEventListener("online", () => flushQueue());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) flushQueue(); });
+setInterval(() => flushQueue(), 20000);
+renderPending();
+
+/* ---- scanning: camera -> code -> item ---- */
+const codeKey = c => String(c || "").trim().toLowerCase();
+const productByCode = c => { const k = codeKey(c); return k ? (PRODUCTS.find(p => codeKey(p.barcode) === k) || PRODUCTS.find(p => codeKey(p.sku) === k) || null) : null; };
+const ZX_URL = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+let SCAN = {on: false, stream: null, timer: 0, reader: null, cb: null, last: ""};
+function loadZXing() {
+  if (window.ZXing) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = ZX_URL; s.onload = res; s.onerror = () => rej(new Error("The scanner could not be loaded. Check your internet and try again.")); document.head.appendChild(s); });
+}
+function stopScan() {
+  SCAN.on = false; clearInterval(SCAN.timer);
+  try { if (SCAN.reader) SCAN.reader.reset(); } catch (e) {}
+  SCAN.reader = null;
+  try { if (SCAN.stream) SCAN.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  SCAN.stream = null; try { $("#scanVideo").srcObject = null; } catch (e) {}
+}
+function scanMsg(t, bad) { const m = $("#scanMsg"); m.textContent = t; m.style.color = bad ? "var(--out)" : ""; }
+async function openScan(cb, title) {
+  SCAN.cb = cb; SCAN.last = "";
+  $("#scanTitle").textContent = title || "Scan a code"; $("#scanType").value = ""; $("#scanLink").classList.add("hidden"); $("#scanCam").classList.remove("hidden");
+  scanMsg("Starting the camera…");
+  if (!$("#dlgScan").open) $("#dlgScan").showModal();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) { scanMsg("Scanning needs the main app link (the secure one). You can still type the code below.", true); return; }
+  try {
+    SCAN.on = true;
+    if ("BarcodeDetector" in window) {
+      const want = ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "itf", "qr_code"];
+      let fm = want; try { const sup = await BarcodeDetector.getSupportedFormats(); fm = want.filter(f => sup.includes(f)); } catch (e) {}
+      const det = new BarcodeDetector({formats: fm});
+      SCAN.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: "environment"}}, audio: false});
+      const v = $("#scanVideo"); v.srcObject = SCAN.stream; await v.play().catch(() => {});
+      scanMsg("Point the camera at the barcode or QR code.");
+      SCAN.timer = setInterval(async () => {
+        if (!SCAN.on || v.readyState < 2) return;
+        try { const hit = await det.detect(v); if (hit && hit[0] && hit[0].rawValue) gotCode(hit[0].rawValue); } catch (e) {}
+      }, 250);
+    } else {
+      await loadZXing();
+      if (!SCAN.on) return;
+      SCAN.reader = new ZXing.BrowserMultiFormatReader();
+      scanMsg("Point the camera at the barcode or QR code.");
+      SCAN.reader.decodeFromVideoDevice(null, "scanVideo", (res) => { if (res && SCAN.on) gotCode(res.getText()); });
+    }
+  } catch (e) {
+    SCAN.on = false;
+    scanMsg((e && e.name === "NotAllowedError") ? "The camera is blocked. Allow the camera for this page in your browser settings, or type the code below." : (e && e.message) || "The camera could not start. You can type the code below.", true);
+  }
+}
+function gotCode(code) {
+  code = String(code || "").trim(); if (!code || !SCAN.on) return;
+  stopScan(); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+  SCAN.last = code; const cb = SCAN.cb; if (cb) cb(code);
+}
+$("#scanOk").onclick = () => { const v = $("#scanType").value.trim(); if (v) { SCAN.on = true; gotCode(v); } };
+$("#scanType").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#scanOk").click(); } };
+$("#scanClose").onclick = () => { stopScan(); $("#dlgScan").close(); };
+$("#dlgScan").addEventListener("close", stopScan);
+$("#dlgScan").addEventListener("cancel", stopScan);
+/* a code that no item has: the admin can link it right here */
+function unknownCode(code, then) {
+  if (!isOwner()) { $("#dlgScan").close(); toast("This code is not linked to an item yet. Ask the admin."); return; }
+  $("#scanCam").classList.add("hidden"); $("#scanTitle").textContent = "New code";
+  $("#scanPick").innerHTML = '<option value="">Choose the item…</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
+  $("#scanLink").classList.remove("hidden"); $("#scanType").value = code;
+  $("#scanSave").onclick = async () => {
+    const sku = $("#scanPick").value; if (!sku) return;
+    try { await request("setBarcode", {sku, barcode: code, by: WHO}); const p = PRODUCTS.find(x => x.sku === sku); if (p) p.barcode = code; $("#dlgScan").close(); toast("Code linked to " + (p ? p.name : sku), true); then(p); }
+    catch (err) { scanMsg(err.message, true); $("#scanCam").classList.remove("hidden"); }
+  };
+}
+function pickItemByScan() {
+  openScan(code => {
+    const p = productByCode(code);
+    if (p) { $("#dlgScan").close(); if ($("#m_sku").querySelector(`option[value="${CSS.escape(p.sku)}"]`)) { $("#m_sku").value = p.sku; syncMove(true); $("#m_qty").focus(); } toast(p.name, true, int(p.stock) + " in stock"); }
+    else unknownCode(code, p2 => { if (p2) { $("#m_sku").value = p2.sku; syncMove(true); $("#m_qty").focus(); } });
+  }, "Scan an item");
+}
+$("#btnScanSale").onclick = pickItemByScan;
+$("#btnScanProd").onclick = () => openScan(code => { $("#dlgScan").close(); $("#p_barcode").value = code; }, "Scan the item's code");
+$("#btnScanInv").onclick = () => openScan(code => {
+  const p = productByCode(code);
+  if (!p) { unknownCode(code, p2 => { if (p2) { $("#q").value = p2.sku; renderInventory(); } }); return; }
+  $("#dlgScan").close(); $("#q").value = p.barcode || p.sku; renderInventory();
+}, "Find an item");
+
+/* ---- QR labels to print and stick on items ---- */
+const LABEL_QR = typeof qrcode === "function";
+function labelItems() {
+  const w = $("#labWhich").value;
+  return w === "all" ? PRODUCTS : w === "shown" ? filteredInventory() : PRODUCTS.filter(p => !p.barcode);
+}
+function labelCount() { const n = labelItems().length; $("#labCount").textContent = n ? n + " label" + (n === 1 ? "" : "s") + (n > 150 ? ". That is a lot for one go: pick a smaller group." : ".") : "No items in this group."; $("#labPrint").disabled = !n || n > 150; }
+$("#btnLabels").onclick = () => { labelCount(); $("#dlgLabels").showModal(); };
+$("#labWhich").onchange = labelCount;
+$("#labPrint").onclick = () => {
+  const list = labelItems(); if (!list.length) return;
+  $("#printArea").innerHTML = list.map(p => { const q = qrcode(0, "M"); q.addData(p.barcode || p.sku); q.make();
+    return `<div class="lab">${q.createSvgTag({cellSize: 4, margin: 0, scalable: true})}<div><b>${esc(p.name)}</b><small>${esc(p.sku)}</small><small>${esc(CUR + " " + fmtMoney(p.sell_price))}</small></div></div>`; }).join("");
+  $("#dlgLabels").close(); document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); $("#printArea").innerHTML = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done); setTimeout(() => { window.print(); setTimeout(() => { if (document.body.classList.contains("printing") && !document.hasFocus) done(); }, 1000); }, 60);
+};
+
+/* ---- export (opens in Excel or Google Sheets) and share ---- */
+function csvCell(v) {
+  if (v === null || v === undefined) return "";
+  let t = String(v);
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(t)) t = "'" + t;          // a text that starts like a formula stays text when the file is opened
+  return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+function downloadCsv(name, rows) {
+  const text = "﻿" + rows.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob([text], {type: "text/csv;charset=utf-8"}));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+const periodTag = () => { const a = periodArgs(); if (a.all) return "all-time"; const f = a.from || baseToday(), t = a.to || f; return f === t ? f : f + "_to_" + t; };
+$("#btnExportItems").onclick = () => {
+  const rows = [["SKU", "Name", "Brand", "Category", "Size (ml)", "In stock", "Low at", "Cost price", "Sell price", "Stock at cost", "Supplier", "Barcode", "Notes"]];
+  PRODUCTS.forEach(p => rows.push([p.sku, p.name, p.brand, p.category, p.size_ml, p.stock, p.reorder_level, p.cost_price, p.sell_price, p.stock_value, p.supplier, p.barcode, p.notes]));
+  downloadCsv("items-" + baseToday() + ".csv", rows); toast("Item list downloaded", true);
+};
+$("#btnExportSales").onclick = async () => {
+  try {
+    const pa = periodArgs(), a = pa.all ? pa : {from: pa.from || baseToday(), to: pa.to || pa.from || baseToday()}, all = (await request("movements", {limit: 20000})) || [];
+    const day = m => String(m.date).slice(0, 10), inR = m => a.all || (day(m) >= a.from && day(m) <= a.to);
+    const rows = [["Date", "Item", "SKU", "What", "Qty", "Unit price", "Total", "Paid with", "By", "Note", "Cancelled"]];
+    const what = {IN: "Stock in", OUT: "Sale", ADJUST: "Adjustment", VOID: "Sale cancelled"};
+    all.filter(inR).sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.id - y.id).forEach(m => {
+      const u = m.type === "VOID" ? "" : m.unit_price;
+      rows.push([m.date, m.name, m.sku, what[m.type] || m.type, m.qty_change, u, u === "" ? "" : Math.round(Math.abs(m.qty_change) * u * 100) / 100, m.payment || "", m.by, m.note, m.cancelled ? "Yes" : ""]);
+    });
+    downloadCsv("sales-and-stock-" + periodTag() + ".csv", rows); toast(rows.length - 1 + " lines downloaded", true);
+  } catch (err) { toast(err.message); }
+};
+$("#btnExportCosts").onclick = () => {
+  const r = REPORT; if (!r) return;
+  const rows = [["Date", "What for", "Amount", "Note", "By"]];
+  (r.cost_list || []).slice().reverse().forEach(c => rows.push([c.date, c.category, c.amount, c.note, c.by]));
+  downloadCsv("running-costs-" + periodTag() + ".csv", rows); toast("Costs downloaded", true);
+};
+function summaryText() {
+  const r = REPORT, s = SUMMARY; if (!r) return "";
+  const m = n => CUR + " " + fmtMoney(n), L = [];
+  L.push((document.title.split(" · ")[0] || "Summary") + " — " + periodLabel(r));
+  L.push("");
+  L.push("Revenue: " + m(r.revenue) + " (" + int(r.sales_count) + " " + (r.sales_count === 1 ? "sale" : "sales") + ", " + nItems(r.units) + ")");
+  L.push("Cost of sales: " + m(r.cogs));
+  L.push("Profit: " + m(r.profit) + (r.margin === null ? "" : " (" + r.margin + "%)"));
+  if (r.running_costs) L.push("Running costs: " + m(r.running_costs));
+  L.push("Profit after expenses: " + m(r.profit_after_expenses));
+  if ((r.payments || []).length) { L.push(""); L.push("Paid with: " + r.payments.map(x => x.method + " " + m(x.revenue)).join(", ")); }
+  if ((r.top || []).length) { L.push(""); L.push("Top sellers:"); r.top.slice(0, 5).forEach((t, i) => L.push((i + 1) + ". " + t.name + " — " + int(t.units) + " sold")); }
+  if (s) { L.push(""); L.push("Stock: " + int(s.units) + " units, " + int(s.low) + " low, " + int(s.out) + " out"); }
+  return L.join("\n");
+}
+$("#btnShare").onclick = () => { if (!REPORT) return; $("#shareText").value = summaryText(); $("#shareGo").textContent = navigator.share ? "Share" : "Open WhatsApp"; $("#dlgShare").showModal(); };
+$("#shareCopy").onclick = async () => {
+  const t = $("#shareText").value;
+  try { await navigator.clipboard.writeText(t); toast("Copied", true); } catch (e) { $("#shareText").select(); toast("Select the text and copy it"); }
+};
+$("#shareGo").onclick = async () => {
+  const t = $("#shareText").value;
+  if (navigator.share) { try { await navigator.share({text: t}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
+};
+
+/* ---- backup of the Google Sheet ---- */
+function renderBackup() {
+  if (!isOwner()) return;
+  const b = LASTBACKUP;
+  const stale = !b || (Date.now() - new Date(String(b.when).replace(" ", "T")).getTime()) > 2 * 86400000;
+  $("#backupBox").innerHTML = `<p class="subtle" style="margin:0 0 10px">${b ? `Last copy: <b>${esc(b.when)}</b> (${esc(b.by === "automatic" ? "automatic" : b.by === "setup" ? "when it was set up" : "by " + b.by)}). The newest ${int(b.kept || 30)} copies are kept in your Google Drive, in the folder “The Gift Edit Gallery Backups”.` : "No backup yet."}</p>
+    ${stale ? `<p class="subtle" style="margin:0 0 10px;color:var(--out)">${b ? "The nightly backup has not run for over 2 days." : "Nightly backups are not switched on yet."} Run <b>installBackup</b> once in the Apps Script editor (the SETUP guide has the steps) to switch them on.</p>` : ""}
+    <button class="btn" type="button" id="btnBackup">Back up now</button> <span class="subtle" id="backupMsg"></span>`;
+  $("#btnBackup").onclick = async () => {
+    const btn = $("#btnBackup"); btn.disabled = true; $("#backupMsg").textContent = "Copying…";
+    try { LASTBACKUP = await request("backup", {by: WHO}); toast("Backup made", true); renderBackup(); }
+    catch (err) { $("#backupMsg").textContent = err.message === OFFLINE_MSG ? "No connection. Try again." : err.message; btn.disabled = false; }
+  };
+}
+
 /* ---------- start ---------- */
 (async () => {
   const saved = (SESSION || PIN) ? readCache() : null;       // last dashboard seen on this phone, for an instant first screen
   if (saved) {
-    applyBoot(saved); BOOT_AT = 0; STARTED = true; showWho(); showTab("dashboard", true);
+    applyBoot(saved); CFG.now = ""; BOOT_AT = 0; STARTED = true; showWho(); showTab("dashboard", true);      // (the saved copy's clock is old: staff cancel buttons wait for the fresh one)
   }
   try {
     await loadBoot();
@@ -1810,6 +2275,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) poll
   showWho();
   if (saved) rerender(); else showTab("dashboard", true);
   if (!WHO) askName();
+  flushQueue();
 })();
 </script>
 </body>
