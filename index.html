@@ -514,6 +514,9 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .nt-r{flex:none;font:600 13px var(--num,inherit);color:var(--muted);white-space:nowrap}
   .nt-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
 /* the SKU hint ("Auto-generated if blank") is smaller so the whole sentence fits in the box, also on a narrow phone */
+.batch,.costnote{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px;white-space:normal}
+.mrow small.costnote{margin-top:2px;white-space:normal}
+.mrow>div:first-child{min-width:0}
 #p_sku::placeholder{font-size:10px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
 </style>
 </head>
@@ -1255,15 +1258,21 @@ function trendHtml(r, tall) {
       return `<div class="b" title="${esc(lab(k))} · Revenue ${esc(money(v.revenue))} · Profit ${esc(money(v.profit))}"><u style="height:${(v.revenue / max * 100).toFixed(1)}%"></u><i style="height:${(Math.max(0, v.profit) / max * 100).toFixed(1)}%"></i></div>`; }).join("")}</div>
     <div class="tlabels"><span>${esc(lab(keys[0]))}</span><span>${esc(lab(keys[keys.length - 1]))}</span></div>`;
 }
+/* admin only, plain words: where the cost of a sale came from, e.g. "Cost: 7 bottles at GH₵4 + 2 bottles at GH₵5 = GH₵38" */
+const bottles = n => int(n) + (n === 1 ? " bottle" : " bottles");
+function costNote(m) {
+  if (!isOwner() || !m.parts || !m.parts.length) return "";
+  return "Cost: " + m.parts.map(x => bottles(x[0]) + " at " + money(x[1])).join(" + ") + (m.parts.length > 1 ? " = " + money(m.cost) : "");
+}
 /* one sale line: phone = compact row, desktop = table */
 function salesRows(list, empty) {
   if (!list.length) return `<div class="empty" style="padding:18px 8px">${empty}</div>`;
   const when = m => { const d = String(m.date); return d.slice(8, 10) + "/" + d.slice(5, 7) + " " + d.slice(11, 16); };   // 30/11 11:15
   return `<div class="only-mobile">${list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}</div>
-      <small>${esc(when(m))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small></div>
+      <small>${esc(when(m))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small>${costNote(m) ? `<small class="costnote">${esc(costNote(m))}</small>` : ""}</div>
       <div class="mr"><b>${money(m.qty * m.unit_price)}</b><small>${int(m.qty)}× · <span class="${m.profit < 0 ? "neg" : "pos"}">+${money(m.profit)}</span></small></div></div>`).join("")}</div>
     <div class="only-desktop" style="overflow-x:auto"><table><thead><tr><th>When</th><th>Perfume</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Cost</th><th class="num">Profit</th><th>By</th></tr></thead><tbody>
-    ${list.map(m => `<tr><td class="sku">${esc(when(m))}</td><td><div class="name">${esc(m.name)}</div>${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</td>
+    ${list.map(m => `<tr><td class="sku">${esc(when(m))}</td><td><div class="name">${esc(m.name)}</div>${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}${costNote(m) ? `<div class="subtle costnote">${esc(costNote(m))}</div>` : ""}</td>
       <td class="num">${int(m.qty)}</td><td class="num">${money(m.qty * m.unit_price)}</td><td class="num">${money(m.cost)}</td>
       <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${esc(m.by)}</td></tr>`).join("")}</tbody></table></div>`;
 }
@@ -1370,6 +1379,15 @@ function renderDashboard() {
 }
 
 /* ---------- inventory ---------- */
+/* admin only, plain words: what the bottles in stock cost, in the order they will be sold */
+function batchNote(p) {
+  const b = isOwner() && p.batches;
+  if (!b || !b.length) return "";
+  if (b.length === 1) return `Bought at ${money(b[0].c)} each`;
+  const show = b.slice(0, 4).map((x, i) => (i ? "then " : "sells first: ") + bottles(x.q) + " at " + money(x.c) + " each");
+  return "Cost of what is in stock — " + show.join(" · ") + (b.length > 4 ? ` · and ${b.length - 4} more` : "");
+}
+const batchLine = p => batchNote(p) ? `<div class="batch">${esc(batchNote(p))}</div>` : "";
 function renderInventory() {
   renderStockCards();
   const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
@@ -1379,13 +1397,15 @@ function renderInventory() {
     $("#inventory").innerHTML = `<div class="empty">${PRODUCTS.length ? "No perfumes match your filter." : "No perfumes yet — click “Add perfume” to start."}</div>`;
     return;
   }
-  $("#inventory").innerHTML = invCards(rows) + `<div class="only-desktop"><table><thead><tr>
+  const fifoHint = isOwner() && rows.some(p => p.batches && p.batches.length > 1)
+    ? `<div class="hint" style="margin:0 0 10px">Some perfumes were bought at different prices. The oldest bottles are sold first, each at the price you paid for it.</div>` : "";
+  $("#inventory").innerHTML = fifoHint + invCards(rows) + `<div class="only-desktop"><table><thead><tr>
     <th>Perfume</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th><th class="num">Low at</th>
     ${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num">Margin</th><th class="num">Stock value</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
     ${rows.map(p => {
       const margin = p.sell_price ? Math.round((p.sell_price - (p.cost_price || 0)) / p.sell_price * 100) : 0;
       return `<tr>
-      <td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div></td>
+      <td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div>${batchLine(p)}</td>
       <td>${esc(p.category)}</td><td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
       <td class="num"><b>${int(p.stock)}</b></td><td class="num">${int(p.reorder_level)}</td>
       ${isOwner() ? `<td class="num">${money(p.cost_price)}</td>` : ""}<td class="num">${price(p.sell_price)}</td>
@@ -1409,6 +1429,7 @@ function invCards(rows) {
         <div class="pc-stock ${p.status}"><b>${int(p.stock)}</b><small>${word[p.status]}</small></div>
       </div>
       <div class="pc-meta"><span>Price <b>${price(p.sell_price)}</b></span><span>Low at ${int(p.reorder_level)}</span></div>
+      ${batchLine(p)}
       <div class="pc-actions">
         ${isOwner() ? `<button class="btn in" onclick="openMove('${esc(p.sku)}','IN')">${ic("plus")} Stock in</button>` : ""}
         <button class="btn out" onclick="openMove('${esc(p.sku)}','OUT')">${ic("minus")} Sell</button>
