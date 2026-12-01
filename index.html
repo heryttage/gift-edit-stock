@@ -652,7 +652,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
         <div class="cards six" id="perfCards"></div>
         <div class="panel"><h2>Revenue and profit over time</h2><div id="finTrend"></div></div>
         <div class="panel"><h2>Profit by perfume</h2><div id="byPerfume"></div></div>
-        <p class="subtle hint">Profit = revenue minus the cost price of the items sold (the cost price the perfume had when it was sold, so changing a cost price later never changes old profit). Expenses = the stock you bought in this period. Profit after expenses = profit minus expenses.</p>
+        <p class="subtle hint">Profit = revenue minus what the items sold cost you: the oldest bottles are sold first, each at the price you paid for its batch (first in, first out). The cost is saved on the sale, so later price changes never change old profit. Expenses = the stock you bought in this period. Profit after expenses = profit minus expenses.</p>
       </div>
 
     </div>
@@ -1524,7 +1524,7 @@ function syncMove(resetPrice) {
   $("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
   $("#typeRow").classList.toggle("hidden", !isOwner()); $("#moveTitle").textContent = isOwner() ? "Stock movement" : "Record a sale";
   $("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
-  $("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds to stock. Unit price = what you paid per bottle." : "Adds the bottles you received to stock.")
+  $("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds a new batch. Unit price = what you paid per bottle for this batch; the oldest bottles are sold first, each at its own cost." : "Adds the bottles you received to stock.")
     : t === "OUT" ? "Removes from stock. Unit price = what the customer paid per bottle." + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? "  Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
     : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
   if (resetPrice) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
