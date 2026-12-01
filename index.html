@@ -514,6 +514,19 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .nt-r{flex:none;font:600 13px var(--num,inherit);color:var(--muted);white-space:nowrap}
   .nt-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
 /* the SKU hint ("Auto-generated if blank") is smaller so the whole sentence fits in the box, also on a narrow phone */
+/* Insights: a headline and short cards, each with a coloured edge: green = good, amber = watch, red = problem, gold = for your information */
+#insights.loading{opacity:.5;transition:opacity .15s}
+.inshead{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px}
+.inshead h2{font:600 clamp(20px,5vw,26px)/1.25 var(--ui);margin:0 0 4px}
+.inshead p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.insgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:800px){.insgrid{grid-template-columns:1fr}}
+.insc{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:var(--radius);padding:13px 16px;min-width:0}
+.insc h3{display:flex;align-items:center;gap:8px;font:600 15px/1.3 var(--ui);letter-spacing:0;text-transform:none;color:var(--ink);margin:0 0 4px}
+.insc h3 .ic{width:1.15em;height:1.15em;flex:none;color:var(--muted)}
+.insc p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.inshead.good,.insc.good{border-left-color:var(--ok)} .inshead.warn,.insc.warn{border-left-color:var(--low)} .inshead.bad,.insc.bad{border-left-color:var(--out)}
+.insnote{font-size:12.5px;color:var(--muted);line-height:1.45;margin:4px 2px 0}
 .batch,.costnote{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px;white-space:normal}
 .mrow small.costnote{margin-top:2px;white-space:normal}
 .mrow>div:first-child{min-width:0}
@@ -550,6 +563,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M10 9v12"/></symbol>
   <symbol id="i-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2b2320"/><g fill="none" stroke="#d1a65a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><rect x="212" y="82" width="89" height="61" rx="14"/><path d="M241 143v30M272 143v30"/><path d="M175 245a67 67 0 0 1 67-67h28a67 67 0 0 1 67 67v100a65 65 0 0 1-65 65h-32a65 65 0 0 1-65-65z"/><path d="M226 282h62M226 321h40" stroke-width="16"/></g><g fill="#d1a65a"><circle cx="108" cy="149" r="9"/><circle cx="400" cy="120" r="14"/><circle cx="436" cy="168" r="8"/></g></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
 </svg>
 <div class="app" id="app">
@@ -568,6 +582,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
           <button class="sb-item" type="button" data-tab="dashboard" data-dtab="fin" data-owner title="Financials (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-fin"/></svg><span>Financials</span></button>
         </div>
       </div>
+      <button class="sb-item" type="button" data-tab="insights" data-owner title="Insights (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Insights</span></button>
       <button class="sb-item" type="button" data-tab="inventory" title="Inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
       <button class="sb-item" type="button" data-tab="movements" title="History"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
       <button class="sb-item" type="button" data-tab="team" data-owner title="Team (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
@@ -591,6 +606,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 </header>
 <nav class="bottomnav" id="bottomNav" aria-label="Pages">
   <button class="bn-item" type="button" data-tab="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span>Dashboard</span></button>
+  <button class="bn-item" type="button" data-tab="insights" data-owner><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Insights</span></button>
   <button class="bn-item" type="button" data-tab="inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
   <button class="bn-item" type="button" data-tab="movements"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
   <button class="bn-item" type="button" data-tab="team" data-owner><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
@@ -676,6 +692,16 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
     </div>
     <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
+  </section>
+
+  <!-- INSIGHTS (owner): short, plain-words reading of the numbers, compared with the period before -->
+  <section id="tab-insights" class="hidden">
+    <div class="dbar"><div class="filters">
+      <select id="iMode" aria-label="Period"><option value="7d">Last 7 days</option><option value="30d" selected>Last 30 days</option><option value="month">This month so far</option></select>
+      <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
+    </div></div>
+    <div class="pline" id="insLabel"></div>
+    <div id="insights"></div>
   </section>
 
   <!-- TEAM (owner) -->
@@ -1050,7 +1076,7 @@ function applyRole() {
   $("#btnMove span").textContent = o ? "Stock movement" : "Record a sale";
   $("#roleFoot").textContent = o ? "Admin" : "Staff";
   document.querySelector("#tab-inventory .toolbar .eyebtn").classList.toggle("hidden", !o);       // staff see prices always, so no eye needed there
-  if (CURTAB === "team" && !o) showTab("dashboard", true);
+  if ((CURTAB === "team" || CURTAB === "insights") && !o) showTab("dashboard", true);
   showDTab(DTAB);
 }
 // a short two-note beep for every success message (the first tap anywhere unlocks sound on phones)
@@ -1084,7 +1110,7 @@ function toast(msg, ok, sub) {
 const badge = p => ({ok: '<span class="badge ok">In stock</span>', low: '<span class="badge low">Low</span>', out: '<span class="badge out">Out</span>'}[p.status]);
 
 /* ---------- tabs and the left menu ---------- */
-const TITLES = {dashboard: "Dashboard", inventory: "Inventory", movements: "History", team: "Team"};
+const TITLES = {dashboard: "Dashboard", insights: "Insights", inventory: "Inventory", movements: "History", team: "Team"};
 const DTITLES = {overview: "Overview", sales: "Sales", fin: "Financials"};
 let CURTAB = "dashboard", DTAB = "overview";
 const validDTab = n => (isOwner() ? ["overview", "sales", "fin"] : ["overview", "sales"]).includes(n);   // staff never get Financials
@@ -1110,11 +1136,12 @@ function showDTab(name) {                      // switch between Overview / Sale
   updateNav();
 }
 function showTab(name, localOnly) {            // localOnly: draw from what is already on the phone, no server trip
-  if (name === "team" && !isOwner()) name = "dashboard";
+  if ((name === "team" || name === "insights") && !isOwner()) name = "dashboard";
   CURTAB = name;
   document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
   updateNav();
   if (name === "dashboard" || name === "team") loadDashboard(localOnly);
+  if (name === "insights") loadInsights(localOnly);
   if (name === "inventory") renderInventory();
   if (name === "movements" && !localOnly) loadMovements();
 }
@@ -1174,9 +1201,9 @@ const loadProducts = loadBoot;
 async function refresh() {
   BOOT_AT = 0; REPCACHE = {}; await loadBoot();
   if (isOwner() && PMODE !== "today") loadReport();          // keep a chosen period up to date after a sale or restock
-  if (activeTab() === "movements") loadMovements(); else rerender();
+  if (activeTab() === "movements") loadMovements(); else if (activeTab() === "insights") loadInsights(); else rerender();
 }
-function rerender() { const t = activeTab(); if (t === "dashboard" || t === "team") renderDashboard(); else if (t === "inventory") renderInventory(); }
+function rerender() { const t = activeTab(); if (t === "dashboard" || t === "team") renderDashboard(); else if (t === "inventory") renderInventory(); else if (t === "insights") renderInsights(); }
 
 /* ---------- dashboard ---------- */
 async function loadDashboard(localOnly) {
@@ -1377,6 +1404,138 @@ function renderDashboard() {
     $("#todaySales").innerHTML = staffRows(sales); $("#todayShort").innerHTML = staffRows(sales.slice(0, 5));
   }
 }
+
+/* ---------- insights (admin only) ----------
+   A short, plain-words reading of the numbers: this period against the one before it. Nothing is stored; it is worked out from the
+   same reports as the dashboard, so it changes with every sale. */
+let INS = null, INSSEQ = 0, INSERR = "", INSLOAD = false;
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function insRanges() {
+  const t = baseToday(), m = $("#iMode").value, days = n => ({from: addDays(t, -(n - 1)), to: t});
+  if (m === "month") {
+    const y = Number(t.slice(0, 4)), mo = Number(t.slice(5, 7)), d = Number(t.slice(8, 10));
+    const py = mo === 1 ? y - 1 : y, pm = mo === 1 ? 12 : mo - 1, last = new Date(py, pm, 0).getDate();
+    return {mode: m, from: t.slice(0, 8) + "01", to: t, pf: py + "-" + pad2(pm) + "-01", pt: py + "-" + pad2(pm) + "-" + pad2(Math.min(d, last)), nDays: d, vs: "the same days last month"};
+  }
+  const n = m === "7d" ? 7 : 30, c = days(n), pt = addDays(c.from, -1);
+  return {mode: m, from: c.from, to: c.to, pf: addDays(pt, -(n - 1)), pt, nDays: n, vs: "the " + n + " days before"};
+}
+async function loadInsights(localOnly) {
+  if (!isOwner()) return;
+  if (localOnly && INS) { renderInsights(); return; }
+  if (Date.now() - BOOT_AT > 20000) await loadBoot();
+  const R = insRanges(), seq = ++INSSEQ; INSLOAD = true; INSERR = ""; renderInsights();
+  const get = async a => { const key = JSON.stringify(a), hit = REPCACHE[key]; if (hit && Date.now() - hit.t < 60000) return hit.r; const r = await request("report", a); REPCACHE[key] = {t: Date.now(), r}; return r; };
+  try { const [cur, prev] = await Promise.all([get({from: R.from, to: R.to}), get({from: R.pf, to: R.pt})]); if (seq !== INSSEQ) return; INS = {R, cur, prev}; }
+  catch (e) { if (seq !== INSSEQ) return; INSERR = e.message || "Could not load the insights."; }
+  INSLOAD = false; renderInsights();
+}
+/* cur / prev: reports for this period and the one before; products: the perfumes with their stock; R: the periods. Returns {head, items}. */
+function buildInsights(cur, prev, products, R) {
+  const FLAT = 0.05, items = [], chg = (a, b) => b ? (a - b) / b : null;
+  const dir = c => c === null ? null : c > FLAT ? "up" : c < -FLAT ? "down" : "flat";
+  const pc = c => Math.round(Math.abs(c) * 100) + "%";
+  const hasPrev = prev.sales_count > 0, n = cur.sales_count, m = prev.sales_count;
+  const avgC = n ? cur.revenue / n : 0, avgP = m ? prev.revenue / m : 0;
+  const mg = v => HIDE ? "••" : Math.round(v) + "%";
+  const topUnits = {}; cur.top.forEach(t => topUnits[t.sku] = t.units);
+  const prevUnits = {}; prev.top.forEach(t => prevUnits[t.sku] = t.units);
+  const nd = Math.max(1, R.nDays);
+  let head;
+  if (!n) head = {tone: "", title: "No sales in this period yet", text: m ? `You made ${m} ${m === 1 ? "sale" : "sales"} in ${R.vs}. Record a sale and this page will start to read the numbers for you.` : "Record a sale and this page will start to read the numbers for you."};
+  else if (!hasPrev) head = {tone: "", title: `${money(cur.revenue)} from ${n} ${n === 1 ? "sale" : "sales"}`, text: "There are no earlier sales to compare with yet. Comparisons appear once you have sales in the period before."};
+  else {
+    const c = chg(cur.revenue, prev.revenue), d = dir(c), vs = `${money(cur.revenue)} from ${n} ${n === 1 ? "sale" : "sales"}, against ${money(prev.revenue)} from ${m} in ${R.vs}.`;
+    head = d === "up" ? {tone: "good", title: `Sales are up ${pc(c)}`, text: vs} : d === "down" ? {tone: "warn", title: `Sales are down ${pc(c)}`, text: vs} : {tone: "", title: "Sales are steady", text: vs};
+  }
+  // why: more customers, or each customer spending more?  (average sale = revenue / number of sales)
+  if (n && hasPrev) {
+    const cd = dir(chg(n, m)), ad = dir(chg(avgC, avgP)), cnt = `${n} sales against ${m}`, av = `the average sale ${ad === "flat" ? "is about the same (" + money(avgC) + ")" : (ad === "up" ? "rose" : "fell") + " from " + money(avgP) + " to " + money(avgC)}`;
+    const T = {
+      "up,flat": ["good", "More customers", `${cnt}, and ${av}. Growth is coming from more customers, not bigger purchases.`],
+      "up,up": ["good", "More customers, spending more", `${cnt}, and ${av}. Both more customers and bigger purchases.`],
+      "up,down": ["warn", "More customers, smaller purchases", `${cnt}, but ${av}. People buy more often but spend less each time. Check discounts and cheaper perfumes.`],
+      "flat,up": ["good", "Each customer spends more", `About the same number of sales (${cnt}), but ${av}. Each customer is spending more.`],
+      "flat,flat": ["", "Steady customers", `About the same number of sales (${cnt}), and ${av}.`],
+      "flat,down": ["warn", "Each customer spends less", `About the same number of sales (${cnt}), but ${av}. Each customer is spending less.`],
+      "down,up": ["", "Fewer, bigger sales", `${cnt}, but ${av}. Fewer customers, each spending more.`],
+      "down,flat": ["warn", "Fewer customers", `${cnt}, and ${av}. Revenue fell because fewer customers bought.`],
+      "down,down": ["bad", "Fewer customers, spending less", `${cnt}, and ${av}. Both fewer customers and smaller purchases.`]
+    }[cd + "," + ad];
+    items.push({icon: "users", tone: T[0], title: T[1], text: T[2]});
+  }
+  // profit and margin
+  if (n) {
+    const keep = cur.revenue > 0 ? cur.profit / cur.revenue * 100 : 0, base = `For every ${CUR}100 you sold, you kept about ${CUR}${HIDE ? "••" : Math.round(keep)}.`;
+    let tone = "", extra = "", title = `Profit ${money(cur.profit)}`;
+    if (hasPrev && prev.profit > 0) { const c = chg(cur.profit, prev.profit); title += dir(c) === "flat" ? ", about the same" : (c > 0 ? ", up " : ", down ") + (dir(c) === "flat" ? "" : pc(c)); tone = dir(c) === "up" ? "good" : dir(c) === "down" ? "warn" : ""; }
+    if (cur.profit < 0) { tone = "bad"; extra = " Some sales were below what the bottles cost you. Check your selling prices."; }
+    else if (hasPrev && prev.margin !== null && cur.margin !== null) {
+      const diff = cur.margin - prev.margin;
+      if (diff <= -2) { tone = tone === "good" ? "" : "warn"; extra = ` Your margin fell from ${mg(prev.margin)} to ${mg(cur.margin)}.${cur.revenue > prev.revenue ? " You sold more but kept less of each cedi: a restock at a higher price, or discounts, may be the reason." : ""}`; }
+      else if (diff >= 2) extra = ` Your margin rose from ${mg(prev.margin)} to ${mg(cur.margin)}.`;
+      else extra = ` Your margin is steady at ${mg(cur.margin)}.`;
+    }
+    items.push({icon: "sales", tone, title, text: base + extra});
+  }
+  // best seller and biggest profit
+  if (n && cur.top.length) {
+    const bs = cur.top[0], bp = cur.top.slice().sort((a, b) => b.profit - a.profit)[0], share = cur.units ? Math.round(bs.units / cur.units * 100) : 0;
+    let t = `${bs.name} sold the most: ${bottles(bs.units)}, ${share}% of everything sold.`;
+    t += bp.sku === bs.sku ? " It also made the most profit." : ` ${bp.name} made the most profit (${money(bp.profit)}).`;
+    const weak = cur.top.slice(0, 3).find(x => x.revenue > 0 && x.profit / x.revenue < 0.1);
+    if (weak) t += ` ${weak.name} sells well but keeps only ${mg(weak.profit / weak.revenue * 100)} of its price. Check its price or cost.`;
+    items.push({icon: "star", tone: weak ? "warn" : "", title: "Best sellers", text: t});
+  }
+  // rising and falling perfumes
+  if (n && hasPrev) {
+    const diffs = cur.top.map(x => [x, x.units - (prevUnits[x.sku] || 0)]).concat(prev.top.filter(x => !(x.sku in topUnits)).map(x => [x, -x.units]));
+    const up = diffs.filter(d => d[1] >= 2).sort((a, b) => b[1] - a[1])[0], down = diffs.filter(d => d[1] <= -2).sort((a, b) => a[1] - b[1])[0];
+    if (up || down) items.push({icon: "overview", tone: "", title: "Moving", text: [up ? `Rising: ${up[0].name} (${up[1]} more ${up[1] === 1 ? "bottle" : "bottles"} than ${R.vs}).` : "", down ? `Falling: ${down[0].name} (${-down[1]} fewer ${down[1] === -1 ? "bottle" : "bottles"} than ${R.vs}).` : ""].filter(Boolean).join(" ")});
+  }
+  // stock that will run out soon, and sold-out perfumes people were buying
+  if (products && products.length) {
+    const soon = products.filter(p => p.stock > 0 && topUnits[p.sku] > 0).map(p => [p, p.stock / (topUnits[p.sku] / nd)]).filter(x => x[1] <= 14).sort((a, b) => a[1] - b[1]);
+    const gone = products.filter(p => p.stock <= 0 && topUnits[p.sku] > 0);
+    const bits = [];
+    if (gone.length) bits.push(`Sold out and selling: ${gone.slice(0, 3).map(p => `${p.name} (sold ${topUnits[p.sku]})`).join(", ")}. Restock ${gone.length === 1 ? "it" : "them"}.`);
+    if (soon.length) bits.push(soon.slice(0, 3).map(x => `${x[0].name}: ${x[0].stock} left, about ${Math.max(1, Math.round(x[1]))} ${Math.max(1, Math.round(x[1])) === 1 ? "day" : "days"}`).join(" · ") + " at the current pace.");
+    if (bits.length) items.push({icon: "alert", tone: "warn", title: "Restock soon", text: bits.join(" ")});
+    else if (n) items.push({icon: "box", tone: "good", title: "Stock looks healthy", text: "Nothing that is selling is close to running out."});
+    // money sitting on the shelf: stock with no sales at all in this period
+    const slow = products.filter(p => p.stock > 0 && !(topUnits[p.sku] > 0));
+    if (slow.length && nd >= 7) {
+      const val = slow.reduce((t, p) => t + (p.stock_value || 0), 0);
+      items.push({icon: "tag", tone: "", title: "Not selling", text: `${slow.length} ${slow.length === 1 ? "perfume had" : "perfumes had"} no sales: ${slow.slice(0, 4).map(p => p.name).join(", ")}${slow.length > 4 ? " and " + (slow.length - 4) + " more" : ""}. About ${money(val)} of your money is sitting in ${slow.length === 1 ? "it" : "them"}.`});
+    }
+  }
+  // strongest day of the week (needs enough days and sales to mean something)
+  if (nd >= 28 && n >= 10) {
+    const by = [0, 0, 0, 0, 0, 0, 0]; cur.days.forEach(d => { by[toDate(d.date).getDay()] += d.revenue; });
+    const tot = by.reduce((a, b) => a + b, 0), best = by.indexOf(Math.max(...by));
+    if (tot > 0 && by[best] / tot >= 0.22) items.push({icon: "receipt", tone: "", title: "Best day", text: `${WEEKDAYS[best]}s bring in the most: ${Math.round(by[best] / tot * 100)}% of your sales, against about 14% if every day were equal.`});
+  }
+  // stock bought against stock sold
+  if (cur.expenses > 0 || cur.cogs > 0) {
+    const b = cur.expenses, s = cur.cogs, both = `You bought ${money(b)} of stock, and the bottles you sold cost ${money(s)}.`;
+    if (b > s * 1.3 && b - s > 0) items.push({icon: "cash", tone: "", title: "Stock bought", text: `${both} The shelf is getting fuller, so more of your cash is tied up in stock.`});
+    else if (b < s * 0.7) items.push({icon: "cash", tone: "", title: "Stock bought", text: `${both} You sold more than you bought, so the shelf is getting emptier. Plan your next restock.`});
+    else items.push({icon: "cash", tone: "good", title: "Stock bought", text: `${both} Buying and selling are in balance.`});
+  }
+  return {head, items};
+}
+function renderInsights() {
+  const box = $("#insights"); if (!box) return;
+  box.classList.toggle("loading", INSLOAD);
+  if (INSERR) { box.innerHTML = `<div class="empty card wide">${esc(INSERR)}</div>`; $("#insLabel").textContent = ""; return; }
+  if (!INS) { box.innerHTML = ""; $("#insLabel").textContent = "Loading…"; return; }
+  const {R, cur, prev} = INS, r = buildInsights(cur, prev, PRODUCTS, R);
+  $("#insLabel").textContent = `${nice(R.from)} – ${nice(R.to)}, compared with ${R.vs} (${nice(R.pf)} – ${nice(R.pt)})` + (INSLOAD ? " · updating…" : "");
+  box.innerHTML = `<div class="inshead ${r.head.tone}"><h2>${esc(r.head.title)}</h2><p>${esc(r.head.text)}</p></div>
+    <div class="insgrid">${r.items.map(i => `<div class="insc ${i.tone}"><h3>${ic(i.icon)}<span>${esc(i.title)}</span></h3><p>${esc(i.text)}</p></div>`).join("")}</div>
+    <p class="insnote">These notes compare this period with the one before it and change with every sale. Average sale = revenue ÷ number of sales. Cost of items sold = what the bottles you sold cost you.</p>`;
+}
+$("#iMode").onchange = () => loadInsights();
 
 /* ---------- inventory ---------- */
 /* admin only, plain words: what the bottles in stock cost, in the order they will be sold */
