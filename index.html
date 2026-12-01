@@ -14,281 +14,778 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* apply the saved (or system) light/dark choice before anything is drawn, so there is no flash */
+(function(){var t="";try{t=localStorage.getItem("giftedit_theme")||""}catch(e){}
+var d=t?t==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.dataset.theme=d?"dark":"light";
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e":"#2b2320";})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* no visible scrollbars (scrolling by finger or wheel still works) */
-html,body,*{scrollbar-width:none;-ms-overflow-style:none}
-*::-webkit-scrollbar{display:none;width:0;height:0}
-:root{
---bg:#f8f4ed; --card:#fffdf9; --ink:#241d18; --muted:#7a6e63; --line:#e6dccd;
---gold:#b08d57; --gold-d:#8f6f3f; --dark:#2b2320;
---ok:#2f7d4f; --ok-bg:#e3f2e8; --low:#a8650d; --low-bg:#fbeacc; --out:#b0302c; --out-bg:#fbe0de;
---radius:12px;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
-header{background:var(--dark);color:#f3e6c8;padding:14px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-.brand{font-family:Georgia,"Times New Roman",serif;font-size:21px;letter-spacing:.5px}
-.brand small{display:block;font:11px "Segoe UI",sans-serif;letter-spacing:2px;text-transform:uppercase;color:#b9a77f}
-nav{display:flex;gap:4px}
-nav button{background:none;border:0;color:#cbbd9f;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
-nav button.active{background:#41352f;color:#fff}
-.spacer{flex:1}
-main{max-width:1250px;margin:0 auto;padding:24px 28px 60px}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit}
-.btn:hover{border-color:var(--gold)}
-.btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
-.btn.primary:hover{background:var(--gold-d)}
-.btn.danger{color:var(--out)}
-.btn.sm{padding:4px 9px;font-size:13px}
-header .btn{background:#41352f;border-color:#53443c;color:#f3e6c8}
-header .btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
-.card .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
-.card .value{font-family:Georgia,serif;font-size:27px;margin-top:4px}
-.card .sub{color:var(--muted);font-size:12px}
-.card.warn .value{color:var(--low)} .card.bad .value{color:var(--out)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:850px){.grid2{grid-template-columns:1fr} main{padding:16px}}
-h2{font-family:Georgia,serif;font-weight:normal;font-size:19px;margin:0 0 12px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
-table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:9px 10px;border-bottom:1px solid #f0e8db;vertical-align:middle}
-tr:last-child td{border-bottom:0}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tablewrap{overflow-x:auto}
-.sku{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);white-space:nowrap}
-.name{font-weight:600} .subtle{color:var(--muted);font-size:13px}
-.badge{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
-.badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.low{background:var(--low-bg);color:var(--low)} .badge.out{background:var(--out-bg);color:var(--out)}
-.pos{color:var(--ok)} .neg{color:var(--out)}
-.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
-.pinwrap{position:relative}
-.pinwrap input{padding-right:48px}
-.eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:none;border:0;padding:10px;cursor:pointer;color:var(--muted);line-height:0;border-radius:8px}
-.eye svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
-input:focus,select:focus,textarea:focus{outline:2px solid #e4d3b0;border-color:var(--gold)}
-.toolbar input[type=search]{max-width:300px} .toolbar select{max-width:200px} .toolbar #moveSku{max-width:320px}
-.actions{white-space:nowrap;text-align:right}
-.empty{color:var(--muted);text-align:center;padding:36px 10px}
-dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(30,22,16,.55)}
-.dlg-head{padding:16px 22px;border-bottom:1px solid var(--line);font-family:Georgia,serif;font-size:19px}
-.dlg-body{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
-.dlg-body .full{grid-column:1/-1}
-.dlg-body label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:block;margin-bottom:4px}
-.dlg-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#faf6ee;border-radius:0 0 14px 14px}
-.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg label{flex:1;margin:0;text-align:center;padding:8px;cursor:pointer;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);background:#fff}
-.seg input{display:none}
-.seg input:checked+span{font-weight:700}
-.seg label:has(input:checked){background:var(--dark);color:#f3e6c8}
-.hint{font-size:12.5px;color:var(--muted)}
-.err{color:var(--out);font-size:13.5px;grid-column:1/-1;min-height:18px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:#f3e6c8;padding:10px 20px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
-#toast.show{opacity:1}
-.hidden{display:none!important}
-#loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s;
-background:linear-gradient(90deg,transparent,var(--gold),transparent) no-repeat;background-size:40% 100%;animation:slide 1s linear infinite}
-#loading.on{opacity:1}
-@keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
-.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
-td.actions .btn{vertical-align:middle}
-.seg label{display:flex;align-items:center;justify-content:center}
-.seg label span{display:inline-flex;align-items:center;gap:7px}
-nav button.active .ic{color:#e6cd9a}
-/* ---- card lists (used on phones) ---- */
-.only-mobile,.fab,nav i{display:none}
-.pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-.pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.pc-top>div:first-child{min-width:0;overflow-wrap:anywhere}
-.pc-stock{text-align:center;min-width:72px;flex-shrink:0;border-radius:10px;padding:6px 8px;line-height:1.1}
-.pc-stock b{font-size:22px;display:block;font-family:Georgia,serif}
-.pc-stock small{font-size:11px;text-transform:uppercase;letter-spacing:.6px}
-.pc-stock.ok{background:var(--ok-bg);color:var(--ok)} .pc-stock.low{background:var(--low-bg);color:var(--low)} .pc-stock.out{background:var(--out-bg);color:var(--out)}
-.pc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px;margin:8px 0 10px}
-.pc-actions{display:flex;gap:8px}
-.pc-actions .btn{flex:1;padding:11px 6px;font-size:15px}
-.btn.in{background:var(--ok-bg);border-color:#bfe0cb;color:var(--ok);font-weight:600}
-.btn.out{background:var(--dark);border-color:var(--dark);color:#f3e6c8;font-weight:600}
-.mcard{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.mc-r{text-align:right;white-space:nowrap} .mc-r b{font-size:20px;display:block} .mc-r small{color:var(--muted);font-size:12px}
-/* ---- phone layout ---- */
-@media(max-width:720px){
-body{font-size:16px}
-header{padding:10px 14px;gap:10px;flex-wrap:nowrap}
-.brand{font-size:17px;white-space:nowrap}
-.brand small,header .lbl{display:none}
-#btnMove{display:none}
-header .btn{padding:9px 13px}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--dark);padding:6px 8px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:20;border-top:1px solid #41352f}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 4px}
-nav i{display:block;line-height:0}
-nav .ic{width:24px;height:24px;stroke-width:1.7}
-main{padding:14px 12px calc(130px + env(safe-area-inset-bottom))}
-.only-desktop{display:none!important}
-.only-mobile{display:block}
-.listwrap{background:none!important;border:0!important;padding:0!important}
-.cards{grid-template-columns:1fr 1fr;gap:10px}
-.card{padding:12px 14px} .card .value{font-size:21px}
-.panel{padding:14px}
-input,select,textarea{font-size:16px;padding:11px 12px}
-.toolbar input[type=search],.toolbar select,.toolbar #moveSku{max-width:none;flex:1 1 100%}
-.fab{display:flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:19;
-background:var(--gold);color:#fff;border:0;border-radius:99px;padding:14px 22px;font:600 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-dialog{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:18px 18px 0 0;max-height:94vh}
-.dlg-head{padding:14px 18px} .dlg-body{padding:14px 18px}
-.dlg-foot{position:sticky;bottom:0;border-radius:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
-.dlg-foot .btn{padding:11px 20px;font-size:15px}
-#toast{bottom:calc(150px + env(safe-area-inset-bottom));max-width:90vw;text-align:center;border-radius:14px}
-}
+  /* no visible scrollbars (scrolling by finger or wheel still works) */
+  html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+  *::-webkit-scrollbar{display:none;width:0;height:0}
+  :root{
+    --bg:#f8f4ed; --card:#fffdf9; --ink:#241d18; --muted:#7a6e63; --line:#e6dccd;
+    --gold:#b08d57; --gold-d:#8f6f3f; --dark:#2b2320;
+    --ok:#2f7d4f; --ok-bg:#e3f2e8; --low:#a8650d; --low-bg:#fbeacc; --out:#b0302c; --out-bg:#fbe0de;
+    --input:#fff; --rowline:#f0e8db; --foot:#faf6ee; --shadow:rgba(0,0,0,.35);
+    --num:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;   /* digits and the cedi sign: even-width lining figures */
+    --radius:12px; color-scheme:light;
+  }
+  :root[data-theme="dark"]{
+    --bg:#14100e; --card:#201915; --ink:#f1e8da; --muted:#a79a8b; --line:#3a2f29;
+    --gold:#c9a468; --gold-d:#b08d57; --dark:#2b2320;
+    --ok:#6fcf97; --ok-bg:#16301f; --low:#f0b45a; --low-bg:#3a2a10; --out:#ff8f89; --out-bg:#3b1815;
+    --input:#2a211c; --rowline:#2d2420; --foot:#1b1512; --shadow:rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+  /* ---- app shell: left sidebar + content ---- */
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:236px;flex:none;background:var(--dark);color:#cbbd9f;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30;transition:width .18s ease}
+  .sb-top{display:flex;align-items:center;gap:8px;padding:16px 14px 12px 18px;min-height:68px}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.15;color:#f3e6c8;letter-spacing:.3px;min-width:0;flex:1}
+  .brand small{display:block;font:10.5px "Segoe UI",sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#b9a77f;margin-top:3px}
+  .brand small a{letter-spacing:0;text-transform:none;font-size:12px}
+  .mono{display:none;font:600 15px Georgia,serif;color:#f3e6c8;letter-spacing:.5px}
+  .sb-toggle{background:none;border:0;color:#cbbd9f;cursor:pointer;padding:6px;border-radius:8px;line-height:0;flex:none}
+  .sb-toggle:hover{background:#3a2f29;color:#fff}
+  .sb-toggle .ic{transition:transform .18s}
+  .sb-nav{flex:1;overflow-y:auto;padding:6px 10px 10px;display:flex;flex-direction:column;gap:2px}
+  .sb-item,.sb-grouphead{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;color:#cbbd9f;padding:9px 10px;border-radius:9px;cursor:pointer;font:500 14.5px "Segoe UI",system-ui,sans-serif;text-align:left;position:relative;white-space:nowrap}
+  .sb-item:hover,.sb-grouphead:hover{background:#352b26;color:#fff}
+  .sb-item .ic,.sb-grouphead .ic{width:19px;height:19px;stroke-width:1.8}
+  .sb-item.active{background:#443730;color:#fff}
+  .sb-item.active .ic{color:#e6cd9a}
+  .sb-item.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+  .sb-grouphead{font-weight:600;color:#e9dcc0}
+  .sb-grouphead .chev{margin-left:auto;transition:transform .18s;width:16px;height:16px;opacity:.7}
+  .sb-group.collapsed .chev{transform:rotate(-90deg)}
+  .sb-sub{margin:2px 0 6px 19px;padding-left:9px;border-left:1px solid #4a3d34;display:flex;flex-direction:column;gap:1px}
+  .sb-group.collapsed .sb-sub{display:none}
+  .sb-sub .sb-item{padding:7px 10px;font-size:14px}
+  .sb-sub .sb-item.active::before{left:-10px;top:6px;bottom:6px}
+  .sb-foot{padding:12px 16px 16px;font-size:12px;color:#a8977a;border-top:1px solid #3a2f29;line-height:1.5}
+  .sb-foot b{color:#e9dcc0} .sb-foot a{color:#d8c38f}
+  .sb-backdrop{display:none}
+  .sb-item.hidden{display:none}
+  /* collapsed rail (desktop) */
+  .app.rail .sidebar{width:68px}
+  .app.rail .sb-top{padding:14px 0;justify-content:center;flex-direction:column;gap:6px}
+  .app.rail .brand{flex:none;text-align:center}
+  .app.rail .brand span#brandName,.app.rail .brand small,.app.rail .sb-item span,.app.rail .sb-grouphead,.app.rail .sb-foot{display:none}
+  .app.rail .mono{display:block}
+  .app.rail .sb-toggle .ic{transform:rotate(180deg)}
+  .app.rail .sb-nav{padding:6px 8px;align-items:center}
+  .app.rail .sb-item{justify-content:center;padding:10px;width:44px}
+  .app.rail .sb-sub{margin:0 0 6px;padding:6px 0 8px;border-left:0;border-bottom:1px solid #3a2f29;border-top:1px solid #3a2f29;align-items:center}
+  .app.rail .sb-group.collapsed .sb-sub{display:flex}
+  .app.rail .sb-item.active::before{left:-8px}
+  .content{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;gap:10px;padding:12px 28px;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar h1{margin:0;font:normal 19px Georgia,serif;display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar h1 .crumb,.topbar h1 .sep{color:var(--muted);font:14px "Segoe UI",system-ui,sans-serif}
+  .spacer{flex:1}
+  #btnMenu{display:none}
+  main{width:100%;max-width:1250px;margin:0 auto;padding:20px 28px 60px;flex:1}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font:inherit}
+  .btn:hover{border-color:var(--gold)}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .btn.primary:hover{background:var(--gold-d)}
+  .btn.danger{color:var(--out)}
+  .btn.sm{padding:4px 9px;font-size:13px}
+  .topbar .btn.primary{background:var(--gold);border-color:var(--gold);color:#fff}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .card .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .card .value{font-family:var(--num);font-weight:600;letter-spacing:-.01em;font-size:26px;margin-top:4px}
+  .card .sub{color:var(--muted);font-size:12px}
+  .card.warn .value{color:var(--low)} .card.bad .value{color:var(--out)}
+  h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;margin:18px 0 8px}
+  .eyebtn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--input);color:var(--ink);border-radius:99px;padding:7px 13px 7px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .eyebtn:hover{border-color:var(--gold)}
+  .eyebtn .ic{width:1.25em;height:1.25em}
+  .eyebtn[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#f3e6c8}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .filters select,.filters input{width:auto;min-width:0}
+  .fgrp{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+  #ownerDash.loading .dview .cards,#ownerDash.loading .dview .panel{opacity:.5;transition:opacity .15s}
+  .card.profit{border-color:var(--gold)} .card.profit .value.pos{color:var(--ok)} .card.profit .value.neg{color:var(--out)}
+  .cards.six{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:700px){.cards.six{grid-template-columns:1fr 1fr}}
+  .card.wide{grid-column:1/-1} .card .value.small{font-size:19px;white-space:normal;font-family:"Segoe UI",system-ui,sans-serif}
+  .card{container-type:inline-size}
+  .card .value{font-size:clamp(15px,11.5cqw,26px);white-space:nowrap}
+  .trend{display:flex;align-items:flex-end;gap:2px;height:84px;margin:4px 0 4px}
+  .trend.tall{height:150px}
+  .trend .b{flex:1;min-width:2px;height:100%;display:flex;align-items:flex-end;background:color-mix(in srgb,var(--gold) 7%,transparent);border-radius:3px 3px 0 0;position:relative}
+  .trend .b u{display:block;width:100%;background:color-mix(in srgb,var(--gold) 45%,transparent);border-radius:3px 3px 0 0;position:absolute;bottom:0;left:0;text-decoration:none}
+  .trend .b i{display:block;width:100%;background:var(--gold);border-radius:3px 3px 0 0;position:absolute;bottom:0;left:0}
+  .tlabels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:2px 0 4px}
+  .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .hint{margin:8px 0 0}
+  /* ---- compact dashboard ---- */
+  #tab-dashboard .cards{gap:10px;margin-bottom:12px}
+  #tab-dashboard .card{padding:10px 12px}
+  #tab-dashboard .card .label{font-size:11px;letter-spacing:.8px}
+  #tab-dashboard .card .value{margin-top:2px;font-size:clamp(15px,10.5cqw,22px)}
+  #tab-dashboard .card .value.small{font-size:16px}
+  #tab-dashboard .card .sub{font-size:11.5px}
+  #tab-dashboard .panel{padding:12px 14px;margin-bottom:12px}
+  #tab-inventory .cards{gap:10px;margin-bottom:12px}
+  #tab-inventory .card{padding:10px 12px}
+  #tab-inventory .card .label{font-size:11px;letter-spacing:.8px}
+  #tab-inventory .card .value{margin-top:2px;font-size:clamp(15px,10.5cqw,22px)}
+  #tab-inventory .card .value.small{font-size:16px}
+  #tab-inventory .card .sub{font-size:11.5px}
+  #tab-inventory .cards{gap:10px;margin-bottom:12px}
+  #tab-dashboard h2{font-size:16px;margin:0 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  #tab-dashboard h2 .subtle{font-family:"Segoe UI",system-ui,sans-serif;font-size:12px}
+  .more{font:600 12px "Segoe UI",system-ui,sans-serif;color:var(--gold-d);text-decoration:none;white-space:nowrap}
+  :root[data-theme="dark"] .more{color:var(--gold)}
+  .cards.k4{grid-template-columns:repeat(4,1fr)}
+  .grid21{display:grid;grid-template-columns:1.7fr 1fr;gap:12px;align-items:start}
+  .grid21>div{min-width:0}
+  .dbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 6px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+  .filters select,.filters input{width:auto;min-width:0;padding:6px 10px;font-size:14px;border-radius:8px}
+  .eyebtn{padding:6px 12px 6px 10px}
+  .pline{font-size:12.5px;color:var(--muted);margin:0 2px 10px}
+  .staffbar{margin-bottom:10px} .stitle{display:flex;flex-direction:column;line-height:1.25} .stitle b{font:normal 18px Georgia,serif}
+  .dview.hidden{display:none}
+  @media(min-width:900px){
+    #ownerDash>.dbar{position:sticky;top:var(--hh,0px);z-index:4;background:var(--bg);padding:8px 0;margin:-8px 0 0}
+  }
+  @media(max-width:850px){.grid21{grid-template-columns:1fr}}
+  .mrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--rowline);align-items:center}
+  .mrow:last-child{border-bottom:0}
+  .mrow small{display:block;color:var(--muted);font-size:12px}
+  .mrow .mr{text-align:right;white-space:nowrap;font-family:var(--num);font-variant-numeric:lining-nums tabular-nums}
+  .mrow .mr b{display:block}
+  .lnk{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:850px){.grid2{grid-template-columns:1fr} main{padding:16px}}
+  h2{font-family:Georgia,serif;font-weight:normal;font-size:19px;margin:0 0 12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 10px;border-bottom:1px solid var(--rowline);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tablewrap{overflow-x:auto}
+  .sku{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .name{font-weight:600} .subtle{color:var(--muted);font-size:13px}
+  .badge{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.low{background:var(--low-bg);color:var(--low)} .badge.out{background:var(--out-bg);color:var(--out)}
+  .pos{color:var(--ok)} .neg{color:var(--out)}
+  .toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--ink);width:100%}
+  .pinwrap{position:relative}
+  .pinwrap input{padding-right:48px}
+  .eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:none;border:0;padding:10px;cursor:pointer;color:var(--muted);line-height:0;border-radius:8px}
+  .eye svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+  input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--gold) 45%,transparent);border-color:var(--gold)}
+  .toolbar input[type=search]{max-width:300px} .toolbar select{max-width:200px} .toolbar #moveSku{max-width:320px}
+  .actions{white-space:nowrap;text-align:right}
+  .empty{color:var(--muted);text-align:center;padding:36px 10px}
+  dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px var(--shadow);background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:rgba(30,22,16,.55)}
+  .dlg-head{padding:16px 22px;border-bottom:1px solid var(--line);font-family:Georgia,serif;font-size:19px}
+  .dlg-body{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .dlg-body .full{grid-column:1/-1}
+  .dlg-body label{font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:block;margin-bottom:4px}
+  .dlg-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:var(--foot);border-radius:0 0 14px 14px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg label{flex:1;margin:0;text-align:center;padding:8px;cursor:pointer;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--input)}
+  .seg input{display:none}
+  .seg input:checked+span{font-weight:700}
+  .seg label:has(input:checked){background:var(--dark);color:#f3e6c8}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .err{color:var(--out);font-size:13.5px;grid-column:1/-1;min-height:18px}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:#f3e6c8;padding:10px 20px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  #toast.show{opacity:1}
+  .hidden{display:none!important}
+  #loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;opacity:0;transition:opacity .2s;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent) no-repeat;background-size:40% 100%;animation:slide 1s linear infinite}
+  #loading.on{opacity:1}
+  @keyframes slide{from{background-position:-40% 0}to{background-position:140% 0}}
+  .ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  td.actions .btn{vertical-align:middle}
+  .seg label{display:flex;align-items:center;justify-content:center}
+  .seg label span{display:inline-flex;align-items:center;gap:7px}
+  /* numbers and money: one clean font, lining + equal-width digits, so columns line up */
+  .card .value,.num,td.num,.pc-stock b,.pc-meta b,.mc-r b,.mc-r small,.sku{font-variant-numeric:lining-nums tabular-nums}
+  td.num,.pc-meta b,.mc-r b,.mc-r small{font-family:var(--num)}
+  .mc-r b{font-weight:700}
+  .iconbtn{padding:8px 10px!important}
+  .iconbtn .ic{width:1.3em;height:1.3em}
+
+  /* ---- card lists (used on phones) ---- */
+  .only-mobile,.fab{display:none}
+  .pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .pc-top>div:first-child{min-width:0;overflow-wrap:anywhere}
+  .pc-stock{text-align:center;min-width:72px;flex-shrink:0;border-radius:10px;padding:6px 8px;line-height:1.1}
+  .pc-stock b{font-size:22px;display:block;font-family:var(--num);font-weight:700}
+  .pc-stock small{font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .pc-stock.ok{background:var(--ok-bg);color:var(--ok)} .pc-stock.low{background:var(--low-bg);color:var(--low)} .pc-stock.out{background:var(--out-bg);color:var(--out)}
+  .pc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px;margin:8px 0 10px}
+  .pc-actions{display:flex;gap:8px}
+  .pc-actions .btn{flex:1;padding:11px 6px;font-size:15px}
+  .btn.in{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok);font-weight:600}
+  .btn.out{background:var(--dark);border-color:var(--dark);color:#f3e6c8;font-weight:600}
+  .mcard{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .mc-r{text-align:right;white-space:nowrap} .mc-r b{font-size:20px;display:block} .mc-r small{color:var(--muted);font-size:12px}
+
+  /* ---- phone layout ---- */
+  @media(max-width:899px){
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:272px;height:auto;transform:translateX(-102%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
+    .app.drawer .sidebar{transform:none;visibility:visible;transition:transform .2s ease;box-shadow:8px 0 30px rgba(0,0,0,.4)}
+    .sb-backdrop{position:fixed;inset:0;background:rgba(20,14,10,.55);z-index:25;opacity:0;pointer-events:none;transition:opacity .2s;display:block}
+    .app.drawer .sb-backdrop{opacity:1;pointer-events:auto}
+    .app.rail .sidebar{width:272px}
+    .app.rail .brand span#brandName,.app.rail .brand small{display:revert}
+    .app.rail .brand small{display:block}
+    .app.rail .sb-item span{display:inline}
+    .app.rail .sb-grouphead{display:flex} .app.rail .sb-foot{display:block}
+    .app.rail .mono{display:none}
+    .app.rail .brand{flex:1;text-align:left}
+    .app.rail .sb-top{flex-direction:row;padding:16px 14px 12px 18px;justify-content:flex-start}
+    .app.rail .sb-item{justify-content:flex-start;width:100%;padding:9px 10px}
+    .app.rail .sb-sub{margin:2px 0 6px 19px;padding:0 0 0 9px;border:0;border-left:1px solid #4a3d34;align-items:stretch}
+    .app.rail .sb-nav{align-items:stretch}
+    #sbCollapse{display:none}
+    #btnMenu{display:inline-flex}
+    .topbar{padding:10px 14px}
+    main{padding:16px 16px 60px}
+  }
+  @media(max-width:720px){
+    body{font-size:16px}
+    .topbar{padding:10px 12px;gap:8px}
+    .topbar h1{font-size:17px} .topbar h1 .crumb,.topbar h1 .sep{display:none}
+    .topbar .lbl{display:none}
+    #btnMove{display:none}
+    .topbar .btn{padding:9px 11px}
+    .topbar .iconbtn{padding:9px 9px!important}
+    main{padding:14px 12px calc(96px + env(safe-area-inset-bottom))}
+    .only-desktop{display:none!important}
+    .only-mobile{display:block}
+    .listwrap{background:none!important;border:0!important;padding:0!important}
+    .cards{grid-template-columns:1fr 1fr;gap:10px}
+    .card{padding:12px 14px}
+    .cards.k4,.cards.six{grid-template-columns:1fr 1fr}
+    .filters{width:100%} #pMode{flex:1 1 120px} .fgrp{flex:1 1 auto} #gRange{flex:1 1 100%} .fgrp input{flex:1}
+    .filters .eyebtn{margin-left:auto} .filters .eyebtn .t{display:none} .filters .eyebtn{padding:7px 10px}
+    .staffbar .eyebtn .t{display:none}
+    .trend.tall{height:110px}
+    .panel{padding:14px}
+    input,select,textarea{font-size:16px;padding:11px 12px}
+    .toolbar input[type=search],.toolbar select,.toolbar #moveSku{max-width:none;flex:1 1 100%}
+    .fab{display:flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:19;
+      background:var(--gold);color:#fff;border:0;border-radius:99px;padding:14px 22px;font:600 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    dialog{width:100vw;max-width:100vw;margin:auto 0 0 0;border-radius:18px 18px 0 0;max-height:94vh}
+    .dlg-head{padding:14px 18px} .dlg-body{padding:14px 18px}
+    .dlg-foot{position:sticky;bottom:0;border-radius:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+    .dlg-foot .btn{padding:11px 20px;font-size:15px}
+    #toast{bottom:calc(90px + env(safe-area-inset-bottom));max-width:90vw;text-align:center;border-radius:14px}
+  }
+
+  /* =====================================================================
+     Design refresh: one visual language for every page, button, form and dialog
+     ===================================================================== */
+  :root{
+    --ui:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; --serif:Georgia,"Times New Roman",serif;
+    --sh1:0 1px 2px rgba(43,35,32,.05),0 2px 10px -3px rgba(43,35,32,.07);
+    --sh2:0 1px 2px rgba(43,35,32,.06),0 14px 30px -12px rgba(43,35,32,.22);
+    --ring:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent);
+    --gold-soft:color-mix(in srgb,var(--gold) 15%,transparent);
+    --radius:14px; --ease:cubic-bezier(.2,.7,.2,1);
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6e63' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  :root[data-theme="dark"]{
+    --sh1:0 1px 2px rgba(0,0,0,.45),0 2px 10px -3px rgba(0,0,0,.4);
+    --sh2:0 1px 2px rgba(0,0,0,.5),0 16px 34px -12px rgba(0,0,0,.7);
+    --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a79a8b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--ui);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  button,input,select,textarea{font-family:inherit}
+  :focus-visible{outline:none;box-shadow:var(--ring)}
+  a{color:inherit}
+
+  /* --- the app icon --- */
+  .logo{width:42px;height:42px;flex:none;border-radius:12px;display:block;box-shadow:0 0 0 1px rgba(209,166,90,.32),0 6px 16px -4px rgba(0,0,0,.5)}
+  .logo.sm{width:38px;height:38px;border-radius:11px;box-shadow:0 0 0 1px rgba(209,166,90,.4),0 4px 10px -3px rgba(43,35,32,.35)}
+
+  /* --- left menu --- */
+  .sidebar{background:linear-gradient(180deg,#322821 0%,#251d19 55%,#1f1815 100%);border-right:1px solid rgba(255,255,255,.05)}
+  .sb-top{gap:12px;padding:18px 14px 14px 16px;min-height:76px}
+  .brand{font-family:var(--serif);font-size:17.5px;line-height:1.18;letter-spacing:.2px}
+  .brand small{font:600 10px var(--ui);letter-spacing:1.5px;color:#b9a77f}
+  .brand small a{font:500 11.5px var(--ui);letter-spacing:0;text-decoration:none;border-bottom:1px dotted rgba(216,195,143,.55)}
+  .sb-item,.sb-grouphead{font-family:var(--ui);font-weight:500;font-size:14px;border-radius:10px;transition:background .16s var(--ease),color .16s,box-shadow .16s}
+  .sb-item:hover,.sb-grouphead:hover{background:rgba(255,255,255,.07);color:#fff}
+  .sb-item .ic,.sb-grouphead .ic{transition:transform .18s var(--ease),color .16s}
+  .sb-item:hover .ic{transform:scale(1.1)}
+  .sb-item.active{background:linear-gradient(90deg,rgba(209,166,90,.22),rgba(209,166,90,.07));color:#fff;box-shadow:inset 0 0 0 1px rgba(209,166,90,.2)}
+  .sb-item.active .ic{color:#e8cf9b}
+  .sb-item:focus-visible,.sb-grouphead:focus-visible,.sb-toggle:focus-visible{box-shadow:0 0 0 2px rgba(232,207,155,.7)}
+  .sb-grouphead{font-weight:600;font-size:13.5px;letter-spacing:.01em}
+  .sb-sub{border-left-color:rgba(255,255,255,.1)}
+  .sb-foot{padding:12px 14px 14px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.14)}
+  .sb-user{display:flex;align-items:center;gap:10px}
+  .avatar{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 14px var(--ui);color:#2b2320;background:linear-gradient(135deg,#e8cf9b,#c49a58);box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+  .sb-who{min-width:0;line-height:1.2} .sb-who b{display:block;color:#f3e6c8;font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sb-who small{color:#a8977a;font-size:11.5px;letter-spacing:.04em}
+  .sb-links{margin-top:8px;font-size:12px;color:#8f8068} .sb-links a{color:#d8c38f;text-decoration:none} .sb-links a:hover{text-decoration:underline}
+  .app.rail .brand{display:none}
+  .app.rail .sb-top{padding:16px 0 10px;gap:10px}
+  .app.rail .sb-foot{display:block;padding:12px 0;text-align:center;background:none}
+  .app.rail .sb-who,.app.rail .sb-links{display:none} .app.rail .sb-user{justify-content:center}
+
+  /* --- top bar: title on the left, the controls grouped on the right --- */
+  .topbar{padding:14px 28px;gap:14px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(12px);backdrop-filter:saturate(1.5) blur(12px)}
+  .topbar h1{font:normal 24px/1.15 var(--serif);letter-spacing:-.012em}
+  .topbar h1 .crumb,.topbar h1 .sep{font:500 13px var(--ui)}
+  .tb-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .modeswitch{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;width:68px;height:38px;padding:3px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;box-shadow:var(--sh1);transition:border-color .15s}
+  .modeswitch:hover{border-color:var(--gold)}
+  .modeswitch .ms-thumb{position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:50%;background:linear-gradient(180deg,#c9a468,#a8834c);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s var(--ease)}
+  :root[data-theme="dark"] .modeswitch .ms-thumb{transform:translateX(30px)}
+  .modeswitch .ic{position:relative;z-index:1;width:16px;height:16px;transition:color .2s}
+  :root:not([data-theme="dark"]) .modeswitch .ms-sun,:root[data-theme="dark"] .modeswitch .ms-moon{color:#fff}
+  .btn{border-radius:10px;font-weight:500;font-size:14px;box-shadow:var(--sh1);transition:border-color .15s,background .15s,box-shadow .15s,transform .1s,color .15s}
+  .btn:hover{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--card))}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary,.topbar .btn.primary{background:linear-gradient(180deg,#c3a066,#a9844d);border-color:#a07c46;color:#fff;box-shadow:0 1px 2px rgba(120,90,45,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+  .btn.primary:hover{background:linear-gradient(180deg,#b99557,#9b773f);border-color:#8f6f3f}
+  .btn.out:hover{background:var(--dark);border-color:var(--dark)} .btn.in:hover{background:var(--ok-bg);border-color:var(--ok)}
+  .btn.danger:hover{background:var(--out-bg);border-color:var(--out)}
+  .topbar .btn,.modeswitch{height:38px}
+  .topbar .btn{padding:0 14px}
+
+  /* --- cards --- */
+  .card,.panel,.pcard,.mcard{border-radius:var(--radius);box-shadow:var(--sh1)}
+  .card{position:relative;padding:14px 16px 13px;transition:box-shadow .2s,border-color .2s,transform .2s}
+  .card:hover{box-shadow:var(--sh2);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+  .card .label{font:600 11px var(--ui);letter-spacing:.09em;padding-right:34px;line-height:1.35}
+  .card .value{font-weight:650;letter-spacing:-.025em;margin-top:6px}
+  .card .sub{margin-top:2px;font-size:12px}
+  .card.profit{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 8%,var(--card)),var(--card) 70%)}
+  .kpi-ic{position:absolute;top:11px;right:11px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-d)}
+  :root[data-theme="dark"] .kpi-ic{color:var(--gold)}
+  .kpi-ic .ic{width:15px;height:15px;stroke-width:2}
+  .card.profit .kpi-ic{background:var(--ok-bg);color:var(--ok)}
+  .card.warn .kpi-ic{background:var(--low-bg);color:var(--low)} .card.bad .kpi-ic{background:var(--out-bg);color:var(--out)}
+  #tab-dashboard .card,#tab-inventory .card{padding:12px 14px 11px}
+  #tab-dashboard .card .value,#tab-inventory .card .value{margin-top:4px}
+  .panel{padding:16px 18px}
+  .panel h2,h2,#tab-dashboard h2{font:600 15px/1.3 var(--ui);letter-spacing:-.005em;color:var(--ink);margin:0 0 10px}
+  #tab-dashboard .panel{padding:14px 16px}
+  .more{font-family:var(--ui);font-weight:600;transition:color .15s;text-decoration:none} .more:hover{text-decoration:underline}
+  .stitle b{font:normal 19px var(--serif)}
+  .pline{font-weight:500}
+  .hiddenchart{display:flex;align-items:center;gap:10px;padding:14px;border-radius:10px;background:color-mix(in srgb,var(--gold) 7%,transparent);color:var(--muted);font-size:13px}
+  .hiddenchart .ic{width:18px;height:18px;flex:none}
+
+  /* --- filters, pills, tables, forms --- */
+  .eyebtn{border-radius:99px;box-shadow:var(--sh1);font-weight:500;transition:border-color .15s,background .15s,color .15s}
+  .eyebtn[aria-pressed=true]{background:linear-gradient(180deg,#3a2f29,#2b2320)}
+  .toolbar .eyebtn{margin-left:auto}
+  th{font:600 11px var(--ui);letter-spacing:.09em}
+  tbody tr{transition:background .12s}
+  tbody tr:hover{background:color-mix(in srgb,var(--gold) 6%,transparent)}
+  .badge{font-weight:600;letter-spacing:.01em}
+  input,select,textarea{border-radius:10px;padding:9px 12px;transition:border-color .15s,box-shadow .15s,background .15s}
+  input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
+  input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:var(--ring)}
+  select{appearance:none;-webkit-appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 11px center;background-size:15px;padding-right:34px;cursor:pointer}
+  .filters select,.filters input{padding:7px 12px;border-radius:10px;font-size:14px}
+  .filters select{padding-right:32px}
+  .filters{gap:8px}
+  .seg{border-radius:11px;padding:3px;gap:3px;background:var(--input)}
+  .seg label{border-radius:8px;font-weight:500;transition:background .15s,color .15s}
+  .seg label:hover{background:color-mix(in srgb,var(--gold) 10%,var(--input))}
+  .seg label:has(input:checked){background:var(--dark);color:#f3e6c8;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .pcard,.mcard{transition:box-shadow .2s,border-color .2s}
+  .pc-stock{border-radius:12px}
+  .pc-actions .btn{border-radius:11px}
+  .empty{font-size:14px}
+
+  /* --- dialogs --- */
+  dialog{border-radius:20px;box-shadow:0 0 0 1px var(--line),0 32px 80px -24px var(--shadow)}
+  dialog[open]{animation:pop .22s var(--ease)}
+  dialog::backdrop{background:rgba(24,17,12,.52);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .dlg-head{display:flex;align-items:center;gap:12px;padding:18px 22px;font:600 17px var(--ui);letter-spacing:-.01em}
+  .dlg-body label{font:600 11px var(--ui);letter-spacing:.08em;margin-bottom:5px}
+  .dlg-foot{border-radius:0 0 20px 20px;background:var(--foot)}
+  .hint{line-height:1.45}
+  #toast{box-shadow:var(--sh2);font-weight:500}
+  .fab{background:linear-gradient(180deg,#c3a066,#a9844d)!important;box-shadow:0 10px 24px -6px rgba(90,62,25,.55),inset 0 1px 0 rgba(255,255,255,.25)!important;font-family:var(--ui)!important;transition:transform .12s}
+  .fab:active{transform:scale(.97)}
+
+  /* --- motion --- */
+  main>section:not(.hidden),.dview:not(.hidden){animation:rise .24s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  #tab-dashboard .panel td{padding:8px 6px} #tab-dashboard .panel th{padding:8px 6px}
+  #attention,#top,#topFull,#team{overflow-x:auto}
+  /* --- tablets and phones --- */
+  @media(max-width:1060px){.cards.k4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:899px){
+    .app.rail .brand{display:block}
+    .app.rail .sb-top{padding:18px 14px 14px 16px}
+    .app.rail .sb-foot{padding:12px 14px 14px;text-align:left;background:rgba(0,0,0,.14)}
+    .app.rail .sb-who,.app.rail .sb-links{display:block} .app.rail .sb-user{justify-content:flex-start}
+    .topbar{padding:10px 14px}
+  }
+  @media(max-width:720px){
+    .topbar{gap:8px;padding:9px 12px}
+    .topbar h1{font-size:19px}
+    .tb-actions{gap:6px}
+    .topbar .btn{padding:0 11px;height:40px} .modeswitch{height:40px;width:70px} .modeswitch .ms-thumb{width:32px;height:32px}
+    :root[data-theme="dark"] .modeswitch .ms-thumb{transform:translateX(30px)}
+    select{padding-right:34px!important}
+    .toolbar #q,.toolbar input[type=search]{flex:1 1 100%}
+    .toolbar select,.toolbar #moveSku{flex:1 1 40%!important;min-width:0}
+    .toolbar .eyebtn{margin-left:0;flex:none} .toolbar .eyebtn .t{display:none} .toolbar .eyebtn{padding:9px 12px}
+    dialog[open]{animation:sheet .26s var(--ease)}
+    dialog{border-radius:22px 22px 0 0}
+    .card .value{margin-top:4px}
+  }
+  @media(max-width:380px){.modeswitch{width:64px}.topbar .btn{padding:0 9px}}
+
+  /* --- phone bottom bar (Dashboard / Inventory / History / Team) and the dashboard view pills --- */
+  .bottomnav,.dtabs-m{display:none}
+  @media(max-width:899px){
+    .bottomnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:22;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+      background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px rgba(43,35,32,.3)}
+    .bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;background:none;border:0;padding:8px 4px 7px;border-radius:12px;color:var(--muted);font:600 11.5px var(--ui);cursor:pointer;transition:background .16s,color .16s}
+    .bn-item .ic{width:22px;height:22px;stroke-width:1.9}
+    .bn-item.active{color:var(--gold-d);background:var(--gold-soft)}
+    :root[data-theme="dark"] .bn-item.active{color:var(--gold)}
+    main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+    .fab{bottom:calc(80px + env(safe-area-inset-bottom))}
+    #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+    .dtabs-m{display:flex;gap:4px;padding:4px;margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh1)}
+    .dtabs-m button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:none;padding:9px 6px;border-radius:9px;font:600 13px var(--ui);color:var(--muted);cursor:pointer;transition:background .16s,color .16s}
+    .dtabs-m button .ic{width:15px;height:15px}
+    .dtabs-m button.active{background:var(--dark);color:#f3e6c8}
+  }
+  @media(max-width:720px){#ovSales .only-mobile .mrow:nth-child(n+4),#todayShort .mrow:nth-child(n+4){display:none}}
+
+  /* --- bottom bar: the same dark brown as the left menu, active tab as a gold pill --- */
+  @media(max-width:899px){
+    .bottomnav{background:linear-gradient(180deg,#2f2520,#231b17);border-top:1px solid rgba(209,166,90,.28);box-shadow:0 -10px 28px -10px rgba(0,0,0,.45);-webkit-backdrop-filter:none;backdrop-filter:none}
+    :root[data-theme="dark"] .bottomnav{background:linear-gradient(180deg,#2c221d,#211915);border-top-color:rgba(209,166,90,.4)}
+    .bn-item{color:#bfae8e}
+    .bn-item:active{transform:scale(.97)}
+    .bn-item.active,:root[data-theme="dark"] .bn-item.active{color:#f3e6c8;background:linear-gradient(180deg,rgba(209,166,90,.30),rgba(209,166,90,.14));box-shadow:inset 0 0 0 1px rgba(209,166,90,.28)}
+    .bn-item.active .ic{color:#e8cf9b}
+    .bn-item:focus-visible{box-shadow:0 0 0 2px rgba(232,207,155,.7)}
+  }
+  /* success confirmation: soft green card with a tick */
+  #toast.ok{background:var(--ok-bg);color:#1f4d33;border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);display:flex;align-items:center;gap:12px;
+    text-align:left;padding:12px 18px;border-radius:14px;font-weight:500;box-shadow:0 8px 24px rgba(47,125,79,.25)}
+  :root[data-theme="dark"] #toast.ok{color:#d5f2e1;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #toast.ok .tic{flex:none;width:28px;height:28px;border-radius:50%;background:#2f7d4f;color:#fff;display:flex;align-items:center;justify-content:center}
+  #toast.ok .tic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  #toast.ok b{display:block;font-size:14px;font-weight:700}
+  #toast.ok small{display:block;font-size:12.5px;opacity:.85}
+  .bellbtn{position:relative}
+  .bellbtn .nb{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--out);color:#fff;font:700 11px/19px "Segoe UI",system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+  .bellbtn.ring .ic{animation:bellring .9s ease}
+  @keyframes bellring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}
+  .nt-list{grid-column:1/-1;display:grid;gap:8px;max-height:min(60vh,520px);overflow:auto}
+  .nt-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .nt-item.new{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card))}
+  .nt-ic{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:flex;align-items:center;justify-content:center}
+  .nt-ic .ic{width:17px;height:17px}
+  .nt-b{flex:1;min-width:0} .nt-t{font-size:14.5px;line-height:1.3}
+  .nt-b .subtle{font-size:12.5px;margin-top:2px} .nt-b .subtle .low{color:var(--low);font-weight:600} .nt-b .subtle .out{color:var(--out);font-weight:600}
+  .nt-r{flex:none;font:600 13px var(--num,inherit);color:var(--muted);white-space:nowrap}
+  .nt-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></symbol>
-<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
-<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
-<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></symbol>
-<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
-<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-<symbol id="i-adjust" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
-<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-adjust" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2"/><path d="M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18"/><path d="M9 21V9"/></symbol>
+  <symbol id="i-sales" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15.5 3.6A9 9 0 0 1 20.4 8.5H15.5z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2a5 5 0 0 1 4.5 5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M7.5 7.5h.01"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M10 9v12"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2b2320"/><g fill="none" stroke="#d1a65a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><rect x="212" y="82" width="89" height="61" rx="14"/><path d="M241 143v30M272 143v30"/><path d="M175 245a67 67 0 0 1 67-67h28a67 67 0 0 1 67 67v100a65 65 0 0 1-65 65h-32a65 65 0 0 1-65-65z"/><path d="M226 282h62M226 321h40" stroke-width="16"/></g><g fill="#d1a65a"><circle cx="108" cy="149" r="9"/><circle cx="400" cy="120" r="14"/><circle cx="436" cy="168" r="8"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
 </svg>
-<header>
-<div class="brand"><span id="brandName">The Gift Edit Gallery</span><small>Stock tracker · <a href="#" id="whoLine" style="color:inherit"></a></small></div>
-<nav>
-<button data-tab="dashboard" class="active"><i><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg></i><span>Dashboard</span></button>
-<button data-tab="inventory"><i><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></i><span>Inventory</span></button>
-<button data-tab="movements"><i><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg></i><span>History</span></button>
-</nav>
-<div class="spacer"></div>
-<button class="btn" id="btnDownload" title="Open the Google Sheet" aria-label="Open the Google Sheet"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg><span class="lbl">Google Sheet</span></button>
-<button class="btn" id="btnMove"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
-<button class="btn primary" id="btnAdd" aria-label="Add perfume"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add perfume</span></button>
-<button class="fab" id="fab"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Sell</span></button>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <div class="sb-top">
+      <svg class="logo" role="img" aria-label="The Gift Edit Gallery"><use href="#i-logo"/></svg>
+      <div class="brand"><span id="brandName">The Gift Edit Gallery</span><small>Stock tracker</small></div>
+      <button class="sb-toggle" id="sbCollapse" type="button" aria-label="Collapse menu" title="Collapse or expand the menu"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+    </div>
+    <nav class="sb-nav" id="sbNav">
+      <div class="sb-group" id="grpDash">
+        <button class="sb-grouphead" id="grpDashHead" type="button" aria-expanded="true" aria-controls="dashSub"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span>Dashboard</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <div class="sb-sub" id="dashSub">
+          <button class="sb-item" type="button" data-tab="dashboard" data-dtab="overview" title="Overview"><svg class="ic" aria-hidden="true"><use href="#i-overview"/></svg><span>Overview</span></button>
+          <button class="sb-item" type="button" data-tab="dashboard" data-dtab="sales" title="Sales"><svg class="ic" aria-hidden="true"><use href="#i-sales"/></svg><span>Sales</span></button>
+          <button class="sb-item" type="button" data-tab="dashboard" data-dtab="fin" data-owner title="Financials (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-fin"/></svg><span>Financials</span></button>
+        </div>
+      </div>
+      <button class="sb-item" type="button" data-tab="inventory" title="Inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
+      <button class="sb-item" type="button" data-tab="movements" title="History"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+      <button class="sb-item" type="button" data-tab="team" data-owner title="Team (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
+    </nav>
+    <div class="sb-foot"><div class="sb-user"><span class="avatar" id="avatar" aria-hidden="true">?</span><div class="sb-who"><b id="whoFoot"></b><small id="roleFoot">Admin</small></div></div>
+      <div class="sb-links"><a href="#" id="whoFootLink" title="Change the name saved with your sales">change name</a><span id="ownerLinks" style="display:none"> · <a href="#" id="signOutLink">sign out</a><a href="#" id="ownerSignInLink">owner sign-in</a></span></div></div>
+  </aside>
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+  <div class="content">
+<header class="topbar">
+  <button class="btn iconbtn" id="btnMenu" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="sidebar"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <h1 id="pageTitle"><span class="crumb">Dashboard</span><span class="sep">/</span><span class="cur">Overview</span></h1>
+  <div class="spacer"></div>
+  <div class="tb-actions">
+    <button class="btn iconbtn bellbtn" id="btnBell" type="button" aria-label="Notifications" title="Sales by your team"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="nb hidden" id="bellCount"></span></button>
+    <button class="modeswitch" id="btnTheme" type="button" aria-label="Switch to dark mode" title="Switch between light and dark mode"><span class="ms-thumb" aria-hidden="true"></span><svg class="ic ms-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ms-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button class="btn" id="btnDownload" type="button" title="Open the Google Sheet" aria-label="Open Google Sheets"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span class="lbl">Google Sheets</span></button>
+    <button class="btn" id="btnMove" type="button"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
+    <button class="btn primary" id="btnAdd" type="button" aria-label="Add perfume" title="Add a perfume"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add</span></button>
+  </div>
 </header>
+<nav class="bottomnav" id="bottomNav" aria-label="Pages">
+  <button class="bn-item" type="button" data-tab="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span>Dashboard</span></button>
+  <button class="bn-item" type="button" data-tab="inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
+  <button class="bn-item" type="button" data-tab="movements"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+  <button class="bn-item" type="button" data-tab="team" data-owner><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
+</nav>
+<button class="fab" id="fab"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Sell</span></button>
+
 <main>
-<!-- DASHBOARD -->
-<section id="tab-dashboard">
-<div class="cards" id="cards"></div>
-<div class="grid2">
-<div class="panel"><h2>Needs attention</h2><div id="attention"></div></div>
-<div class="panel"><h2>Top sellers · last 30 days</h2><div id="top"></div></div>
-</div>
-<div class="panel" id="teamPanel"><h2>Team · who has opened the app</h2><div id="team"></div></div>
-<div class="panel listwrap"><h2>Recent movements</h2><div class="tablewrap" id="recent"></div></div>
-<p class="subtle" style="text-align:center;margin:14px 0 4px">Recording as <b id="whoFoot"></b> · <a href="#" id="whoFootLink">change name</a><span id="ownerLinks" style="display:none"> · <a href="#" id="signOutLink">sign out</a><a href="#" id="ownerSignInLink">owner sign-in</a></span></p>
-</section>
-<!-- INVENTORY -->
-<section id="tab-inventory" class="hidden">
-<div class="toolbar">
-<input type="search" id="q" placeholder="Search name, brand, SKU…">
-<select id="statusFilter">
-<option value="">All stock levels</option>
-<option value="low">Low stock</option>
-<option value="out">Out of stock</option>
-<option value="ok">Healthy</option>
-</select>
-</div>
-<div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
-</section>
-<!-- MOVEMENTS -->
-<section id="tab-movements" class="hidden">
-<div class="toolbar">
-<select id="moveSku"></select>
-<select id="moveType">
-<option value="">All types</option><option value="IN">Stock in</option>
-<option value="OUT">Sales / out</option><option value="ADJUST">Adjustments</option>
-</select>
-</div>
-<div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="movements"></div></div>
-<div class="panel" id="auditPanel" style="margin-top:14px"><h2>Changes to perfumes</h2><div id="auditList"></div></div>
-</section>
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard">
+    <div class="dtabs-m" id="dtabsM" role="tablist" aria-label="Dashboard views">
+      <button type="button" role="tab" data-dtab="overview"><svg class="ic" aria-hidden="true"><use href="#i-overview"/></svg>Overview</button>
+      <button type="button" role="tab" data-dtab="sales"><svg class="ic" aria-hidden="true"><use href="#i-sales"/></svg>Sales</button>
+      <button type="button" role="tab" data-dtab="fin" data-owner><svg class="ic" aria-hidden="true"><use href="#i-fin"/></svg>Financials</button>
+    </div>
+    <!-- STAFF: today's sales only -->
+    <div id="todayPanel">
+      <div class="dbar staffbar"><div class="stitle"><b>Today's sales</b><span class="subtle" id="todayLabel"></span></div><button class="eyebtn" type="button" aria-pressed="false" aria-label="Hide amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">Hide amounts</span></button></div>
+      <div class="dview" id="sv-overview">
+        <div class="cards six" id="staffCards"></div>
+        <div class="panel"><h2>Latest sales <a href="#" class="more" data-goto="sales">All sales ›</a></h2><div id="todayShort"></div></div>
+      </div>
+      <div class="dview hidden" id="sv-sales"><div class="panel"><h2>Sales today</h2><div id="todaySales"></div></div></div>
+    </div>
+    <!-- OWNER: one dashboard, four views, one shared period filter -->
+    <div id="ownerDash">
+      <div class="dbar" id="dbar">
+        <div class="filters" id="filters">
+          <select id="pMode" aria-label="Period">
+            <option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
+            <option value="range">Date or range</option><option value="month">Month</option><option value="year">Year</option><option value="all">All time</option>
+          </select>
+          <span class="fgrp hidden" id="gRange"><input type="date" id="pFrom" aria-label="From date"><span>to</span><input type="date" id="pTo" aria-label="To date"></span>
+          <span class="fgrp hidden" id="gMonth"><input type="month" id="pMonth" aria-label="Month"></span>
+          <span class="fgrp hidden" id="gYear"><select id="pYear" aria-label="Year"></select></span>
+          <button class="eyebtn" type="button" aria-pressed="false" aria-label="Hide amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span class="t">Hide amounts</span></button>
+        </div>
+      </div>
+      <div class="pline" id="perfLabel"></div>
+
+      <div class="dview" id="dv-overview">
+        <div class="cards k4" id="ovCards"></div>
+        <div class="grid21">
+          <div>
+            <div class="panel" id="ovTrendPanel"><h2>Revenue and profit</h2><div id="trend"></div></div>
+            <div class="panel"><h2>Latest sales <a href="#" class="more" data-goto="sales">All sales ›</a></h2><div id="ovSales"></div></div>
+          </div>
+          <div>
+            <div class="panel"><h2>Top sellers <a href="#" class="more" data-goto="sales">More ›</a></h2><div id="top"></div></div>
+            <div class="panel" id="ownerGrid"><h2>Needs attention <a href="#" class="more" data-goto="stock">Stock ›</a></h2><div id="attention"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dview hidden" id="dv-sales">
+        <div class="grid21">
+          <div class="panel"><h2>Sales in this period <span class="subtle" id="salesCount"></span></h2><div id="periodSales"></div></div>
+          <div class="panel"><h2>Top sellers</h2><div id="topFull"></div></div>
+        </div>
+      </div>
+
+      <div class="dview hidden" id="dv-fin">
+        <div class="cards six" id="perfCards"></div>
+        <div class="panel"><h2>Revenue and profit over time</h2><div id="finTrend"></div></div>
+        <div class="panel"><h2>Profit by perfume</h2><div id="byPerfume"></div></div>
+        <p class="subtle hint">Profit = revenue minus what you paid for the items sold. Expenses show the stock you bought in this period; they are not taken off profit a second time.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- INVENTORY -->
+  <section id="tab-inventory" class="hidden">
+    <div class="cards six hidden" id="stockCards"></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name, brand, SKU…">
+      <select id="statusFilter">
+        <option value="">All stock levels</option>
+        <option value="attn">Needs attention (low + out)</option>
+        <option value="low">Low stock</option>
+        <option value="out">Out of stock</option>
+        <option value="ok">Healthy</option>
+      </select>
+      <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
+    </div>
+    <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="inventory"></div></div>
+  </section>
+
+  <!-- TEAM (owner) -->
+  <section id="tab-team" class="hidden">
+    <div class="panel"><h2 style="margin:0 0 8px;font-size:16px">Team · who has opened the app</h2><div id="team"></div></div>
+  </section>
+
+  <!-- MOVEMENTS -->
+  <section id="tab-movements" class="hidden">
+    <p class="subtle hidden" id="staffHistNote">Showing today's sales only.</p>
+    <div class="toolbar">
+      <select id="moveSku"></select>
+      <select id="moveType">
+        <option value="">All types</option><option value="IN">Stock in</option>
+        <option value="OUT">Sales / out</option><option value="ADJUST">Adjustments</option>
+      </select>
+      <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
+    </div>
+    <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="movements"></div></div>
+    <div class="panel" id="auditPanel" style="margin-top:14px"><h2>Changes to perfumes</h2><div id="auditList"></div></div>
+  </section>
 </main>
+  </div>
+</div>
+
 <!-- Product dialog -->
 <dialog id="dlgProduct">
-<form method="dialog" id="formProduct" autocomplete="off">
-<div class="dlg-head" id="prodTitle">Add perfume</div>
-<div class="dlg-body">
-<div><label>SKU</label><input id="p_sku" placeholder="Auto-generated if blank"></div>
-<div><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
-<div class="full"><label>Name *</label><input id="p_name" required></div>
-<div><label>Brand</label><input id="p_brand"></div>
-<div><label>Category</label>
-<input id="p_category" list="cats" placeholder="e.g. Eau de Parfum">
-<datalist id="cats"><option>Eau de Parfum</option><option>Eau de Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
-</div>
-<div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
-<div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
-<div><label>Low-stock level</label><input id="p_reorder" type="number" min="0" step="1" placeholder="Default"></div>
-<div id="openingWrap"><label>Opening stock</label><input id="p_opening" type="number" min="0" step="1" value="0"></div>
-<div class="full"><label>Supplier</label><input id="p_supplier"></div>
-<div class="full"><label>Notes</label><textarea id="p_notes" rows="2"></textarea></div>
-<div class="err" id="prodErr"></div>
-</div>
-<div class="dlg-foot">
-<button type="button" class="btn danger hidden" id="btnDelProd" style="margin-right:auto">Remove</button>
-<button type="button" class="btn" data-close>Cancel</button>
-<button type="submit" class="btn primary">Save</button>
-</div>
-</form>
+  <form method="dialog" id="formProduct" autocomplete="off">
+    <div class="dlg-head" id="prodTitle">Add perfume</div>
+    <div class="dlg-body">
+      <div><label>SKU</label><input id="p_sku" placeholder="Auto-generated if blank"></div>
+      <div><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
+      <div class="full"><label>Name *</label><input id="p_name" required></div>
+      <div><label>Brand</label><input id="p_brand"></div>
+      <div><label>Category</label>
+        <input id="p_category" list="cats" placeholder="e.g. Eau de Parfum">
+        <datalist id="cats"><option>Eau de Parfum</option><option>Eau de Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
+      </div>
+      <div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
+      <div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
+      <div><label>Low-stock level</label><input id="p_reorder" type="number" min="0" step="1" placeholder="Default"></div>
+      <div id="openingWrap"><label>Opening stock</label><input id="p_opening" type="number" min="0" step="1" value="0"></div>
+      <div class="full"><label>Supplier</label><input id="p_supplier"></div>
+      <div class="full"><label>Notes</label><textarea id="p_notes" rows="2"></textarea></div>
+      <div class="err" id="prodErr"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger hidden" id="btnDelProd" style="margin-right:auto">Remove</button>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
 </dialog>
+
 <!-- Movement dialog -->
 <dialog id="dlgMove">
-<form method="dialog" id="formMove" autocomplete="off">
-<div class="dlg-head">Stock movement</div>
-<div class="dlg-body">
-<div class="full"><label>Perfume</label><select id="m_sku" required></select>
-<div class="hint" id="m_info"></div></div>
-<div class="full"><div class="seg">
-<label><input type="radio" name="mtype" value="IN" checked><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Stock in</span></label>
-<label><input type="radio" name="mtype" value="OUT"><span><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg>Sale / out</span></label>
-<label id="adjLabel"><input type="radio" name="mtype" value="ADJUST"><span><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg>Adjust</span></label>
-</div></div>
-<div><label id="m_qtyLabel">Quantity</label><input id="m_qty" type="number" step="1" required></div>
-<div id="priceWrap"><label>Unit price</label><input id="m_price" type="number" min="0" step="any"></div>
-<div class="full hint" id="m_hint"></div>
-<div class="full"><label>Note</label><input id="m_note" placeholder="Supplier invoice, customer name, reason…"></div>
-<div class="err" id="moveErr"></div>
-</div>
-<div class="dlg-foot">
-<button type="button" class="btn" data-close>Cancel</button>
-<button type="submit" class="btn primary">Record</button>
-</div>
-</form>
+  <form method="dialog" id="formMove" autocomplete="off">
+    <div class="dlg-head" id="moveTitle">Stock movement</div>
+    <div class="dlg-body">
+      <div class="full"><label>Perfume</label><select id="m_sku" required></select>
+        <div class="hint" id="m_info"></div></div>
+      <div class="full" id="typeRow"><div class="seg">
+        <label id="inLabel"><input type="radio" name="mtype" value="IN" checked><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Stock in</span></label>
+        <label><input type="radio" name="mtype" value="OUT"><span><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg>Sale / out</span></label>
+        <label id="adjLabel"><input type="radio" name="mtype" value="ADJUST"><span><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg>Adjust</span></label>
+      </div></div>
+      <div><label id="m_qtyLabel">Quantity</label><input id="m_qty" type="number" step="1" required></div>
+      <div id="priceWrap"><label>Unit price</label><input id="m_price" type="number" min="0" step="any"></div>
+      <div class="full hint" id="m_hint"></div>
+      <div class="full"><label>Note</label><input id="m_note" placeholder="Supplier invoice, customer name, reason…"></div>
+      <div class="err" id="moveErr"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Record</button>
+    </div>
+  </form>
 </dialog>
+
+<dialog id="dlgNotes">
+  <div class="dlg-head"><span>Notifications</span><span class="subtle" id="ntSub" style="margin-left:auto;font-weight:400;font-size:13px"></span></div>
+  <div class="dlg-body"><div class="nt-list" id="ntList"></div></div>
+  <div class="dlg-foot"><button type="button" class="btn" id="ntHistory" style="margin-right:auto">See all in History</button><button type="button" class="btn primary" data-close>Close</button></div>
+</dialog>
+
 <dialog id="dlgName">
-<form method="dialog" id="formName" autocomplete="off">
-<div class="dlg-head">Who is using this phone?</div>
-<div class="dlg-body">
-<div class="full"><label>Your name</label><input id="nameInput" maxlength="40" placeholder="e.g. Ama" required>
-<div class="subtle" style="margin-top:6px">Your name is saved with every sale or stock change you record, and shown in the alerts.</div></div>
-</div>
-<div class="dlg-foot"><button type="submit" class="btn primary">Save</button></div>
-</form>
+  <form method="dialog" id="formName" autocomplete="off">
+    <div class="dlg-head"><svg class="logo sm" aria-hidden="true"><use href="#i-logo"/></svg><span>Who is using this phone?</span></div>
+    <div class="dlg-body">
+      <div class="full"><label>Your name</label><input id="nameInput" maxlength="40" placeholder="e.g. Ama" required>
+        <div class="subtle" style="margin-top:6px">Your name is saved with every sale or stock change you record, and shown in the alerts.</div></div>
+    </div>
+    <div class="dlg-foot"><button type="submit" class="btn primary">Save</button></div>
+  </form>
 </dialog>
+
 <dialog id="dlgPin">
-<form method="dialog" id="formPin" autocomplete="off">
-<div class="dlg-head" id="pinHead">Enter your PIN</div>
-<div class="dlg-body">
-<div class="full" id="googleBox" style="display:none">
-<div id="googleBtn" style="display:flex;justify-content:center;min-height:44px"></div>
-<p class="subtle" style="text-align:center;margin:6px 0 0">Owner: sign in with your Google account.</p>
-<p class="subtle" style="text-align:center;margin:12px 0 2px">&mdash; or, for staff &mdash;</p>
-</div>
-<div class="full"><label>PIN / password</label><div class="pinwrap"><input id="pinInput" type="password" autocomplete="current-password" required><button type="button" class="eye" id="pinEye" aria-label="Show PIN" aria-pressed="false"></button></div></div>
-<div class="err" id="pinErr"></div>
-</div>
-<div class="dlg-foot"><button type="button" class="btn" id="pinClose" style="display:none">Close</button><button type="submit" class="btn primary">Open</button></div>
-</form>
+  <form method="dialog" id="formPin" autocomplete="off">
+    <div class="dlg-head"><svg class="logo sm" aria-hidden="true"><use href="#i-logo"/></svg><span id="pinHead">Enter your PIN</span></div>
+    <div class="dlg-body">
+      <div class="full" id="googleBox" style="display:none">
+        <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px"></div>
+        <p class="subtle" style="text-align:center;margin:6px 0 0">Admin: sign in with your Google account.</p>
+        <p class="subtle" style="text-align:center;margin:12px 0 2px">&mdash; or, for staff &mdash;</p>
+      </div>
+      <div class="full"><label>PIN / password</label><div class="pinwrap"><input id="pinInput" type="password" autocomplete="current-password" required><button type="button" class="eye" id="pinEye" aria-label="Show PIN" aria-pressed="false"></button></div></div>
+      <div class="err" id="pinErr"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn" id="pinClose" style="display:none">Close</button><button type="submit" class="btn primary">Open</button></div>
+  </form>
 </dialog>
+
 <div id="loading"></div>
 <div id="toast"></div>
+
 <script>
 let CUR = "", LOW = 2, ROLE = "owner";
 const isOwner = () => ROLE === "owner";
@@ -296,436 +793,839 @@ let PRODUCTS = [];
 const $ = s => document.querySelector(s);
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money = n => CUR + " " + Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+/* ---- display preferences, remembered on this phone only: hide amounts, dark mode ---- */
+let HIDE = true, THEME = "";                  // amounts always start hidden when the app is opened or refreshed; only dark mode is remembered
+try { THEME = localStorage.getItem("giftedit_theme") || ""; localStorage.removeItem("giftedit_hide"); } catch (e) {}
+const fmtMoney = n => Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const money = n => CUR + " " + (HIDE ? "\u2022\u2022\u2022\u2022" : fmtMoney(n));
+const price = n => isOwner() ? money(n) : CUR + " " + fmtMoney(n);      // staff always see selling prices (they quote them to customers); totals and takings still follow the eye
+const isDark = () => THEME ? THEME === "dark" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+function applyPrefs() {
+  const d = isDark();
+  document.documentElement.dataset.theme = d ? "dark" : "light";
+  const m = document.querySelector("meta[name=theme-color]"); if (m) m.content = d ? "#14100e" : "#2b2320";
+  $("#btnTheme").setAttribute("aria-pressed", d ? "true" : "false");
+  $("#btnTheme").setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode");
+  document.querySelectorAll(".eyebtn").forEach(b => {        // the eye sits inside each money area of the dashboard
+    b.setAttribute("aria-pressed", HIDE ? "true" : "false");
+    b.setAttribute("aria-label", HIDE ? "Show amounts" : "Hide amounts");
+    b.querySelector("use").setAttribute("href", HIDE ? "#i-eyeoff" : "#i-eye");
+    b.querySelector(".t").textContent = HIDE ? "Show amounts" : "Hide amounts";
+  });
+}
+$("#btnTheme").onclick = () => { THEME = isDark() ? "light" : "dark"; try { localStorage.setItem("giftedit_theme", THEME); } catch (e) {} applyPrefs(); };
+document.addEventListener("click", e => { if (!e.target.closest(".eyebtn")) return;
+  HIDE = !HIDE;
+  applyPrefs(); if (SUMMARY) rerender(); if (activeTab() === "movements") renderMovements();
+});
+applyPrefs();
+const KPI_ICONS = [[/your (sales|items)/, "user"], [/best seller/, "star"], [/profit/, "sales"], [/cost|expenses/, "tag"], [/sales made|average sale/, "receipt"],
+  [/revenue|total sales|expected sales/, "cash"], [/items|perfumes/, "box"], [/attention|low|out of stock/, "alert"]];
+function decorateCards() {
+  document.querySelectorAll("main .card:not(.dec)").forEach(c => {
+    c.classList.add("dec"); const l = c.querySelector(".label"); if (!l) return;
+    const t = l.textContent.toLowerCase(), hit = KPI_ICONS.find(k => k[0].test(t)); if (!hit) return;
+    c.insertAdjacentHTML("afterbegin", `<span class="kpi-ic" aria-hidden="true">${ic(hit[1])}</span>`);
+  });
+}
+new MutationObserver(decorateCards).observe(document.querySelector("main"), {childList: true, subtree: true});
 const int = n => Number(n || 0).toLocaleString();
+const units = n => int(n) + (Number(n) === 1 ? " unit" : " units");
+
 /* ---- talking to Google Apps Script (Code.gs) ---- */
 let PIN = "", SESSION = "", SHEET_URL = "", pinPromise = null, pinResolve = null, loadingCount = 0, STARTED = false;
 let WHO = "";
 try { PIN = localStorage.getItem("giftedit_pin") || ""; SESSION = localStorage.getItem("giftedit_session") || ""; WHO = localStorage.getItem("giftedit_name") || ""; } catch (e) {}
-function sayHello() { if (WHO) request("hello", {by: WHO}).catch(() => {}); }
-function showWho() { $("#whoLine").textContent = WHO ? WHO + " (change)" : "set your name"; $("#whoFoot").textContent = WHO || "nobody yet"; }
-function askName() {
-return new Promise(resolve => {
-const dlg = $("#dlgName");
-$("#nameInput").value = WHO;
-dlg.oncancel = e => { if (!WHO) e.preventDefault(); };
-$("#formName").onsubmit = e => {
-e.preventDefault();
-const v = $("#nameInput").value.trim();
-if (!v) return;
-WHO = v.slice(0, 40);
-try { localStorage.setItem("giftedit_name", WHO); } catch (x) {}
-showWho(); dlg.close(); resolve(); sayHello();
-};
-if (!dlg.open) dlg.showModal();
-$("#nameInput").focus();
-});
+/* ---- staff day: a saved staff PIN sign-in ends at 10:30 pm (the phone's time); the server lets staff in from 6:00 am to 10:30 pm ---- */
+const STAFF_CLOSE_H = 22, STAFF_CLOSE_M = 30, SHIFT_MSG = "Staff sign-in ended (10:30 pm). Please enter the PIN again.";
+let PIN_AT = 0, SHIFT_ENDED = false;
+try { PIN_AT = Number(localStorage.getItem("giftedit_pin_at") || 0); SHIFT_ENDED = localStorage.getItem("giftedit_shift_ended") === "1"; } catch (e) {}
+function lastClose(now) {             // the most recent 10:30 pm
+  const d = new Date(now); d.setHours(STAFF_CLOSE_H, STAFF_CLOSE_M, 0, 0);
+  if (d.getTime() > now) d.setDate(d.getDate() - 1);
+  return d.getTime();
 }
-$("#whoLine").onclick = $("#whoFootLink").onclick = e => { e.preventDefault(); askName(); };
+const staffExpired = () => !!PIN && !SESSION && PIN_AT > 0 && PIN_AT < lastClose(Date.now());
+function forgetStaff() {
+  PIN = ""; PIN_AT = 0; SHIFT_ENDED = true;
+  try { localStorage.removeItem("giftedit_pin"); localStorage.removeItem("giftedit_pin_at"); localStorage.removeItem("giftedit_cache"); localStorage.setItem("giftedit_shift_ended", "1"); } catch (e) {}
+}
+if (PIN && !SESSION) {
+  if (!PIN_AT) { PIN_AT = Date.now(); try { localStorage.setItem("giftedit_pin_at", String(PIN_AT)); } catch (e) {} }   // phones that signed in before this rule start their first day now
+  else if (staffExpired()) forgetStaff();                    // before anything is drawn from the saved copy
+}
+function checkShift() { if (staffExpired() && !document.querySelector("dialog[open]")) { forgetStaff(); location.reload(); } }
+setInterval(checkShift, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkShift(); });
+function sayHello() { if (WHO) request("hello", {by: WHO}).catch(() => {}); }
+function showWho() { $("#whoFoot").textContent = WHO || "nobody yet"; $("#avatar").textContent = (WHO || "?").trim().charAt(0).toUpperCase() || "?"; }
+function askName() {
+  return new Promise(resolve => {
+    const dlg = $("#dlgName");
+    $("#nameInput").value = WHO;
+    dlg.oncancel = e => { if (!WHO) e.preventDefault(); };
+    $("#formName").onsubmit = e => {
+      e.preventDefault();
+      const v = $("#nameInput").value.trim();
+      if (!v) return;
+      WHO = v.slice(0, 40);
+      try { localStorage.setItem("giftedit_name", WHO); } catch (x) {}
+      showWho(); dlg.close(); resolve(); sayHello();
+    };
+    if (!dlg.open) dlg.showModal();
+    $("#nameInput").focus();
+  });
+}
+$("#whoFootLink").onclick = e => { e.preventDefault(); askName(); };
+
 function loading(d) { loadingCount += d; $("#loading").classList.toggle("on", loadingCount > 0); }
+
 // Set only when this page is hosted outside Google (GitHub Pages): the Apps Script web app URL (.../exec)
 const API_URL = "https://script.google.com/macros/s/AKfycbwZfcPF83HdAtI63vFidfIEEfwLgW0QbiccAbj6J53i46BcvvMC97ZYTYHGwTW6Cwc/exec";
 // Set only on the GitHub Pages copy: the Google OAuth client ID that lets the owner sign in with Google
 const GOOGLE_CLIENT_ID = "106114178879-n42p79v3sdp151vqvobb3hig6betm03k.apps.googleusercontent.com";
 const GOOGLE_ON = !!(API_URL && GOOGLE_CLIENT_ID);
-const OFFLINE_MSG = "Couldn't reach Google. Check your internet connection and try again.";
-function gas(action, payload) {
-if (API_URL) {
-loading(1);
-return fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
-body: JSON.stringify({pin: PIN, session: SESSION, action, payload: payload || {}})})
-.then(r => r.json())
-.then(r => { loading(-1); return r; })
-.catch(() => { loading(-1); throw new Error(OFFLINE_MSG); });
+const OFFLINE_MSG = "Internet connectivity weak. Check your connection and try again.";
+const NOT_RECORDED_MSG = "Internet connectivity weak, not recorded.";
+
+function gas(action, payload, quiet) {
+  const L = d => { if (!quiet) loading(d); };        // quiet: the background check never shows the loading bar
+  if (API_URL) {
+    L(1);
+    return fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                           body: JSON.stringify({pin: PIN, session: SESSION, action, payload: payload || {}})})
+      .then(r => r.json())
+      .then(r => { L(-1); return r; })
+      .catch(() => { L(-1); throw new Error(OFFLINE_MSG); });
+  }
+  return new Promise((resolve, reject) => {
+    L(1);
+    google.script.run
+      .withSuccessHandler(r => { L(-1); resolve(r); })
+      .withFailureHandler(() => { L(-1); reject(new Error(OFFLINE_MSG)); })
+      .rpc(PIN, action, payload || {});
+  });
 }
-return new Promise((resolve, reject) => {
-loading(1);
-google.script.run
-.withSuccessHandler(r => { loading(-1); resolve(r); })
-.withFailureHandler(() => { loading(-1); reject(new Error(OFFLINE_MSG)); })
-.rpc(PIN, action, payload || {});
-});
-}
+
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.1A9.7 9.7 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>';
 function showPin(show) {
-$("#pinInput").type = show ? "text" : "password";
-$("#pinEye").innerHTML = show ? EYE_OFF : EYE;
-$("#pinEye").setAttribute("aria-pressed", show ? "true" : "false");
-$("#pinEye").setAttribute("aria-label", show ? "Hide PIN" : "Show PIN");
+  $("#pinInput").type = show ? "text" : "password";
+  $("#pinEye").innerHTML = show ? EYE_OFF : EYE;
+  $("#pinEye").setAttribute("aria-pressed", show ? "true" : "false");
+  $("#pinEye").setAttribute("aria-label", show ? "Hide PIN" : "Show PIN");
 }
 $("#pinEye").onclick = () => { showPin($("#pinInput").type === "password"); $("#pinInput").focus(); };
 showPin(false);
 function askPin(message, optional) {
-if (pinPromise) return pinPromise;
-pinPromise = new Promise(resolve => {
-const dlg = $("#dlgPin");
-pinResolve = resolve;
-$("#pinErr").textContent = message || "";
-$("#pinInput").value = ""; showPin(false);
-$("#googleBox").style.display = GOOGLE_ON ? "" : "none";
-$("#pinHead").textContent = GOOGLE_ON ? "Sign in" : "Enter your PIN";
-$("#pinClose").style.display = optional ? "" : "none";
-$("#pinClose").onclick = () => { dlg.close(); pinPromise = null; pinResolve = null; resolve(); };
-dlg.oncancel = e => e.preventDefault();
-$("#formPin").onsubmit = e => {
-e.preventDefault();
-PIN = $("#pinInput").value.trim();
-try { localStorage.setItem("giftedit_pin", PIN); } catch (x) {}
-dlg.close(); pinPromise = null; pinResolve = null; resolve();
-if (optional) location.reload();
-};
-if (!dlg.open) dlg.showModal();
-if (GOOGLE_ON) drawGoogleButton();
-$("#pinInput").focus();
-});
-return pinPromise;
+  if (pinPromise) return pinPromise;
+  pinPromise = new Promise(resolve => {
+    const dlg = $("#dlgPin");
+    pinResolve = resolve;
+    $("#pinErr").textContent = message || "";
+    $("#pinInput").value = ""; showPin(false);
+    $("#googleBox").style.display = GOOGLE_ON ? "" : "none";
+    $("#pinHead").textContent = GOOGLE_ON ? "Sign in" : "Enter your PIN";
+    $("#pinClose").style.display = optional ? "" : "none";
+    $("#pinClose").onclick = () => { dlg.close(); pinPromise = null; pinResolve = null; resolve(); };
+    dlg.oncancel = e => e.preventDefault();
+    $("#formPin").onsubmit = e => {
+      e.preventDefault();
+      PIN = $("#pinInput").value.trim();
+      PIN_AT = Date.now(); SHIFT_ENDED = false;
+      try { localStorage.setItem("giftedit_pin", PIN); localStorage.setItem("giftedit_pin_at", String(PIN_AT)); localStorage.removeItem("giftedit_shift_ended"); } catch (x) {}
+      dlg.close(); pinPromise = null; pinResolve = null; resolve();
+      if (optional) location.reload();
+    };
+    if (!dlg.open) dlg.showModal();
+    if (GOOGLE_ON) drawGoogleButton();
+    $("#pinInput").focus();
+  });
+  return pinPromise;
 }
+
 /* ---- Google sign-in (owner only; GitHub Pages copy) ---- */
 let gisReady = false, gisLoading = false;
 function drawGoogleButton() {
-if (!gisReady) { loadGis(); return; }
-const box = $("#googleBtn"); box.innerHTML = "";
-google.accounts.id.renderButton(box, {type: "standard", theme: "outline", size: "large", text: "signin_with", shape: "pill", logo_alignment: "left", width: 260});
+  if (!gisReady) { loadGis(); return; }
+  const box = $("#googleBtn"); box.innerHTML = "";
+  google.accounts.id.renderButton(box, {type: "standard", theme: "outline", size: "large", text: "signin_with", shape: "pill", logo_alignment: "left", width: 260});
 }
 function loadGis() {
-if (gisLoading || !GOOGLE_ON) return;
-gisLoading = true;
-const sc = document.createElement("script");
-sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
-sc.onload = () => {
-google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, auto_select: false, cancel_on_tap_outside: false});
-gisReady = true;
-if ($("#dlgPin").open) drawGoogleButton();
-};
-sc.onerror = () => { gisLoading = false; $("#googleBox").style.display = "none"; };
-document.head.appendChild(sc);
+  if (gisLoading || !GOOGLE_ON) return;
+  gisLoading = true;
+  const sc = document.createElement("script");
+  sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+  sc.onload = () => {
+    google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: onGoogleCredential, auto_select: false, cancel_on_tap_outside: false});
+    gisReady = true;
+    if ($("#dlgPin").open) drawGoogleButton();
+  };
+  sc.onerror = () => { gisLoading = false; $("#googleBox").style.display = "none"; };
+  document.head.appendChild(sc);
 }
 async function onGoogleCredential(resp) {
-$("#pinErr").textContent = "Signing in…";
-let r;
-try {
-loading(1);
-r = await fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
-body: JSON.stringify({action: "googleLogin", payload: {credential: resp.credential}})}).then(x => x.json());
-} catch (e) { r = {ok: false, error: OFFLINE_MSG}; }
-loading(-1);
-if (!r || !r.ok) { $("#pinErr").textContent = (r && r.error) || "Sign-in failed. Try again."; return; }
-SESSION = r.data.session;
-try { localStorage.setItem("giftedit_session", SESSION); localStorage.removeItem("giftedit_pin"); } catch (x) {}
-PIN = "";
-const dlg = $("#dlgPin"); if (dlg.open) dlg.close();
-const res = pinResolve; pinPromise = null; pinResolve = null;
-if (STARTED) { location.reload(); return; }
-if (res) res();
+  $("#pinErr").textContent = "Signing in…";
+  let r;
+  try {
+    loading(1);
+    r = await fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
+                              body: JSON.stringify({action: "googleLogin", payload: {credential: resp.credential}})}).then(x => x.json());
+  } catch (e) { r = {ok: false, error: OFFLINE_MSG}; }
+  loading(-1);
+  if (!r || !r.ok) { $("#pinErr").textContent = (r && r.error) || "Sign-in failed. Try again."; return; }
+  SESSION = r.data.session;
+  try { localStorage.setItem("giftedit_session", SESSION); localStorage.removeItem("giftedit_pin"); } catch (x) {}
+  PIN = "";
+  const dlg = $("#dlgPin"); if (dlg.open) dlg.close();
+  const res = pinResolve; pinPromise = null; pinResolve = null;
+  if (STARTED) { location.reload(); return; }
+  if (res) res();
 }
 function clearSession() { SESSION = ""; try { localStorage.removeItem("giftedit_session"); } catch (x) {} clearCache(); }
 $("#signOutLink").onclick = async e => {
-e.preventDefault();
-try { await gas("signOut", {}); } catch (x) {}
-clearSession(); location.reload();
+  e.preventDefault();
+  try { await gas("signOut", {}); } catch (x) {}
+  clearSession(); location.reload();
 };
 $("#ownerSignInLink").onclick = e => { e.preventDefault(); askPin("", true); };
+
 let mainHidden = false;
 function hideMain(on) { if (mainHidden === on) return; mainHidden = on; document.querySelector("main").style.visibility = on ? "hidden" : ""; }
-async function request(action, payload) {
-for (;;) {
-const r = await gas(action, payload);
-if (r && r.ok) { hideMain(false); return r.data; }
-if (r && r.code === "SESSION") { clearSession(); clearCache(); hideMain(true); await askPin(GOOGLE_ON ? "Please sign in again." : r.error); continue; }
-if (r && (r.code === "AUTH" || r.code === "LOCKED")) { clearCache(); hideMain(true); await askPin(r.error); continue; }
-throw new Error((r && r.error) || "Something went wrong.");
+async function request(action, payload, quiet) {
+  if (staffExpired()) { forgetStaff(); clearCache(); hideMain(true); await askPin(SHIFT_MSG); }
+  for (;;) {
+    const r = await gas(action, payload, quiet);
+    if (r && r.ok) { hideMain(false); return r.data; }
+    if (r && r.code === "SESSION") { clearSession(); clearCache(); hideMain(true); await askPin(GOOGLE_ON ? "Please sign in again." : r.error); continue; }
+    if (r && r.code === "HOURS") { forgetStaff(); hideMain(true); await askPin(r.error); continue; }      // outside staff hours: ask again (the message says when)
+    if (r && (r.code === "AUTH" || r.code === "LOCKED")) { clearCache(); hideMain(true); await askPin(r.error || (SHIFT_ENDED ? SHIFT_MSG : "")); continue; }
+    throw new Error((r && r.error) || "Something went wrong.");
+  }
 }
-}
+
 /* ---------- saved copy (shows the last dashboard instantly while the fresh one loads) ---------- */
 const CACHE_KEY = "giftedit_cache";
 const cacheKind = () => SESSION ? "owner" : "staff";
 function saveCache(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({kind: cacheKind(), d})); } catch (e) {} }
 function readCache() {
-try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return c && c.kind === cacheKind() && c.d && c.d.config ? c.d : null; } catch (e) { return null; }
+  try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); return c && c.kind === cacheKind() && c.d && c.d.config ? c.d : null; } catch (e) { return null; }
 }
 function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) {} }
+
 // The page below was written for a web server; this maps its requests onto Code.gs actions.
 async function api(path, opts = {}) {
-const method = (opts.method || "GET").toUpperCase();
-const body = opts.body ? JSON.parse(opts.body) : {};
-const u = new URL(path, "http://x");
-const parts = u.pathname.split("/").filter(Boolean);          // ["api", "products", "PF-0001"]
-const res = parts[1], sku = parts[2] ? decodeURIComponent(parts[2]) : "";
-if (res === "config") return request("config");
-if (res === "summary") return request("summary");
-if (res === "staff") return request("staff");
-if (res === "audit") return request("audit", {limit: 100});
-if (res === "products") {
-if (method === "GET") return request("products");
-if (method === "POST") return request("addProduct", body);
-if (method === "PUT") return request("updateProduct", Object.assign({}, body, {sku}));
-if (method === "DELETE") return request("deleteProduct", {sku, by: WHO});
-}
-if (res === "movements") {
-if (method === "GET") return request("movements", {sku: u.searchParams.get("sku") || "", limit: Number(u.searchParams.get("limit")) || 500});
-if (method === "POST") return request("addMovement", body);
-}
-throw new Error("Unknown request");
+  const method = (opts.method || "GET").toUpperCase();
+  const body = opts.body ? JSON.parse(opts.body) : {};
+  const u = new URL(path, "http://x");
+  const parts = u.pathname.split("/").filter(Boolean);          // ["api", "products", "PF-0001"]
+  const res = parts[1], sku = parts[2] ? decodeURIComponent(parts[2]) : "";
+  if (res === "config") return request("config");
+  if (res === "summary") return request("summary");
+  if (res === "staff") return request("staff");
+  if (res === "audit") return request("audit", {limit: 100});
+  if (res === "products") {
+    if (method === "GET") return request("products");
+    if (method === "POST") return request("addProduct", body);
+    if (method === "PUT") return request("updateProduct", Object.assign({}, body, {sku}));
+    if (method === "DELETE") return request("deleteProduct", {sku, by: WHO});
+  }
+  if (res === "movements") {
+    if (method === "GET") return request("movements", {sku: u.searchParams.get("sku") || "", limit: Number(u.searchParams.get("limit")) || 500});
+    if (method === "POST") return request("addMovement", body);
+  }
+  throw new Error("Unknown request");
 }
 function applyRole() {
-const o = isOwner();
-["#btnAdd", "#btnDownload", "#teamPanel", "#auditPanel", "#adjLabel"].forEach(id => $(id).classList.toggle("hidden", !o));
+  const o = isOwner();
+  ["#btnAdd", "#btnDownload", "#auditPanel", "#adjLabel", "#ownerDash", "#stockCards"].forEach(id => $(id).classList.toggle("hidden", !o));
+  document.querySelectorAll("[data-owner]").forEach(el => el.classList.toggle("hidden", !o));      // Financials and Team: owner only
+  $("#todayPanel").classList.toggle("hidden", o);      // staff see today's sales; the owner sees everything else
+  $("#staffHistNote").classList.toggle("hidden", o);
+  $("#moveType").classList.toggle("hidden", !o); if (!o) $("#moveType").value = "";
+  $("#btnMove span").textContent = o ? "Stock movement" : "Record a sale";
+  $("#roleFoot").textContent = o ? "Admin" : "Staff";
+  document.querySelector("#tab-inventory .toolbar .eyebtn").classList.toggle("hidden", !o);       // staff see prices always, so no eye needed there
+  if (CURTAB === "team" && !o) showTab("dashboard", true);
+  showDTab(DTAB);
 }
-function toast(msg) {
-const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600);
+// a short two-note beep for every success message (the first tap anywhere unlocks sound on phones)
+let AUDIO = null;
+function unlockAudio() {
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AUDIO = AUDIO || new AC(); if (AUDIO.state === "suspended") AUDIO.resume(); } catch (e) {}
+}
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, {passive: true}));
+function beep() {
+  try {
+    unlockAudio(); if (!AUDIO) return;
+    const t0 = AUDIO.currentTime + 0.02;
+    [[880, 0], [1320, 0.13]].forEach(([f, d]) => {
+      const o = AUDIO.createOscillator(), g = AUDIO.createGain(); o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.28, t0 + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.15);
+      o.connect(g); g.connect(AUDIO.destination); o.start(t0 + d); o.stop(t0 + d + 0.17);
+    });
+  } catch (e) {}
+}
+function toast(msg, ok, sub) {
+  if (ok) beep();
+  const t = $("#toast"); t.classList.toggle("ok", !!ok); t.textContent = "";
+  if (ok) { const c = document.createElement("span"); c.className = "tic"; c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; t.appendChild(c); }
+  const m = document.createElement("span");
+  if (ok && sub) { const b = document.createElement("b"); b.textContent = msg; const sm = document.createElement("small"); sm.textContent = sub; m.append(b, sm); }
+  else m.textContent = msg;
+  t.appendChild(m);
+  t.setAttribute("role", "status"); t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600);
 }
 const badge = p => ({ok: '<span class="badge ok">In stock</span>', low: '<span class="badge low">Low</span>', out: '<span class="badge out">Out</span>'}[p.status]);
-/* ---------- tabs ---------- */
-function showTab(name, localOnly) {          // localOnly: draw from what is already on the phone, no server trip
-document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
-if (name === "dashboard") loadDashboard(localOnly);
-if (name === "inventory") renderInventory();
-if (name === "movements" && !localOnly) loadMovements();
+
+/* ---------- tabs and the left menu ---------- */
+const TITLES = {dashboard: "Dashboard", inventory: "Inventory", movements: "History", team: "Team"};
+const DTITLES = {overview: "Overview", sales: "Sales", fin: "Financials"};
+let CURTAB = "dashboard", DTAB = "overview";
+const validDTab = n => (isOwner() ? ["overview", "sales", "fin"] : ["overview", "sales"]).includes(n);   // staff never get Financials
+function updateNav() {
+  document.querySelectorAll("#sbNav .sb-item").forEach(b => {
+    const on = b.dataset.tab === CURTAB && (CURTAB !== "dashboard" || b.dataset.dtab === DTAB);
+    b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("#bottomNav .bn-item").forEach(b => {          // the phone's bottom bar
+    const on = b.dataset.tab === CURTAB; b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  document.querySelectorAll("#dtabsM button").forEach(b => { const on = b.dataset.dtab === DTAB; b.classList.toggle("active", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+  $("#pageTitle").innerHTML = CURTAB === "dashboard"
+    ? `<span class="crumb">Dashboard</span><span class="sep">/</span><span class="cur">${DTITLES[DTAB]}</span>` : `<span class="cur">${TITLES[CURTAB]}</span>`;
+  if (CURTAB === "dashboard") { $("#grpDash").classList.remove("collapsed"); $("#grpDashHead").setAttribute("aria-expanded", "true"); }
 }
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-const activeTab = () => document.querySelector("nav button.active").dataset.tab;
+function showDTab(name) {                      // switch between Overview / Sales / Financials: no page reload, no server trip
+  if (!validDTab(name)) name = "overview";
+  DTAB = name;
+  document.querySelectorAll("#ownerDash .dview").forEach(v => v.classList.toggle("hidden", v.id !== "dv-" + name));
+  document.querySelectorAll("#todayPanel .dview").forEach(v => v.classList.toggle("hidden", v.id !== "sv-" + name));
+  if (isOwner() && SUMMARY) renderPerf();
+  updateNav();
+}
+function showTab(name, localOnly) {            // localOnly: draw from what is already on the phone, no server trip
+  if (name === "team" && !isOwner()) name = "dashboard";
+  CURTAB = name;
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
+  updateNav();
+  if (name === "dashboard" || name === "team") loadDashboard(localOnly);
+  if (name === "inventory") renderInventory();
+  if (name === "movements" && !localOnly) loadMovements();
+}
+function go(tab, dtab) {
+  if (tab === "dashboard") { showDTab(dtab || DTAB); if (CURTAB === "dashboard") { closeDrawer(); return; } }
+  showTab(tab); closeDrawer();
+}
+document.querySelectorAll("#sbNav .sb-item,#bottomNav .bn-item,#dtabsM button").forEach(b => b.onclick = () => {
+  const t = b.dataset.tab || "dashboard"; go(t, t === "dashboard" ? b.dataset.dtab : undefined); window.scrollTo(0, 0);
+});
+const activeTab = () => CURTAB;
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-goto]"); if (!g) return;
+  e.preventDefault(); const t = g.dataset.goto;
+  if (t === "stock") { $("#statusFilter").value = "attn"; go("inventory"); } else go("dashboard", t);
+  window.scrollTo(0, 0);
+});
+/* sidebar: collapsible on a desktop, a drawer on a phone */
+const appEl = $("#app");
+function openDrawer() { appEl.classList.add("drawer"); $("#btnMenu").setAttribute("aria-expanded", "true"); }
+function closeDrawer() { appEl.classList.remove("drawer"); $("#btnMenu").setAttribute("aria-expanded", "false"); }
+$("#btnMenu").onclick = () => appEl.classList.contains("drawer") ? closeDrawer() : openDrawer();
+$("#sbBackdrop").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+try { if (localStorage.getItem("giftedit_sb") === "1") { appEl.classList.add("rail"); $("#sbCollapse").setAttribute("aria-label", "Expand menu"); } } catch (e) {}
+$("#sbCollapse").onclick = () => {
+  const r = appEl.classList.toggle("rail"); $("#sbCollapse").setAttribute("aria-label", r ? "Expand menu" : "Collapse menu");
+  try { localStorage.setItem("giftedit_sb", r ? "1" : "0"); } catch (e) {}
+};
+$("#grpDashHead").onclick = () => { const c = $("#grpDash").classList.toggle("collapsed"); $("#grpDashHead").setAttribute("aria-expanded", c ? "false" : "true"); };
+
 /* One trip to Google brings everything the dashboard needs (each trip takes about 2 seconds). */
 let SUMMARY = null, TEAM = [], RECENT = [], BOOT_AT = 0, bootInflight = null;
 function applyBoot(d) {
-const c = d.config;
-CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || ""; ROLE = c.role || "owner";
-PRODUCTS = d.products; SUMMARY = d.summary; RECENT = d.movements; TEAM = d.staff || [];
-BOOT_AT = Date.now();
-applyRole();
-if (GOOGLE_ON) {
-$("#ownerLinks").style.display = "";
-$("#signOutLink").style.display = SESSION ? "" : "none";
-$("#ownerSignInLink").style.display = SESSION ? "none" : "";
-}
-if (c.business) { $("#brandName").textContent = c.business; document.title = c.business + " · Stock"; }
+  const c = d.config;
+  CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || ""; ROLE = c.role || "owner";
+  PRODUCTS = d.products; SUMMARY = d.summary; RECENT = d.movements; TEAM = d.staff || [];
+  BOOTREPORT = d.report || null; if (BOOTREPORT && PMODE === "today") REPORT = BOOTREPORT;
+  if (BOOTREPORT && !FILTERS_READY) { FILTERS_READY = true; setupFilters(); }
+  BOOT_AT = Date.now();
+  applyRole();
+  if (GOOGLE_ON) {
+    $("#ownerLinks").style.display = "";
+    $("#signOutLink").style.display = SESSION ? "" : "none";
+    $("#ownerSignInLink").style.display = SESSION ? "none" : "";
+  }
+  if (c.business) { $("#brandName").textContent = c.business; document.title = c.business + " · Stock"; }
 }
 function loadBoot() {
-if (!bootInflight) {
-bootInflight = request("boot", {by: WHO, recent: 8}).then(d => { applyBoot(d); saveCache(d); return d; })
-.finally(() => { bootInflight = null; });
-}
-return bootInflight;
+  if (!bootInflight) {
+    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { applyBoot(d); saveCache(d); noteCheck(); return d; })
+      .finally(() => { bootInflight = null; });
+  }
+  return bootInflight;
 }
 const loadProducts = loadBoot;
-async function refresh() { BOOT_AT = 0; await loadBoot(); if (activeTab() === "movements") loadMovements(); else rerender(); }
-function rerender() { const t = activeTab(); if (t === "dashboard") renderDashboard(); else if (t === "inventory") renderInventory(); }
+async function refresh() {
+  BOOT_AT = 0; REPCACHE = {}; await loadBoot();
+  if (isOwner() && PMODE !== "today") loadReport();          // keep a chosen period up to date after a sale or restock
+  if (activeTab() === "movements") loadMovements(); else rerender();
+}
+function rerender() { const t = activeTab(); if (t === "dashboard" || t === "team") renderDashboard(); else if (t === "inventory") renderInventory(); }
+
 /* ---------- dashboard ---------- */
 async function loadDashboard(localOnly) {
-if (!localOnly && Date.now() - BOOT_AT > 20000) await loadBoot();      // fresh within 20 seconds: no trip needed
-renderDashboard();
+  if (!localOnly && Date.now() - BOOT_AT > 20000) await loadBoot();      // fresh within 20 seconds: no trip needed
+  renderDashboard();
 }
+const mine = m => !!WHO && String(m.by || "").trim().toLowerCase() === WHO.trim().toLowerCase();
+const dayLabel = () => new Date().toLocaleDateString(undefined, {weekday: "short", day: "numeric", month: "short"});
+function todayRows(list) {
+  if (!list.length) return '<div class="empty">No sales yet today.</div>';
+  return list.map(m => `<div class="mcard"><div><div class="name">${esc(m.name)}</div>
+    <div class="sku">${esc(String(m.date).slice(11, 16))}${m.by ? " · " + esc(m.by) : ""}</div>${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</div>
+    <div class="mc-r"><b>${int(m.qty)}×</b><small>${money(m.qty * m.unit_price)}</small></div></div>`).join("");
+}
+/* ---- owner: sales performance for any period ---- */
+let FILTERS_READY = false, REPCACHE = {}, REPORT = null, BOOTREPORT = null, PMODE = "today", PSEQ = 0, PLOADING = false, PERR = "";
+const pad2 = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+const toDate = s => new Date(s + "T12:00:00");
+const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return ymd(d); };
+const baseToday = () => (REPORT && REPORT.today) || (BOOTREPORT && BOOTREPORT.today) || ymd(new Date());
+const nice = s => toDate(s).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"});
+function periodArgs() {
+  const t = baseToday();
+  if (PMODE === "7d") return {from: addDays(t, -6), to: t};
+  if (PMODE === "30d") return {from: addDays(t, -29), to: t};
+  if (PMODE === "range") { const f = $("#pFrom").value || t, to = $("#pTo").value || f; return {from: f, to: to}; }
+  if (PMODE === "month") { const v = $("#pMonth").value || t.slice(0, 7), p = v.split("-").map(Number); return {from: v + "-01", to: ymd(new Date(p[0], p[1], 0))}; }
+  if (PMODE === "year") { const y = $("#pYear").value || t.slice(0, 4); return {from: y + "-01-01", to: y + "-12-31"}; }
+  if (PMODE === "all") return {all: true};
+  return {};
+}
+function periodLabel(r) {
+  if (r.all) return "All time";
+  if (PMODE === "month") return toDate(r.from).toLocaleDateString(undefined, {month: "long", year: "numeric"});
+  if (PMODE === "year") return "Year " + r.from.slice(0, 4);
+  if (r.from === r.to) return (PMODE === "today" ? "Today · " : "") + toDate(r.from).toLocaleDateString(undefined, {weekday: "short", day: "numeric", month: "short", year: "numeric"});
+  return nice(r.from) + " – " + nice(r.to);
+}
+function setupFilters() {
+  const t = baseToday(), y = Number(t.slice(0, 4));
+  $("#pYear").innerHTML = Array.from({length: 8}, (_, i) => `<option>${y - i}</option>`).join("");
+  $("#pFrom").value = t; $("#pTo").value = t; $("#pMonth").value = t.slice(0, 7); $("#pYear").value = String(y);
+}
+function filterChanged() {
+  PMODE = $("#pMode").value;
+  $("#gRange").classList.toggle("hidden", PMODE !== "range");
+  $("#gMonth").classList.toggle("hidden", PMODE !== "month");
+  $("#gYear").classList.toggle("hidden", PMODE !== "year");
+  loadReport();
+}
+$("#pMode").onchange = filterChanged;
+["#pFrom", "#pTo", "#pMonth", "#pYear"].forEach(id => $(id).onchange = loadReport);
+async function loadReport() {
+  if (!isOwner()) return;
+  if (PMODE === "today" && BOOTREPORT) { REPORT = BOOTREPORT; PLOADING = false; PERR = ""; renderPerf(); return; }
+  const args = periodArgs(), key = JSON.stringify(args), hit = REPCACHE[key];
+  if (hit && Date.now() - hit.t < 60000) { REPORT = hit.r; PLOADING = false; PERR = ""; renderPerf(); return; }     // same period again: no trip
+  const seq = ++PSEQ; PLOADING = true; PERR = ""; renderPerf();
+  try { const r = await request("report", args); if (seq !== PSEQ) return; REPORT = r; REPCACHE[key] = {t: Date.now(), r}; }
+  catch (e) { if (seq !== PSEQ) return; PERR = e.message || "Could not load this period."; }
+  PLOADING = false; renderPerf();
+}
+function trendHtml(r, tall) {
+  if (HIDE) return `<div class="hiddenchart">${ic("eyeoff")}<span>Chart hidden while amounts are hidden. Choose <b>Show amounts</b> to see it.</span></div>`;
+  if (!r.days.length) return "";
+  const first = r.all ? r.days[0].date : r.from, last = r.all ? r.days[r.days.length - 1].date : r.to;
+  if (first === last) return "";
+  const monthly = (toDate(last) - toDate(first)) / 86400000 + 1 > 62, keys = [];
+  if (monthly) { let y = Number(first.slice(0, 4)), m = Number(first.slice(5, 7)); const end = last.slice(0, 7);
+    for (let i = 0; i < 240; i++) { const k = y + "-" + pad2(m); keys.push(k); if (k >= end) break; if (++m > 12) { m = 1; y++; } } }
+  else for (let d = first, i = 0; d <= last && i < 70; d = addDays(d, 1), i++) keys.push(d);
+  const by = {}; keys.forEach(k => by[k] = {revenue: 0, profit: 0});
+  r.days.forEach(d => { const k = monthly ? d.date.slice(0, 7) : d.date; if (by[k]) { by[k].revenue += d.revenue; by[k].profit += d.profit; } });
+  const max = Math.max(1, ...keys.map(k => by[k].revenue));
+  const lab = k => monthly ? toDate(k + "-01").toLocaleDateString(undefined, {month: "short", year: "2-digit"}) : toDate(k).toLocaleDateString(undefined, {day: "numeric", month: "short"});
+  return `<div class="legend"><span><b style="background:color-mix(in srgb,var(--gold) 45%,transparent)"></b>Revenue</span><span><b style="background:var(--gold)"></b>Profit</span><span>${monthly ? "per month" : "per day"}</span></div>
+    <div class="trend${tall ? " tall" : ""}" role="img" aria-label="Revenue and profit over the period">${keys.map(k => { const v = by[k];
+      return `<div class="b" title="${esc(lab(k))} · Revenue ${esc(money(v.revenue))} · Profit ${esc(money(v.profit))}"><u style="height:${(v.revenue / max * 100).toFixed(1)}%"></u><i style="height:${(Math.max(0, v.profit) / max * 100).toFixed(1)}%"></i></div>`; }).join("")}</div>
+    <div class="tlabels"><span>${esc(lab(keys[0]))}</span><span>${esc(lab(keys[keys.length - 1]))}</span></div>`;
+}
+/* one sale line: phone = compact row, desktop = table */
+function salesRows(list, empty) {
+  if (!list.length) return `<div class="empty" style="padding:18px 8px">${empty}</div>`;
+  const when = m => { const d = String(m.date); return d.slice(8, 10) + "/" + d.slice(5, 7) + " " + d.slice(11, 16); };   // 30/11 11:15
+  return `<div class="only-mobile">${list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}</div>
+      <small>${esc(when(m))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small></div>
+      <div class="mr"><b>${money(m.qty * m.unit_price)}</b><small>${int(m.qty)}× · <span class="${m.profit < 0 ? "neg" : "pos"}">+${money(m.profit)}</span></small></div></div>`).join("")}</div>
+    <div class="only-desktop" style="overflow-x:auto"><table><thead><tr><th>When</th><th>Perfume</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Cost</th><th class="num">Profit</th><th>By</th></tr></thead><tbody>
+    ${list.map(m => `<tr><td class="sku">${esc(when(m))}</td><td><div class="name">${esc(m.name)}</div>${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</td>
+      <td class="num">${int(m.qty)}</td><td class="num">${money(m.qty * m.unit_price)}</td><td class="num">${money(m.cost)}</td>
+      <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${esc(m.by)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+const topList = (list, empty) => list.length ? `<table>${list.map(t => `
+    <tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td>
+    <td class="num" style="white-space:normal"><b>${int(t.units)} sold</b><div class="subtle">${money(t.revenue)} · profit ${money(t.profit)}</div></td></tr>`).join("")}</table>`
+  : `<div class="empty" style="padding:18px 8px">${empty}</div>`;
+function byPerfumeHtml(list) {
+  if (!list.length) return '<div class="empty" style="padding:18px 8px">No sales in this period.</div>';
+  const l = list.slice().sort((a, b) => b.profit - a.profit), mg = p => p.revenue ? (HIDE ? "••" : Math.round(p.profit / p.revenue * 1000) / 10) + "%" : "—";
+  return `<div class="only-mobile">${l.map(p => `<div class="mrow"><div><div class="name">${esc(p.name)}</div><small>${int(p.units)} sold · margin ${mg(p)}</small></div>
+      <div class="mr"><b class="${p.profit < 0 ? "neg" : "pos"}">${money(p.profit)}</b><small>of ${money(p.revenue)}</small></div></div>`).join("")}</div>
+    <div class="only-desktop"><table><thead><tr><th>Perfume</th><th class="num">Sold</th><th class="num">Revenue</th><th class="num">Cost</th><th class="num">Profit</th><th class="num">Margin</th></tr></thead><tbody>
+    ${l.map(p => `<tr><td><div class="name">${esc(p.name)}</div><div class="sku">${esc(p.sku)}</div></td><td class="num">${int(p.units)}</td><td class="num">${money(p.revenue)}</td>
+      <td class="num">${money(p.cost)}</td><td class="num ${p.profit < 0 ? "neg" : "pos"}"><b>${money(p.profit)}</b></td><td class="num">${mg(p)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function attentionHtml(list, more) {
+  if (!list.length) return '<div class="empty" style="padding:18px 8px">Nothing is running low.</div>';
+  return `<table>${list.map(p => `
+    <tr><td><div class="name">${esc(p.name)}</div><div class="sku">${esc(p.sku)}</div></td>
+    <td class="num">${int(p.stock)} / ${int(p.reorder_level)}</td><td>${badge(p)}</td>
+    <td class="actions"><button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')">Restock</button></td></tr>`).join("")}</table>${more}`;
+}
+/* the dashboard views (Overview / Sales / Financials) share one period filter and never reload the page */
+function placeBar() { const h = document.querySelector("header.topbar"); if (h) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px"); }
+window.addEventListener("resize", placeBar); placeBar();
+function renderPerf() {
+  const r = REPORT, s = SUMMARY;
+  document.querySelector("#ownerDash").classList.toggle("loading", PLOADING);
+  if (DTAB === "stock") $("#perfLabel").textContent = "Stock right now, whatever period is chosen";
+  else if (PERR) $("#perfLabel").textContent = "";
+  else $("#perfLabel").textContent = r ? periodLabel(r) + (PLOADING ? " · updating…" : "") : "Loading…";
+  if (PERR) { ["#ovCards", "#perfCards"].forEach(i => $(i).innerHTML = `<div class="empty card wide">${esc(PERR)}</div>`); return; }
+  if (!r) { ["#ovCards", "#perfCards", "#trend", "#ovSales", "#top", "#periodSales", "#topFull", "#finTrend", "#byPerfume"].forEach(i => $(i).innerHTML = ""); return; }
+  const avg = r.sales_count ? r.revenue / r.sales_count : 0;
+  const pc = r.profit < 0 ? "neg" : r.profit > 0 ? "pos" : "";
+  const marginTxt = r.margin === null ? "No sales yet" : "Margin " + (HIDE ? "••" : r.margin) + "%";
+  const att = s ? s.low + s.out : 0;
+  $("#ovCards").innerHTML = `
+    <div class="card"><div class="label">Revenue</div><div class="value">${money(r.revenue)}</div><div class="sub">${int(r.sales_count)} ${r.sales_count === 1 ? "sale" : "sales"}</div></div>
+    <div class="card profit"><div class="label">Profit</div><div class="value ${pc}">${money(r.profit)}</div><div class="sub">${marginTxt}</div></div>
+    <div class="card"><div class="label">Items sold</div><div class="value">${int(r.units)}</div><div class="sub">average sale ${money(avg)}</div></div>
+    <div class="card ${att ? "warn" : ""}"><div class="label">Needs attention</div><div class="value">${int(att)}</div><div class="sub">${s ? int(s.low) + " low · " + int(s.out) + " out" : ""}</div></div>`;
+  $("#perfCards").innerHTML = `
+    <div class="card"><div class="label">Revenue</div><div class="value">${money(r.revenue)}</div><div class="sub">${int(r.sales_count)} ${r.sales_count === 1 ? "sale" : "sales"}</div></div>
+    <div class="card"><div class="label">Cost of items sold</div><div class="value">${money(r.cogs)}</div><div class="sub">what you paid for them</div></div>
+    <div class="card profit"><div class="label">Profit</div><div class="value ${pc}">${money(r.profit)}</div><div class="sub">${marginTxt}</div></div>
+    <div class="card"><div class="label">Items sold</div><div class="value">${int(r.units)}</div><div class="sub">bottles sold</div></div>
+    <div class="card"><div class="label">Average sale</div><div class="value">${money(avg)}</div><div class="sub">per sale</div></div>
+    <div class="card"><div class="label">Expenses · stock bought</div><div class="value">${money(r.expenses)}</div><div class="sub">${int(r.expense_units)} ${r.expense_units === 1 ? "item" : "items"} bought</div></div>`;
+  const chart = trendHtml(r, false);
+  $("#trend").innerHTML = chart; $("#ovTrendPanel").classList.toggle("hidden", !chart);
+  $("#finTrend").innerHTML = trendHtml(r, true) || '<div class="empty" style="padding:18px 8px">A chart needs more than one day. Pick a longer period.</div>';
+  $("#ovSales").innerHTML = salesRows(r.sales.slice(0, 5), "No sales in this period.");
+  $("#top").innerHTML = topList(r.top.slice(0, 5), "No sales in this period.");
+  $("#topFull").innerHTML = topList(r.top, "No sales in this period.");
+  $("#periodSales").innerHTML = salesRows(r.sales, "No sales in this period.")
+    + (r.sales_total > r.sales.length ? `<div class="subtle" style="text-align:center;padding:8px">Showing the latest ${int(r.sales.length)} of ${int(r.sales_total)} sales.</div>` : "");
+  $("#salesCount").textContent = r.sales_total ? "· " + int(r.sales_total) : "";
+  $("#byPerfume").innerHTML = byPerfumeHtml(r.top);
+}
+
+function renderStockCards() {                  // owner: stock figures sit at the top of the Inventory page
+  const s = SUMMARY; if (!s || !isOwner()) return;
+  const worth = s.retail_value - s.stock_value;
+  $("#stockCards").innerHTML = `
+    <div class="card"><div class="label">Stock cost value</div><div class="value">${money(s.stock_value)}</div><div class="sub">what you paid for it</div></div>
+    <div class="card"><div class="label">Expected sales value</div><div class="value">${money(s.retail_value)}</div><div class="sub">if all stock sells at today's prices</div></div>
+    <div class="card"><div class="label">Expected profit</div><div class="value ${worth < 0 ? "neg" : "pos"}">${money(worth)}</div><div class="sub">expected sales minus cost</div></div>
+    <div class="card"><div class="label">Perfumes</div><div class="value">${int(s.products)}</div><div class="sub">${int(s.units)} units on hand</div></div>
+    <div class="card ${s.low ? "warn" : ""}"><div class="label">Low stock</div><div class="value">${int(s.low)}</div><div class="sub">at or below ${int(LOW)} units</div></div>
+    <div class="card ${s.out ? "bad" : ""}"><div class="label">Out of stock</div><div class="value">${int(s.out)}</div><div class="sub">needs restocking</div></div>`;
+}
+const staffRows = list => list.length ? list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}</div>
+  <small>${esc(String(m.date).slice(11, 16))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small></div>
+  <div class="mr"><b>${money(m.qty * m.unit_price)}</b><small>${int(m.qty)}×</small></div></div>`).join("") : '<div class="empty" style="padding:18px 8px">No sales yet today.</div>';
 function renderDashboard() {
-const s = SUMMARY; if (!s) return;
-$("#cards").innerHTML = `
-<div class="card"><div class="label">Perfumes</div><div class="value">${int(s.products)}</div><div class="sub">${int(s.units)} units on hand</div></div>
-${isOwner() ? `<div class="card"><div class="label">Stock value (cost)</div><div class="value">${money(s.stock_value)}</div><div class="sub">Retail ${money(s.retail_value)}</div></div>` : ""}
-<div class="card"><div class="label">Sales · 30 days</div><div class="value">${money(s.revenue_30d)}</div><div class="sub">${int(s.sold_units_30d)} units sold</div></div>
-<div class="card ${s.low ? "warn" : ""}"><div class="label">Low stock</div><div class="value">${int(s.low)}</div><div class="sub">at or below ${int(LOW)} units</div></div>
-<div class="card ${s.out ? "bad" : ""}"><div class="label">Out of stock</div><div class="value">${int(s.out)}</div><div class="sub">needs restocking</div></div>`;
-$("#attention").innerHTML = s.attention.length ? `<table>${s.attention.map(p => `
-<tr><td><div class="name">${esc(p.name)}</div><div class="sku">${esc(p.sku)}</div></td>
-<td class="num">${int(p.stock)} / ${int(p.reorder_level)}</td><td>${badge(p)}</td>
-<td class="actions"><button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')">Restock</button></td></tr>`).join("")}</table>`
-: '<div class="empty">Nothing is running low.</div>';
-if (isOwner()) {
-const team = TEAM;
-$("#team").innerHTML = team.length ? `<table>${team.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)}</div><div class="subtle">Joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
-: '<div class="empty">Nobody yet.</div>';
+  const s = SUMMARY; if (!s) return;
+  if (isOwner()) {
+    renderStockCards();
+    const more = s.attention.length > 4 ? `<div class="subtle" style="text-align:center;padding:8px 0 0"><a href="#" class="more" data-goto="stock">+${s.attention.length - 4} more ›</a></div>` : "";
+    $("#attention").innerHTML = attentionHtml(s.attention.slice(0, 4), more);
+    $("#team").innerHTML = TEAM.length ? `<table>${TEAM.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)} · joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
+      : '<div class="empty" style="padding:18px 8px">Nobody yet.</div>';
+    renderPerf();
+  } else {
+    const sales = s.today_sales || [], myList = sales.filter(mine);
+    const myUnits = myList.reduce((t, m) => t + m.qty, 0), myAmt = myList.reduce((t, m) => t + m.qty * m.unit_price, 0);
+    const best = {}; sales.forEach(m => best[m.name] = (best[m.name] || 0) + m.qty);
+    const top = Object.keys(best).sort((a, b) => best[b] - best[a])[0];
+    $("#todayLabel").textContent = dayLabel() + " · whole shop";
+    $("#staffCards").innerHTML = `
+    <div class="card"><div class="label">Total sales today</div><div class="value">${money(s.revenue_today)}</div><div class="sub">whole shop</div></div>
+    <div class="card"><div class="label">Items sold</div><div class="value">${int(s.sold_units_today)}</div><div class="sub">whole shop</div></div>
+    <div class="card"><div class="label">Sales made</div><div class="value">${int(sales.length)}</div><div class="sub">average ${money(sales.length ? s.revenue_today / sales.length : 0)}</div></div>
+    ${WHO ? `<div class="card"><div class="label">Your sales</div><div class="value">${money(myAmt)}</div><div class="sub">${esc(WHO)}</div></div>
+    <div class="card"><div class="label">Your items</div><div class="value">${int(myUnits)}</div><div class="sub">${esc(WHO)}</div></div>` : ""}
+    <div class="card"><div class="label">Best seller today</div><div class="value small">${top ? esc(top) + " · " + int(best[top]) : "No sales yet"}</div><div class="sub">${top ? "sold" : ""}</div></div>`;
+    $("#todaySales").innerHTML = staffRows(sales); $("#todayShort").innerHTML = staffRows(sales.slice(0, 5));
+  }
 }
-$("#top").innerHTML = s.top_sellers.length ? `<table>${s.top_sellers.map(t => `
-<tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td><td class="num">${int(t.units)} sold</td></tr>`).join("")}</table>`
-: '<div class="empty">No sales recorded in the last 30 days.</div>';
-$("#recent").innerHTML = movesTable(RECENT);
-}
+
 /* ---------- inventory ---------- */
 function renderInventory() {
-const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
-const rows = PRODUCTS.filter(p => (!f || p.status === f) &&
-(!q || [p.name, p.brand, p.sku, p.category, p.supplier].some(x => x.toLowerCase().includes(q))));
-if (!rows.length) {
-$("#inventory").innerHTML = `<div class="empty">${PRODUCTS.length ? "No perfumes match your filter." : "No perfumes yet — click “Add perfume” to start."}</div>`;
-return;
-}
-$("#inventory").innerHTML = invCards(rows) + `<div class="only-desktop"><table><thead><tr>
-<th>Perfume</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th><th class="num">Low at</th>
-${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num">Margin</th><th class="num">Stock value</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
-${rows.map(p => {
-const margin = p.sell_price ? Math.round((p.sell_price - (p.cost_price || 0)) / p.sell_price * 100) : 0;
-return `<tr>
-<td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div></td>
-<td>${esc(p.category)}</td><td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
-<td class="num"><b>${int(p.stock)}</b></td><td class="num">${int(p.reorder_level)}</td>
-${isOwner() ? `<td class="num">${money(p.cost_price)}</td>` : ""}<td class="num">${money(p.sell_price)}</td>
-${isOwner() ? `<td class="num">${margin}%</td><td class="num">${money(p.stock_value)}</td>` : ""}<td>${badge(p)}</td>
-<td class="actions">
-<button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')" title="Stock in" aria-label="Stock in">${ic("plus")}</button>
-<button class="btn sm" onclick="openMove('${esc(p.sku)}','OUT')" title="Sell / stock out" aria-label="Sell">${ic("minus")}</button>
-${isOwner() ? `<button class="btn sm" onclick="openProduct('${esc(p.sku)}')">Edit</button>
-<button class="btn sm danger" onclick="removeProduct('${esc(p.sku)}')">Remove</button>` : ""}
-</td></tr>`;}).join("")}
-</tbody></table></div>`;
+  renderStockCards();
+  const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
+  const rows = PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) &&
+    (!q || [p.name, p.brand, p.sku, p.category, p.supplier].some(x => x.toLowerCase().includes(q))));
+  if (!rows.length) {
+    $("#inventory").innerHTML = `<div class="empty">${PRODUCTS.length ? "No perfumes match your filter." : "No perfumes yet — click “Add perfume” to start."}</div>`;
+    return;
+  }
+  $("#inventory").innerHTML = invCards(rows) + `<div class="only-desktop"><table><thead><tr>
+    <th>Perfume</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th><th class="num">Low at</th>
+    ${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num">Margin</th><th class="num">Stock value</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
+    ${rows.map(p => {
+      const margin = p.sell_price ? Math.round((p.sell_price - (p.cost_price || 0)) / p.sell_price * 100) : 0;
+      return `<tr>
+      <td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div></td>
+      <td>${esc(p.category)}</td><td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
+      <td class="num"><b>${int(p.stock)}</b></td><td class="num">${int(p.reorder_level)}</td>
+      ${isOwner() ? `<td class="num">${money(p.cost_price)}</td>` : ""}<td class="num">${price(p.sell_price)}</td>
+      ${isOwner() ? `<td class="num">${margin}%</td><td class="num">${money(p.stock_value)}</td>` : ""}<td>${badge(p)}</td>
+      <td class="actions">
+        ${isOwner() ? `<button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')" title="Stock in" aria-label="Stock in">${ic("plus")}</button>` : ""}
+        <button class="btn sm" onclick="openMove('${esc(p.sku)}','OUT')" title="Sell / stock out" aria-label="Sell">${ic("minus")}</button>
+        ${isOwner() ? `<button class="btn sm" onclick="openProduct('${esc(p.sku)}')">Edit</button>
+        <button class="btn sm danger" onclick="removeProduct('${esc(p.sku)}')">Remove</button>` : ""}
+      </td></tr>`;}).join("")}
+    </tbody></table></div>`;
 }
 function invCards(rows) {
-const word = {ok: "in stock", low: "low", out: "out"};
-return `<div class="only-mobile">${rows.map(p => `
-<div class="pcard">
-<div class="pc-top">
-<div><div class="name">${esc(p.name)}</div>
-<div class="subtle">${esc([p.brand, p.size_ml ? p.size_ml + " ml" : "", p.category].filter(Boolean).join(" · "))}</div>
-<div class="sku">${esc(p.sku)}</div></div>
-<div class="pc-stock ${p.status}"><b>${int(p.stock)}</b><small>${word[p.status]}</small></div>
-</div>
-<div class="pc-meta"><span>Price <b>${money(p.sell_price)}</b></span><span>Low at ${int(p.reorder_level)}</span></div>
-<div class="pc-actions">
-<button class="btn in" onclick="openMove('${esc(p.sku)}','IN')">${ic("plus")} Stock in</button>
-<button class="btn out" onclick="openMove('${esc(p.sku)}','OUT')">${ic("minus")} Sell</button>
-${isOwner() ? `<button class="btn" onclick="openProduct('${esc(p.sku)}')">Edit</button>` : ""}
-</div>
-</div>`).join("")}</div>`;
+  const word = {ok: "in stock", low: "low", out: "out"};
+  return `<div class="only-mobile">${rows.map(p => `
+    <div class="pcard">
+      <div class="pc-top">
+        <div><div class="name">${esc(p.name)}</div>
+          <div class="subtle">${esc([p.brand, p.size_ml ? p.size_ml + " ml" : "", p.category].filter(Boolean).join(" · "))}</div>
+          <div class="sku">${esc(p.sku)}</div></div>
+        <div class="pc-stock ${p.status}"><b>${int(p.stock)}</b><small>${word[p.status]}</small></div>
+      </div>
+      <div class="pc-meta"><span>Price <b>${price(p.sell_price)}</b></span><span>Low at ${int(p.reorder_level)}</span></div>
+      <div class="pc-actions">
+        ${isOwner() ? `<button class="btn in" onclick="openMove('${esc(p.sku)}','IN')">${ic("plus")} Stock in</button>` : ""}
+        <button class="btn out" onclick="openMove('${esc(p.sku)}','OUT')">${ic("minus")} Sell</button>
+        ${isOwner() ? `<button class="btn" onclick="openProduct('${esc(p.sku)}')">Edit</button>` : ""}
+      </div>
+    </div>`).join("")}</div>`;
 }
 $("#q").oninput = renderInventory; $("#statusFilter").onchange = renderInventory;
+
 /* ---------- movements ---------- */
 // Staff don't see what was paid when restocking (the server blanks it too)
 const showPrice = m => isOwner() || m.type === "OUT";
 function movesTable(list) {
-if (!list.length) return '<div class="empty">No movements yet.</div>';
-const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
-return movesCards(list) + `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Perfume</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>By</th><th>Note</th></tr></thead><tbody>
-${list.map(m => `<tr><td>${esc(m.date)}</td>
-<td><div class="name">${esc(m.name)}</div><div class="sku">${esc(m.sku)}</div></td>
-<td>${label[m.type] || esc(m.type)}</td>
-<td class="num ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b></td>
-<td class="num">${showPrice(m) ? money(m.unit_price) : "—"}</td><td class="num">${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : "—"}</td>
-<td>${esc(m.by)}</td><td>${esc(m.note)}</td></tr>`).join("")}</tbody></table></div>`;
+  if (!list.length) return '<div class="empty">No movements yet.</div>';
+  const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
+  return movesCards(list) + `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Perfume</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>By</th><th>Note</th></tr></thead><tbody>
+    ${list.map(m => `<tr><td>${esc(m.date)}</td>
+      <td><div class="name">${esc(m.name)}</div><div class="sku">${esc(m.sku)}</div></td>
+      <td>${label[m.type] || esc(m.type)}</td>
+      <td class="num ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b></td>
+      <td class="num">${showPrice(m) ? money(m.unit_price) : "—"}</td><td class="num">${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : "—"}</td>
+      <td>${esc(m.by)}</td><td>${esc(m.note)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function movesCards(list) {
-const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
-return `<div class="only-mobile">${list.map(m => `
-<div class="mcard">
-<div><div class="name">${esc(m.name)}</div>
-<div class="sku">${esc(m.date)} · ${label[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
-${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</div>
-<div class="mc-r ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b>
-<small>${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : ""}</small></div>
-</div>`).join("")}</div>`;
+  const label = {IN: "Stock in", OUT: "Sale / out", ADJUST: "Adjustment"};
+  return `<div class="only-mobile">${list.map(m => `
+    <div class="mcard">
+      <div><div class="name">${esc(m.name)}</div>
+        <div class="sku">${esc(m.date)} · ${label[m.type] || esc(m.type)}${m.by ? " · " + esc(m.by) : ""}</div>
+        ${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}</div>
+      <div class="mc-r ${m.qty_change >= 0 ? "pos" : "neg"}"><b>${m.qty_change > 0 ? "+" : ""}${int(m.qty_change)}</b>
+        <small>${showPrice(m) ? money(Math.abs(m.qty_change) * m.unit_price) : ""}</small></div>
+    </div>`).join("")}</div>`;
 }
 const HISTORY_LIMIT = 300;
+let HIST = {list: [], more: false};
+function renderMovements() {
+  $("#movements").innerHTML = movesTable(HIST.list) + (HIST.more ? `<div class="subtle" style="text-align:center;margin:10px 0">Showing the latest ${HISTORY_LIMIT}. Older entries are kept in the Google Sheet.</div>` : "");
+}
 async function loadMovements() {
-if (!BOOT_AT) await loadBoot();
-const sel = $("#moveSku"), keep = sel.value;
-sel.innerHTML = '<option value="">All perfumes</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
-sel.value = keep;
-const h = await request("history", {sku: sel.value, limit: HISTORY_LIMIT, audit: isOwner()});
-let list = h.movements;
-const more = list.length >= HISTORY_LIMIT;
-const t = $("#moveType").value; if (t) list = list.filter(m => m.type === t);
-$("#movements").innerHTML = movesTable(list) + (more ? `<div class="subtle" style="text-align:center;margin:10px 0">Showing the latest ${HISTORY_LIMIT}. Older entries are kept in the Google Sheet.</div>` : "");
-if (isOwner()) try {
-const log = h.audit || [];
-$("#auditList").innerHTML = log.length ? log.map(a => `<div class="mcard" style="display:block"><div class="name">${esc(a.action)} · ${esc(a.item)}</div>
-<div class="sku">${esc(a.when)}${a.by ? " · " + esc(a.by) : ""}</div><div class="subtle">${esc(a.details)}</div></div>`).join("")
-: '<div class="empty">No changes yet.</div>';
-} catch (e) { $("#auditList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+  if (!BOOT_AT) await loadBoot();
+  const sel = $("#moveSku"), keep = sel.value;
+  sel.innerHTML = '<option value="">All perfumes</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
+  sel.value = keep;
+  const h = await request("history", {sku: sel.value, limit: HISTORY_LIMIT, audit: isOwner()});
+  let list = h.movements;
+  const more = list.length >= HISTORY_LIMIT;
+  const t = $("#moveType").value; if (t) list = list.filter(m => m.type === t);
+  HIST = {list, more}; renderMovements();
+  if (isOwner()) try {
+    const log = h.audit || [];
+    $("#auditList").innerHTML = log.length ? log.map(a => `<div class="mcard" style="display:block"><div class="name">${esc(a.action)} · ${esc(a.item)}</div>
+      <div class="sku">${esc(a.when)}${a.by ? " · " + esc(a.by) : ""}</div><div class="subtle">${esc(a.details)}</div></div>`).join("")
+      : '<div class="empty">No changes yet.</div>';
+  } catch (e) { $("#auditList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
 }
 $("#moveSku").onchange = loadMovements; $("#moveType").onchange = loadMovements;
+
 /* ---------- dialogs ---------- */
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
 let editingSku = null;
+
 function openProduct(sku) {
-editingSku = sku || null;
-const p = sku ? PRODUCTS.find(x => x.sku === sku) : null;
-$("#prodTitle").textContent = p ? "Edit perfume" : "Add perfume";
-$("#p_sku").value = p ? p.sku : ""; $("#p_sku").disabled = !!p;
-$("#p_name").value = p ? p.name : ""; $("#p_brand").value = p ? p.brand : "";
-$("#p_category").value = p ? p.category : ""; $("#p_size").value = p ? p.size_ml || "" : "";
-$("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
-$("#p_reorder").value = p ? p.reorder_level : ""; $("#p_opening").value = 0;
-$("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : "";
-$("#openingWrap").classList.toggle("hidden", !!p);
-$("#btnDelProd").classList.toggle("hidden", !p);
-$("#prodErr").textContent = "";
-$("#dlgProduct").showModal();
+  editingSku = sku || null;
+  const p = sku ? PRODUCTS.find(x => x.sku === sku) : null;
+  $("#prodTitle").textContent = p ? "Edit perfume" : "Add perfume";
+  $("#p_sku").value = p ? p.sku : ""; $("#p_sku").disabled = !!p;
+  $("#p_name").value = p ? p.name : ""; $("#p_brand").value = p ? p.brand : "";
+  $("#p_category").value = p ? p.category : ""; $("#p_size").value = p ? p.size_ml || "" : "";
+  $("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
+  $("#p_reorder").value = p ? p.reorder_level : ""; $("#p_opening").value = 0;
+  $("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : "";
+  $("#openingWrap").classList.toggle("hidden", !!p);
+  $("#btnDelProd").classList.toggle("hidden", !p);
+  $("#prodErr").textContent = "";
+  $("#dlgProduct").showModal();
 }
 $("#formProduct").onsubmit = async e => {
-e.preventDefault();
-const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
-const body = {sku: $("#p_sku").value, name: $("#p_name").value, brand: $("#p_brand").value,
-category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
-sell_price: $("#p_price").value, reorder_level: $("#p_reorder").value,
-opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value};
-try {
-if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
-else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
-$("#dlgProduct").close(); toast(editingSku ? "Perfume updated" : "Perfume added"); refresh();
-} catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; }
+  e.preventDefault();
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  const body = {sku: $("#p_sku").value, name: $("#p_name").value, brand: $("#p_brand").value,
+    category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
+    sell_price: $("#p_price").value, reorder_level: $("#p_reorder").value,
+    opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value};
+  try {
+    if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
+    else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
+    $("#dlgProduct").close(); toast(editingSku ? "Perfume updated" : "Perfume added", true); refresh();
+  } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; }
 };
 async function removeProduct(sku) {
-const p = PRODUCTS.find(x => x.sku === sku);
-if (!confirm(`Remove “${p.name}” from the app?\n\nIt disappears from the lists, but its history is kept and the removal is written to the Audit sheet.`)) return false;
-try { await api("/api/products/" + encodeURIComponent(sku), {method: "DELETE"}); toast("Removed"); refresh(); return true; }
-catch (err) { toast(err.message); return false; }
+  const p = PRODUCTS.find(x => x.sku === sku);
+  if (!confirm(`Remove “${p.name}” from the app?\n\nIt disappears from the lists, but its history is kept and the removal is written to the Audit sheet.`)) return false;
+  try { await api("/api/products/" + encodeURIComponent(sku), {method: "DELETE"}); toast("Removed", true); refresh(); return true; }
+  catch (err) { toast(err.message); return false; }
 }
 $("#btnDelProd").onclick = async () => { if (await removeProduct(editingSku)) $("#dlgProduct").close(); };
+
 function openMove(sku, type) {
-if (!PRODUCTS.length) { toast("Add a perfume first"); return; }
-$("#m_sku").innerHTML = PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} · ${int(p.stock)} left</option>`).join("");
-if (sku) $("#m_sku").value = sku;
-document.querySelector(`input[name=mtype][value=${type || "IN"}]`).checked = true;
-$("#m_qty").value = ""; $("#m_note").value = ""; $("#moveErr").textContent = "";
-syncMove(true); $("#dlgMove").showModal(); $("#m_qty").focus();
+  if (!PRODUCTS.length) { toast("Add a perfume first"); return; }
+  $("#m_sku").innerHTML = PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} · ${int(p.stock)} left</option>`).join("");
+  if (sku) $("#m_sku").value = sku;
+  if (!isOwner()) type = "OUT";                                    // staff only record sales
+  document.querySelector(`input[name=mtype][value=${type || "IN"}]`).checked = true;
+  $("#m_qty").value = ""; $("#m_note").value = ""; $("#moveErr").textContent = "";
+  syncMove(true); $("#dlgMove").showModal(); $("#m_qty").focus();
 }
 function syncMove(resetPrice) {
-const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); if (!p) return;
-const t = document.querySelector("input[name=mtype]:checked").value;
-$("#m_info").textContent = isOwner() ? `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${money(p.sell_price)}`
-: `Currently ${int(p.stock)} in stock · price ${money(p.sell_price)}`;
-$("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
-$("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
-$("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds to stock. Unit price = what you paid per bottle." : "Adds the bottles you received to stock.")
-: t === "OUT" ? "Removes from stock. Unit price = what the customer paid per bottle."
-: "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
-if (resetPrice) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
+  const p = PRODUCTS.find(x => x.sku === $("#m_sku").value); if (!p) return;
+  const t = document.querySelector("input[name=mtype]:checked").value;
+  $("#m_info").textContent = isOwner() ? `Currently ${int(p.stock)} in stock · cost ${money(p.cost_price)} · price ${price(p.sell_price)}`
+    : `Currently ${int(p.stock)} in stock · price ${price(p.sell_price)}`;
+  $("#priceWrap").classList.toggle("hidden", !isOwner() && t !== "OUT");
+  $("#typeRow").classList.toggle("hidden", !isOwner()); $("#moveTitle").textContent = isOwner() ? "Stock movement" : "Record a sale";
+  $("#m_qtyLabel").textContent = t === "ADJUST" ? "Change (+ or −)" : "Quantity";
+  $("#m_hint").textContent = t === "IN" ? (isOwner() ? "Adds to stock. Unit price = what you paid per bottle." : "Adds the bottles you received to stock.")
+    : t === "OUT" ? "Removes from stock. Unit price = what the customer paid per bottle." + (Number($("#m_qty").value) > 0 && Number($("#m_price").value) >= 0 && $("#m_price").value !== "" ? "  Total: " + price(Number($("#m_qty").value) * Number($("#m_price").value)) : "")
+    : "Correct the count after a stocktake, breakage or loss. Use a negative number to remove.";
+  if (resetPrice) $("#m_price").value = t === "OUT" ? p.sell_price : (isOwner() ? p.cost_price : "");
 }
 $("#m_sku").onchange = () => syncMove(true);
+$("#m_qty").oninput = $("#m_price").oninput = () => syncMove(false);
 document.querySelectorAll("input[name=mtype]").forEach(r => r.onchange = () => syncMove(true));
+let SAVING_MOVE = false;                                   // one Record tap at a time: a second tap is ignored until the first finishes
 $("#formMove").onsubmit = async e => {
-e.preventDefault();
-if (!WHO) await askName();
-const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
-const body = {sku: $("#m_sku").value, type: document.querySelector("input[name=mtype]:checked").value,
-qty: $("#m_qty").value, unit_price: (isOwner() || $("input[name=mtype]:checked").value === "OUT") ? $("#m_price").value : "", note: $("#m_note").value, by: WHO};
-try {
-const r = await api("/api/movements", {method: "POST", body: JSON.stringify(body)});
-const p = PRODUCTS.find(x => x.sku === body.sku);          // show the new stock at once; the fresh copy follows
-if (p) { p.stock = r.new_stock; p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok";
-if ("stock_value" in p) p.stock_value = Math.round(p.stock * p.cost_price * 100) / 100; }
-$("#dlgMove").close(); toast("Recorded · " + r.new_stock + " now in stock"); rerender(); refresh();
-} catch (err) { $("#moveErr").textContent = err.message; } finally { btn.disabled = false; }
+  e.preventDefault();
+  if (SAVING_MOVE) return;
+  SAVING_MOVE = true;
+  const btn = e.target.querySelector("button[type=submit]"), label = btn.textContent; btn.disabled = true; btn.textContent = "Saving…";
+  try { if (!WHO) await askName(); } catch (x) {}
+  const body = {sku: $("#m_sku").value, type: document.querySelector("input[name=mtype]:checked").value,
+    qty: $("#m_qty").value, unit_price: (isOwner() || $("input[name=mtype]:checked").value === "OUT") ? $("#m_price").value : "", note: $("#m_note").value, by: WHO};
+  try {
+    const r = await api("/api/movements", {method: "POST", body: JSON.stringify(body)});
+    const p = PRODUCTS.find(x => x.sku === body.sku);          // show the new stock at once; the fresh copy follows
+    if (p) { p.stock = r.new_stock; p.status = p.stock <= 0 ? "out" : p.stock <= p.reorder_level ? "low" : "ok";
+      if ("stock_value" in p) p.stock_value = Math.round(p.stock * p.cost_price * 100) / 100; }
+    $("#dlgMove").close(); toast({IN: "Stock added", OUT: "Sale recorded", ADJUST: "Count adjusted"}[body.type] || "Recorded", true, r.new_stock + " now in stock"); rerender(); refresh();
+  } catch (err) { $("#moveErr").textContent = err.message === OFFLINE_MSG ? NOT_RECORDED_MSG : err.message; }
+  finally { SAVING_MOVE = false; btn.disabled = false; btn.textContent = label; }
 };
+
 $("#btnAdd").onclick = () => openProduct(null);
-$("#btnMove").onclick = () => openMove(null, "IN");
+$("#btnMove").onclick = () => openMove(null, isOwner() ? "IN" : "OUT");
 $("#fab").onclick = () => openMove(null, "OUT");
 $("#btnDownload").onclick = () => { if (SHEET_URL) window.open(SHEET_URL, "_blank"); else toast("Sheet link not available"); };
+
+/* ---------- notification bell: what the team sold (in the app only; the app cannot push to a closed phone) ---------- */
+const SEEN_KEY = "giftedit_seen";
+let NOTE_SEEN = -1, NOTE_LAST = null;                    // NOTE_SEEN: newest sale this phone has looked at (-1 = never); NOTE_LAST: newest sale seen by the last refresh
+try { const v = localStorage.getItem(SEEN_KEY); if (v !== null && v !== "") NOTE_SEEN = Number(v); } catch (e) {}
+const noteSales = () => (RECENT || []).filter(m => m.type === "OUT").sort((a, b) => b.id - a.id);        // the server only sends staff today's sales
+const isMine = m => !!WHO && String(m.by || "").trim().toLowerCase() === WHO.trim().toLowerCase();
+const noteUnread = () => noteSales().filter(m => m.id > NOTE_SEEN && !isMine(m));
+function saveSeen() { try { localStorage.setItem(SEEN_KEY, String(NOTE_SEEN)); } catch (e) {} }
+function updateBell() {
+  const n = noteUnread().length, b = $("#bellCount");
+  b.textContent = n > 9 ? "9+" : String(n); b.classList.toggle("hidden", !n);
+  $("#btnBell").setAttribute("aria-label", n ? "Notifications, " + n + " new" : "Notifications");
+}
+function noteCheck() {                                   // runs after every refresh from Google
+  const s = noteSales(), top = s.length ? s[0].id : 0;
+  if (NOTE_SEEN < 0 || (top && top < NOTE_SEEN)) { NOTE_SEEN = top; saveSeen(); }      // first time on this phone (or the sheet was cleared): start from now
+  const fresh = NOTE_LAST === null ? [] : s.filter(m => m.id > NOTE_LAST && !isMine(m));
+  NOTE_LAST = top;
+  updateBell();
+  if (!fresh.length) return;
+  const b = $("#btnBell"); b.classList.remove("ring"); void b.offsetWidth; b.classList.add("ring");
+  const t = $("#toast");
+  if (t.classList.contains("show") && t.classList.contains("ok")) return;               // never hide the green "Sale recorded" card
+  const m = fresh[0], p = PRODUCTS.find(x => x.sku === m.sku);
+  toast(fresh.length > 1 ? fresh.length + " new sales by your team" : (m.by || "Someone") + " sold " + int(Math.abs(m.qty_change)) + " \u00d7 " + m.name + (p ? " \u00b7 " + int(p.stock) + " left" : ""));
+}
+function openNotes() {
+  const list = noteSales(), fresh = new Set(noteUnread().map(m => m.id));
+  $("#ntSub").textContent = isOwner() ? "Latest sales" : "Today's sales";
+  $("#ntList").innerHTML = list.length ? list.map(m => {
+    const p = PRODUCTS.find(x => x.sku === m.sku), left = p ? p.stock : null;
+    const lt = left === null ? "" : left <= 0 ? ' \u00b7 <span class="out">sold out</span>' : left <= p.reorder_level ? ' \u00b7 <span class="low">' + int(left) + ' left</span>' : " \u00b7 " + int(left) + " left";
+    return `<div class="nt-item${fresh.has(m.id) ? " new" : ""}"><div class="nt-ic">${ic("bag")}</div>
+      <div class="nt-b"><div class="nt-t">${fresh.has(m.id) ? '<span class="nt-new" aria-label="New"></span>' : ""}<b>${esc(isMine(m) ? "You" : m.by || "Someone")}</b> sold ${int(Math.abs(m.qty_change))} \u00d7 ${esc(m.name)}</div>
+        <div class="subtle">${esc(String(m.date).slice(11, 16))}${lt}</div></div>
+      <div class="nt-r">${money(Math.abs(m.qty_change) * m.unit_price)}</div></div>`;
+  }).join("") : '<div class="empty">No sales yet today. When a teammate sells something, it shows up here.</div>';
+  const top = list.length ? list[0].id : 0; if (top > NOTE_SEEN) { NOTE_SEEN = top; saveSeen(); }
+  updateBell();
+  $("#dlgNotes").showModal();
+}
+$("#btnBell").onclick = openNotes;
+$("#ntHistory").onclick = () => { $("#dlgNotes").close(); go("movements"); window.scrollTo(0, 0); };
+// keep the phone up to date while the app is open: a quiet check every minute, and again when the phone is picked up
+let POLLING = false;
+async function pollBoot() {
+  if (POLLING || document.hidden || !STARTED || !(PIN || SESSION) || SAVING_MOVE || document.querySelector("dialog[open]")) return;
+  POLLING = true;
+  try {
+    const sig = () => PRODUCTS.map(p => p.sku + ":" + p.stock).join("|"), before = sig();
+    const d = await request("boot", {recent: 30}, true);
+    applyBoot(d); saveCache(d); noteCheck();
+    if (sig() !== before) rerender();                     // someone sold or restocked: show the new stock counts
+  } catch (e) {} finally { POLLING = false; }
+}
+setInterval(pollBoot, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollBoot(); });
+
 /* ---------- start ---------- */
 (async () => {
-const saved = (SESSION || PIN) ? readCache() : null;       // last dashboard seen on this phone, for an instant first screen
-if (saved) {
-applyBoot(saved); BOOT_AT = 0; STARTED = true; showWho(); showTab("dashboard", true);
-}
-try {
-await loadBoot();
-} catch (e) {
-if (saved) { toast("No connection: showing the last saved copy"); return; }
-document.querySelector("main").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`;
-return;
-}
-STARTED = true;
-showWho();
-if (saved) rerender(); else showTab("dashboard", true);
-if (!WHO) askName();
+  const saved = (SESSION || PIN) ? readCache() : null;       // last dashboard seen on this phone, for an instant first screen
+  if (saved) {
+    applyBoot(saved); BOOT_AT = 0; STARTED = true; showWho(); showTab("dashboard", true);
+  }
+  try {
+    await loadBoot();
+  } catch (e) {
+    if (saved) { toast("No connection: showing the last saved copy"); return; }
+    document.querySelector("main").innerHTML = `<div class="panel empty">${esc(e.message)}</div>`;
+    return;
+  }
+  STARTED = true;
+  showWho();
+  if (saved) rerender(); else showTab("dashboard", true);
+  if (!WHO) askName();
 })();
 </script>
 </body>
