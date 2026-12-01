@@ -606,7 +606,6 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 </header>
 <nav class="bottomnav" id="bottomNav" aria-label="Pages">
   <button class="bn-item" type="button" data-tab="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span>Dashboard</span></button>
-  <button class="bn-item" type="button" data-tab="insights" data-owner><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Insights</span></button>
   <button class="bn-item" type="button" data-tab="inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
   <button class="bn-item" type="button" data-tab="movements"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
   <button class="bn-item" type="button" data-tab="team" data-owner><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
@@ -1372,7 +1371,7 @@ function renderStockCards() {                  // owner: stock figures sit at th
     <div class="card"><div class="label">Stock at cost</div><div class="value">${money(s.stock_value)}</div><div class="sub">Cost of items in stock</div></div>
     <div class="card"><div class="label">Expected Sales</div><div class="value">${money(s.retail_value)}</div><div class="sub">if all stock sells at today's prices</div></div>
     <div class="card"><div class="label">Expected profit</div><div class="value ${worth < 0 ? "neg" : "pos"}">${money(worth)}</div><div class="sub">expected sales minus cost</div></div>
-    <div class="card"><div class="label">No of Items</div><div class="value">${int(s.products)}</div><div class="sub">${int(s.units)} units on hand</div></div>
+    <div class="card"><div class="label"># of Items</div><div class="value">${int(s.products)}</div><div class="sub">${int(s.units)} units on hand</div></div>
     <div class="card ${s.low ? "warn" : ""}"><div class="label">Low stock</div><div class="value">${int(s.low)}</div><div class="sub">at or below ${int(LOW)} units</div></div>
     <div class="card ${s.out ? "bad" : ""}"><div class="label">Out of stock</div><div class="value">${int(s.out)}</div><div class="sub">needs restocking</div></div>`;
 }
