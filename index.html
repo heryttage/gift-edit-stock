@@ -530,7 +530,9 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
 .batch,.costnote{font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px;white-space:normal}
 .mrow small.costnote{margin-top:2px;white-space:normal}
 .mrow>div:first-child{min-width:0}
-#p_sku::placeholder{font-size:10px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
+#p_sku::placeholder{font-size:15px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
+@media(max-width:359px){#p_sku::placeholder{font-size:14px}}
+#q::placeholder{font-size:13px;opacity:.75}
 
   /* ---- v26 additions: payment choice, cancel, running costs, offline queue, scanning, labels, share ---- */
   .rowflex{display:flex;gap:8px;align-items:stretch} .rowflex select{flex:1;min-width:0}
@@ -775,7 +777,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <form method="dialog" id="formProduct" autocomplete="off">
     <div class="dlg-head" id="prodTitle">Add item</div>
     <div class="dlg-body">
-      <div><label>SKU</label><input id="p_sku" placeholder="Auto-generated if blank"></div>
+      <div><label>SKU</label><input id="p_sku" placeholder="Auto if blank"></div>
       <div><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
       <div class="full"><label>Name *</label><input id="p_name" required></div>
       <div><label>Brand</label><input id="p_brand"></div>
