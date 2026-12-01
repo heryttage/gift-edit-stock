@@ -513,6 +513,8 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .nt-b .subtle{font-size:12.5px;margin-top:2px} .nt-b .subtle .low{color:var(--low);font-weight:600} .nt-b .subtle .out{color:var(--out);font-weight:600}
   .nt-r{flex:none;font:600 13px var(--num,inherit);color:var(--muted);white-space:nowrap}
   .nt-new{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:6px;vertical-align:middle}
+/* the SKU hint ("Auto-generated if blank") is smaller so the whole sentence fits in the box, also on a narrow phone */
+#p_sku::placeholder{font-size:10px;letter-spacing:0;opacity:.75;white-space:nowrap;text-overflow:clip}
 </style>
 </head>
 <body>
