@@ -750,7 +750,6 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <!-- TEAM (owner) -->
   <section id="tab-team" class="hidden">
     <div class="panel"><h2 style="margin:0 0 8px;font-size:16px">Team · who has opened the app</h2><div id="team"></div></div>
-    <div class="panel" id="backupPanel"><h2 style="margin:0 0 8px;font-size:16px">Backup of your Google Sheet</h2><div id="backupBox"></div></div>
   </section>
 
   <!-- MOVEMENTS -->
@@ -1301,7 +1300,7 @@ function applyBoot(d) {
   BOOTREPORT = d.report || null; if (BOOTREPORT && PMODE === "today") REPORT = BOOTREPORT;
   if (BOOTREPORT && !FILTERS_READY) { FILTERS_READY = true; setupFilters(); }
   BOOT_AT = Date.now();
-  CFG = {now: c.now || "", cancel_minutes: c.cancel_minutes || 10}; CFG_AT = Date.now(); LASTBACKUP = c.last_backup || null;
+  CFG = {now: c.now || "", cancel_minutes: c.cancel_minutes || 10}; CFG_AT = Date.now();
   applyQueuedStock();
   applyRole();
   if (GOOGLE_ON) {
@@ -1509,7 +1508,6 @@ function renderDashboard() {
     $("#attention").innerHTML = attentionHtml(s.attention.slice(0, 4), more);
     $("#team").innerHTML = TEAM.length ? `<table>${TEAM.map(t => `<tr><td><div class="name">${esc(t.name)}</div><div class="subtle">Last seen ${esc(t.last_seen)} · joined ${esc(t.first_seen)} · opened ${int(t.opens)}×</div></td></tr>`).join("")}</table>`
       : '<div class="empty" style="padding:18px 8px">Nobody yet.</div>';
-    renderBackup();
     renderPerf();
   } else {
     const sales = s.today_sales || [], myList = sales.filter(mine);
@@ -1956,8 +1954,8 @@ async function pollBoot() {
 setInterval(pollBoot, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) pollBoot(); });
 
-/* ---------- v26: cancel a sale, running costs, sales saved offline, scanning, labels, export and share, backup ---------- */
-let CFG = {now: "", cancel_minutes: 10}, CFG_AT = 0, LASTBACKUP = null;
+/* ---------- v26: cancel a sale, running costs, sales saved offline, scanning, labels, export and share ---------- */
+let CFG = {now: "", cancel_minutes: 10}, CFG_AT = 0;
 const parseShop = s => { const m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(String(s || "")); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
 /* how old a sale is, in minutes, by the SHOP's clock (the phone's clock and time zone do not matter) */
 const saleAgeMin = m => CFG.now ? (parseShop(CFG.now) + (Date.now() - CFG_AT) - parseShop(m.date)) / 60000 : NaN;
@@ -2242,21 +2240,6 @@ $("#shareGo").onclick = async () => {
   if (navigator.share) { try { await navigator.share({text: t}); return; } catch (e) { if (e && e.name === "AbortError") return; } }
   window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener");
 };
-
-/* ---- backup of the Google Sheet ---- */
-function renderBackup() {
-  if (!isOwner()) return;
-  const b = LASTBACKUP;
-  const stale = !b || (Date.now() - new Date(String(b.when).replace(" ", "T")).getTime()) > 2 * 86400000;
-  $("#backupBox").innerHTML = `<p class="subtle" style="margin:0 0 10px">${b ? `Last copy: <b>${esc(b.when)}</b> (${esc(b.by === "automatic" ? "automatic" : b.by === "setup" ? "when it was set up" : "by " + b.by)}). The newest ${int(b.kept || 30)} copies are kept in your Google Drive, in the folder “The Gift Edit Gallery Backups”.` : "No backup yet."}</p>
-    ${stale ? `<p class="subtle" style="margin:0 0 10px;color:var(--out)">${b ? "The nightly backup has not run for over 2 days." : "Nightly backups are not switched on yet."} Run <b>installBackup</b> once in the Apps Script editor (the SETUP guide has the steps) to switch them on.</p>` : ""}
-    <button class="btn" type="button" id="btnBackup">Back up now</button> <span class="subtle" id="backupMsg"></span>`;
-  $("#btnBackup").onclick = async () => {
-    const btn = $("#btnBackup"); btn.disabled = true; $("#backupMsg").textContent = "Copying…";
-    try { LASTBACKUP = await request("backup", {by: WHO}); toast("Backup made", true); renderBackup(); }
-    catch (err) { $("#backupMsg").textContent = err.message === OFFLINE_MSG ? "No connection. Try again." : err.message; btn.disabled = false; }
-  };
-}
 
 /* ---------- start ---------- */
 (async () => {
