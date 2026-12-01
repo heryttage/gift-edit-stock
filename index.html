@@ -566,6 +566,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
       <button class="sb-item" type="button" data-tab="inventory" title="Inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
       <button class="sb-item" type="button" data-tab="movements" title="History"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
       <button class="sb-item" type="button" data-tab="team" data-owner title="Team (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
+      <button class="sb-item" id="btnDownload" type="button" title="Open the Google Sheet (admin only)" aria-label="Open Google Sheets"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>Google Sheets</span></button>
     </nav>
     <div class="sb-foot"><div class="sb-user"><span class="avatar" id="avatar" aria-hidden="true">?</span><div class="sb-who"><b id="whoFoot"></b><small id="roleFoot">Admin</small></div></div>
       <div class="sb-links"><a href="#" id="whoFootLink" title="Change the name saved with your sales">change name</a><span id="ownerLinks" style="display:none"> · <a href="#" id="signOutLink">sign out</a><a href="#" id="ownerSignInLink">owner sign-in</a></span></div></div>
@@ -579,7 +580,6 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   <div class="tb-actions">
     <button class="btn iconbtn bellbtn" id="btnBell" type="button" aria-label="Notifications" title="Sales by your team"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="nb hidden" id="bellCount"></span></button>
     <button class="modeswitch" id="btnTheme" type="button" aria-label="Switch to dark mode" title="Switch between light and dark mode"><span class="ms-thumb" aria-hidden="true"></span><svg class="ic ms-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic ms-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
-    <button class="btn" id="btnDownload" type="button" title="Open the Google Sheet" aria-label="Open Google Sheets"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span class="lbl">Google Sheets</span></button>
     <button class="btn" id="btnMove" type="button"><svg class="ic" aria-hidden="true"><use href="#i-adjust"/></svg><span>Stock movement</span></button>
     <button class="btn primary" id="btnAdd" type="button" aria-label="Add perfume" title="Add a perfume"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add</span></button>
   </div>
@@ -1117,7 +1117,7 @@ function go(tab, dtab) {
   if (tab === "dashboard") { showDTab(dtab || DTAB); if (CURTAB === "dashboard") { closeDrawer(); return; } }
   showTab(tab); closeDrawer();
 }
-document.querySelectorAll("#sbNav .sb-item,#bottomNav .bn-item,#dtabsM button").forEach(b => b.onclick = () => {
+document.querySelectorAll("#sbNav .sb-item:not(#btnDownload),#bottomNav .bn-item,#dtabsM button").forEach(b => b.onclick = () => {
   const t = b.dataset.tab || "dashboard"; go(t, t === "dashboard" ? b.dataset.dtab : undefined); window.scrollTo(0, 0);
 });
 const activeTab = () => CURTAB;
@@ -1549,7 +1549,7 @@ $("#formMove").onsubmit = async e => {
 $("#btnAdd").onclick = () => openProduct(null);
 $("#btnMove").onclick = () => openMove(null, isOwner() ? "IN" : "OUT");
 $("#fab").onclick = () => openMove(null, "OUT");
-$("#btnDownload").onclick = () => { if (SHEET_URL) window.open(SHEET_URL, "_blank"); else toast("Sheet link not available"); };
+$("#btnDownload").onclick = () => { closeDrawer(); if (SHEET_URL) window.open(SHEET_URL, "_blank"); else toast("Sheet link not available"); };
 
 /* ---------- notification bell: what the team sold (in the app only; the app cannot push to a closed phone) ---------- */
 const SEEN_KEY = "giftedit_seen";
