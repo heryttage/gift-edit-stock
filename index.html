@@ -233,17 +233,20 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
   .pc-top>div:first-child{min-width:0;overflow-wrap:anywhere}
-  .pc-stock{text-align:center;min-width:72px;flex-shrink:0;border-radius:10px;padding:6px 8px;line-height:1.1}
-  .pc-stock b{font-size:22px;display:block;font-family:var(--num);font-weight:700}
-  .pc-stock small{font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .pc-stock{text-align:center;min-width:54px;flex-shrink:0;border-radius:10px;padding:4px 7px;line-height:1.1}
+  .pc-stock b{font-size:16px;display:block;font-family:var(--num);font-weight:700}
+  .pc-stock small{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px}
   .pc-stock.ok{background:var(--ok-bg);color:var(--ok)} .pc-stock.low{background:var(--low-bg);color:var(--low)} .pc-stock.out{background:var(--out-bg);color:var(--out)}
   .pc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px;margin:8px 0 10px}
   .pc-actions{display:flex;gap:8px}
-  .pc-actions .btn{flex:1;padding:11px 6px;font-size:15px}
+  .pc-actions .btn{flex:1;padding:7px 6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .pc-actions .btn .ic{width:1em;height:1em}
   .btn.in{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok);font-weight:600}
   .btn.out{background:var(--dark);border-color:var(--dark);color:#f3e6c8;font-weight:600}
-  .mcard{display:flex;justify-content:space-between;gap:12px;align-items:center}
-  .mc-r{text-align:right;white-space:nowrap} .mc-r b{font-size:20px;display:block} .mc-r small{color:var(--muted);font-size:12px}
+  .mcard{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px}
+  .mcard>div:first-child{min-width:0;overflow-wrap:anywhere}
+  .mcard .name{font-size:13.5px;line-height:1.25} .mcard .sku{font-size:11px;white-space:normal} .mcard .subtle{font-size:12px}
+  .mc-r{text-align:right;white-space:nowrap;flex-shrink:0} .mc-r b{font-size:15px;display:block} .mc-r small{color:var(--muted);font-size:11px}
 
   /* ---- phone layout ---- */
   @media(max-width:899px){
@@ -764,7 +767,6 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
       <button class="eyebtn" type="button" aria-pressed="true" aria-label="Show amounts" title="Hide or show the money amounts"><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span class="t">Show amounts</span></button>
     </div>
     <div class="panel tablewrap listwrap" style="padding:8px 8px"><div id="movements"></div></div>
-    <div class="panel" id="auditPanel" style="margin-top:14px"><h2>Changes to items</h2><div id="auditList"></div></div>
   </section>
 </main>
   </div>
@@ -777,8 +779,8 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
     <div class="dlg-body">
       <div><label>SKU</label><input id="p_sku" placeholder="Auto if blank"></div>
       <div><label>Size (ml)</label><input id="p_size" type="number" min="0" step="any"></div>
-      <div class="full"><label>Name *</label><input id="p_name" required></div>
-      <div><label>Brand</label><input id="p_brand"></div>
+      <div class="full"><label>Name *</label><input id="p_name" required autocapitalize="words"></div>
+      <div><label>Brand</label><input id="p_brand" autocapitalize="words"></div>
       <div><label>Category</label>
         <input id="p_category" list="cats" placeholder="e.g. Parfum">
         <datalist id="cats"><option>Eau de Parfum</option><option>Eau de Toilette</option><option>Cologne</option><option>Parfum / Extrait</option><option>Body Mist</option><option>Oil</option><option>Gift Set</option></datalist>
@@ -1138,11 +1140,21 @@ $("#ownerSignInLink").onclick = e => { e.preventDefault(); askPin("", true); };
 
 let mainHidden = false;
 function hideMain(on) { if (mainHidden === on) return; mainHidden = on; document.querySelector("main").style.visibility = on ? "hidden" : ""; }
+// Capitalise Each Word: item names and brands always read "Vanilla Dusk", whatever was typed or saved before
+const tc = s => String(s == null ? "" : s).replace(/(^|[\s\-\/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+function tcData(x) {
+  if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) tcData(x[i]); }
+  else if (x && typeof x === "object") {
+    if (typeof x.sku === "string") { if (typeof x.name === "string") x.name = tc(x.name); if (typeof x.brand === "string") x.brand = tc(x.brand); }
+    for (const k in x) { const v = x[k]; if (v && typeof v === "object") tcData(v); }
+  }
+  return x;
+}
 async function request(action, payload, quiet) {
   if (staffExpired()) { forgetStaff(); clearCache(); hideMain(true); await askPin(SHIFT_MSG); }
   for (;;) {
     const r = await gas(action, payload, quiet);
-    if (r && r.ok) { hideMain(false); return r.data; }
+    if (r && r.ok) { hideMain(false); return tcData(r.data); }
     if (r && r.code === "SESSION") { clearSession(); clearCache(); hideMain(true); await askPin(GOOGLE_ON ? "Please sign in again." : r.error); continue; }
     if (r && r.code === "HOURS") { forgetStaff(); hideMain(true); await askPin(r.error); continue; }      // outside staff hours: ask again (the message says when)
     if (r && (r.code === "AUTH" || r.code === "LOCKED")) { clearCache(); hideMain(true); await askPin(r.error || (SHIFT_ENDED ? SHIFT_MSG : "")); continue; }
@@ -1186,7 +1198,7 @@ async function api(path, opts = {}) {
 }
 function applyRole() {
   const o = isOwner();
-  ["#btnAdd", "#btnDownload", "#auditPanel", "#adjLabel", "#ownerDash", "#stockCards"].forEach(id => $(id).classList.toggle("hidden", !o));
+  ["#btnAdd", "#btnDownload", "#adjLabel", "#ownerDash", "#stockCards"].forEach(id => $(id).classList.toggle("hidden", !o));
   document.querySelectorAll("[data-owner]").forEach(el => el.classList.toggle("hidden", !o));      // Financials and Team: owner only
   $("#todayPanel").classList.toggle("hidden", o);      // staff see today's sales; the owner sees everything else
   $("#staffHistNote").classList.toggle("hidden", o);
@@ -1311,14 +1323,14 @@ function applyBoot(d) {
 }
 function loadBoot() {
   if (!bootInflight) {
-    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); return d; })
+    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); return d; })
       .finally(() => { bootInflight = null; });
   }
   return bootInflight;
 }
 const loadProducts = loadBoot;
 async function refresh() {
-  BOOT_AT = 0; REPCACHE = {}; await loadBoot();
+  BOOT_AT = 0; REPCACHE = {}; HCACHE = {}; await loadBoot();
   if (isOwner() && PMODE !== "today") loadReport();          // keep a chosen period up to date after a sale or restock
   if (activeTab() === "movements") loadMovements(); else if (activeTab() === "insights") loadInsights(); else rerender();
 }
@@ -1741,7 +1753,8 @@ const moveQty = m => Math.abs(m.qty_change);
 const moveBadge = m => m.cancelled ? '<span class="tag-cancel">Cancelled</span>' : "";
 function movesTable(list) {
   if (!list.length) return '<div class="empty">No movements yet.</div>';
-  return movesCards(list) + `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>Paid</th><th>By</th><th>Note</th><th></th></tr></thead><tbody>
+  if (MQ_PHONE.matches) return movesCards(list);       // only build the layout this screen actually shows
+  return `<div class="only-desktop"><table><thead><tr><th>Date</th><th>Item</th><th>Type</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Value</th><th>Paid</th><th>By</th><th>Note</th><th></th></tr></thead><tbody>
     ${list.map(m => `<tr class="${m.cancelled ? "cancelled-row" : ""}"><td>${esc(m.date)}</td>
       <td><div class="name">${esc(m.name)}</div><div class="sku">${esc(m.sku)}</div></td>
       <td>${moveLabel[m.type] || esc(m.type)}${moveBadge(m)}</td>
@@ -1762,27 +1775,40 @@ function movesCards(list) {
 }
 const HISTORY_LIMIT = 300;
 let HIST = {list: [], more: false};
+const MQ_PHONE = matchMedia("(max-width:720px)");
+MQ_PHONE.addEventListener("change", () => { if (activeTab() === "movements") renderMovements(); });
 function renderMovements() {
   $("#movements").innerHTML = movesTable(HIST.list) + (HIST.more ? `<div class="subtle" style="text-align:center;margin:10px 0">Showing the latest ${HISTORY_LIMIT}. Older entries are kept in the Google Sheet.</div>` : "");
 }
+let HCACHE = {}, HSEQ = 0;                        // History kept on the phone, per item, so changing a filter shows at once
+const HFRESH = 45000;
+function historyShow() {
+  const sku = $("#moveSku").value, t = $("#moveType").value;
+  const hit = HCACHE[sku] || (!sku && RECENT.length ? {list: RECENT, more: false, t: 0} : null)
+    || (HCACHE[""] ? {list: HCACHE[""].list.filter(m => m.sku === sku), more: false, t: 0} : null);
+  if (!hit) return false;
+  HIST = {list: t ? hit.list.filter(m => m.type === t) : hit.list, more: hit.more}; renderMovements();
+  return hit.t && Date.now() - hit.t < HFRESH;      // true = fresh enough, no trip to Google needed
+}
+function historyOptions() {
+  const sel = $("#moveSku"), key = PRODUCTS.map(p => p.sku + "|" + p.name).join(";");
+  if (sel.dataset.key === key) return;
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">All items</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
+  sel.value = keep; sel.dataset.key = key;
+}
 async function loadMovements() {
   if (!BOOT_AT) await loadBoot();
-  const sel = $("#moveSku"), keep = sel.value;
-  sel.innerHTML = '<option value="">All items</option>' + PRODUCTS.map(p => `<option value="${esc(p.sku)}">${esc(p.name)} (${esc(p.sku)})</option>`).join("");
-  sel.value = keep;
-  const h = await request("history", {sku: sel.value, limit: HISTORY_LIMIT, audit: isOwner()});
-  let list = h.movements;
-  const more = list.length >= HISTORY_LIMIT;
-  const t = $("#moveType").value; if (t) list = list.filter(m => m.type === t);
-  HIST = {list, more}; renderMovements();
-  if (isOwner()) try {
-    const log = h.audit || [];
-    $("#auditList").innerHTML = log.length ? log.map(a => `<div class="mcard" style="display:block"><div class="name">${esc(a.action)} · ${esc(a.item)}</div>
-      <div class="sku">${esc(a.when)}${a.by ? " · " + esc(a.by) : ""}</div><div class="subtle">${esc(a.details)}</div></div>`).join("")
-      : '<div class="empty">No changes yet.</div>';
-  } catch (e) { $("#auditList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+  historyOptions();
+  if (historyShow()) return;                         // shown instantly from the phone's copy; refresh only when it is getting old
+  const sku = $("#moveSku").value, seq = ++HSEQ;
+  try {
+    const h = await request("history", {sku, limit: HISTORY_LIMIT});
+    HCACHE[sku] = {list: h.movements, more: h.movements.length >= HISTORY_LIMIT, t: Date.now()};
+    if (seq === HSEQ) historyShow();
+  } catch (e) { if (!HIST.list.length) $("#movements").innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
 }
-$("#moveSku").onchange = loadMovements; $("#moveType").onchange = loadMovements;
+$("#moveSku").onchange = loadMovements; $("#moveType").onchange = historyShow;      // the type filter never needs Google
 
 /* ---------- dialogs ---------- */
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
@@ -1803,10 +1829,11 @@ function openProduct(sku) {
   $("#prodErr").textContent = "";
   $("#dlgProduct").showModal();
 }
+$("#p_name").onblur = () => { $("#p_name").value = tc($("#p_name").value); }; $("#p_brand").onblur = () => { $("#p_brand").value = tc($("#p_brand").value); };
 $("#formProduct").onsubmit = async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
-  const body = {sku: $("#p_sku").value, name: $("#p_name").value, brand: $("#p_brand").value,
+  const body = {sku: $("#p_sku").value, name: tc($("#p_name").value.trim()), brand: tc($("#p_brand").value.trim()),
     category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
     sell_price: $("#p_price").value, reorder_level: $("#p_reorder").value,
     opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim()};
