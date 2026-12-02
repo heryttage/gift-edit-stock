@@ -150,7 +150,7 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   .cards.k4{grid-template-columns:repeat(4,1fr)}
   .grid21{display:grid;grid-template-columns:1.7fr 1fr;gap:12px;align-items:start}
   .grid21>div{min-width:0}
-  .dbar.invtop{justify-content:flex-end;margin:0 0 10px}
+  .dbar.invtop{justify-content:flex-end;margin:-8px 0 2px}
   .dbar.invtop .eyebtn .t{display:none} .dbar.invtop .eyebtn{padding:7px 10px}
   .toolbar select,.filters select{font-size:14px}   /* every filter dropdown (Inventory, History, Dashboard, Insights) is one size; dropdowns never make iPhones zoom, only typing boxes do */
   .dbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 6px}
@@ -231,13 +231,14 @@ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e
   /* ---- card lists (used on phones) ---- */
   .only-mobile,.fab{display:none}
   .pcard,.mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
-  .pc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .pc-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
   .pc-top>div:first-child{min-width:0;overflow-wrap:anywhere}
-  .pc-stock{text-align:center;min-width:54px;flex-shrink:0;border-radius:10px;padding:4px 7px;line-height:1.1}
-  .pc-stock b{font-size:16px;display:block;font-family:var(--num);font-weight:700}
-  .pc-stock small{font-size:9.5px;text-transform:uppercase;letter-spacing:.5px}
+  .pc-stock{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-width:68px;flex-shrink:0;border-radius:10px;padding:6px 8px;line-height:1.15}
+  .pc-stock b{font-size:20px;display:block;font-family:var(--num);font-weight:700}
+  .pc-stock small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;text-align:center}
   .pc-stock.ok{background:var(--ok-bg);color:var(--ok)} .pc-stock.low{background:var(--low-bg);color:var(--low)} .pc-stock.out{background:var(--out-bg);color:var(--out)}
   .pc-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px;margin:8px 0 10px}
+  .pcard .batch{margin:6px 0 14px}
   .pc-actions{display:flex;gap:8px}
   .pc-actions .btn{flex:1;padding:7px 6px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
   .pc-actions .btn .ic{width:1em;height:1em}
@@ -787,7 +788,6 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
       </div>
       <div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
       <div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
-      <div><label>Low-stock level</label><input id="p_reorder" type="number" min="0" step="1" placeholder="Default"></div>
       <div id="openingWrap"><label>Opening stock</label><input id="p_opening" type="number" min="0" step="1" value="0"></div>
       <div class="full"><label>Barcode or QR code <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><div class="rowflex"><input id="p_barcode" maxlength="64" placeholder="Scan it or type it" autocapitalize="off" autocomplete="off"><button type="button" class="btn" id="btnScanProd" aria-label="Scan a barcode or QR code" title="Scan a barcode or QR code"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></button></div></div>
       <div class="full"><label>Supplier</label><input id="p_supplier"></div>
@@ -1706,14 +1706,14 @@ function renderInventory() {
   const more = total > rows.length ? `<div style="text-align:center;margin:12px 0"><div class="subtle" style="margin-bottom:8px">Showing ${rows.length} of ${total} items</div><button class="btn" id="invMore" onclick="moreInventory()">Show ${Math.min(INV_BATCH, total - rows.length)} more</button></div>` : "";
   if (SMALL.matches) { $("#inventory").innerHTML = fifoHint + invCards(rows) + more; return; }
   $("#inventory").innerHTML = fifoHint + `<div class="only-desktop"><table><thead><tr>
-    <th>Item</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th><th class="num">Low at</th>
+    <th>Item</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th>
     ${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num">Margin</th><th class="num">Stock at cost</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
     ${rows.map(p => {
       const margin = p.sell_price ? Math.round((p.sell_price - (p.cost_price || 0)) / p.sell_price * 100) : 0;
       return `<tr>
       <td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div>${batchLine(p)}</td>
       <td>${esc(p.category)}</td><td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
-      <td class="num"><b>${int(p.stock)}</b></td><td class="num">${int(p.reorder_level)}</td>
+      <td class="num"><b>${int(p.stock)}</b></td>
       ${isOwner() ? `<td class="num">${money(p.cost_price)}</td>` : ""}<td class="num">${price(p.sell_price)}</td>
       ${isOwner() ? `<td class="num">${margin}%</td><td class="num">${money(p.stock_value)}</td>` : ""}<td>${badge(p)}</td>
       <td class="actions">
@@ -1734,7 +1734,7 @@ function invCards(rows) {
           <div class="sku">${esc(p.sku)}</div></div>
         <div class="pc-stock ${p.status}"><b>${int(p.stock)}</b><small>${word[p.status]}</small></div>
       </div>
-      <div class="pc-meta"><span>Price <b>${price(p.sell_price)}</b></span><span>Low at ${int(p.reorder_level)}</span></div>
+      <div class="pc-meta"><span>Price <b>${price(p.sell_price)}</b></span></div>
       ${batchLine(p)}
       <div class="pc-actions">
         ${isOwner() ? `<button class="btn in" onclick="openMove('${esc(p.sku)}','IN')">${ic("plus")} Stock in</button>` : ""}
@@ -1822,7 +1822,7 @@ function openProduct(sku) {
   $("#p_name").value = p ? p.name : ""; $("#p_brand").value = p ? p.brand : "";
   $("#p_category").value = p ? p.category : ""; $("#p_size").value = p ? p.size_ml || "" : "";
   $("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
-  $("#p_reorder").value = p ? p.reorder_level : ""; $("#p_opening").value = 0;
+  $("#p_opening").value = 0;
   $("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : ""; $("#p_barcode").value = p ? (p.barcode || "") : "";
   $("#openingWrap").classList.toggle("hidden", !!p);
   $("#btnDelProd").classList.toggle("hidden", !p);
@@ -1835,7 +1835,7 @@ $("#formProduct").onsubmit = async e => {
   const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
   const body = {sku: $("#p_sku").value, name: tc($("#p_name").value.trim()), brand: tc($("#p_brand").value.trim()),
     category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
-    sell_price: $("#p_price").value, reorder_level: $("#p_reorder").value,
+    sell_price: $("#p_price").value, reorder_level: "",       // the low-stock level is always the Settings default (B5)
     opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim()};
   if (!editingSku) body.rid = rid_("prod", JSON.stringify(body));
   try {
