@@ -310,6 +310,16 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
 .btn.wa { background: var(--ok-bg); color: var(--ok-ink); border: 0; min-height: 44px; font-size: 14px; border-radius: 14px; }
 .btn.dark { background: var(--card); color: var(--ink); border: 0; box-shadow: var(--card-sh); min-height: 44px; font-size: 14px; border-radius: 14px; }
 #txnGo, #txnForm .btn { background: var(--btn); color: var(--on-btn); min-height: 46px; font-size: 15px; border-radius: 14px; }
+
+/* search */
+.search { position: relative; display: flex; align-items: center; margin-top: 10px; }
+.search svg { position: absolute; left: 13px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; min-height: 42px; padding: 0 40px 0 38px; border: 0; border-radius: 21px; background: var(--card); box-shadow: var(--card-sh); font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; }
+.search input::placeholder { font-size: 14px; color: var(--muted); opacity: .7; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.search button { position: absolute; right: 5px; width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--line); color: var(--muted); font-size: 18px; line-height: 1; }
+.nomatch { padding: 28px 8px; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -339,8 +349,14 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
   </div>
   <div class="step">Step 1 of 3 · Choose your items</div>
   <div id="shopNote"></div>
+  <div class="search" id="searchBox" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search items" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search items">
+    <button type="button" id="qClear" aria-label="Clear search" hidden>&times;</button>
+  </div>
   <div class="chips" id="chips" role="group" aria-label="Filter items"></div>
   <div class="grid" id="grid" aria-live="polite"></div>
+  <div class="empty nomatch" id="noMatch" hidden><span id="noMatchTxt"></span><br><button type="button" class="linkbtn" id="noMatchClear" style="text-decoration:underline">Clear search</button></div>
 </main>
 
 <!-- 2 · CHECKOUT -->
@@ -389,7 +405,6 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
 <div class="bar" id="bar" hidden>
   <div class="wrap">
     <button type="button" class="go" id="barGo"><span id="barTxt">Go to checkout</span><span class="amt" id="barAmt"></span></button>
-    <a class="small" id="adminLink" href="../">Admin sign-in</a>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -565,7 +580,15 @@ function filterKeys() {
   Object.keys(cats).sort().forEach(c => keys.push(c));
   return keys;
 }
-function matches(it, key) { return key === "All" || it.audience === key || (!it.audience && it.category === key); }
+let QUERY = "";          // what the customer typed in the search box
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function hit(it) {
+  const words = norm(QUERY).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const hay = norm([it.name, it.brand, it.category, it.audience, it.size_ml ? it.size_ml + "ml " + it.size_ml + " ml" : ""].join(" "));
+  return words.every(w => hay.indexOf(w) >= 0);
+}
+function matches(it, key) { return (key === "All" || it.audience === key || (!it.audience && it.category === key)) && hit(it); }
 function renderChips() {
   const keys = filterKeys();
   if (keys.indexOf(FILTER) < 0) FILTER = "All";
@@ -585,14 +608,21 @@ function actHtml(it) {
 }
 function renderGrid() {
   const items = DATA.items;
+  $("#searchBox").hidden = !items.length;
   if (!items.length) { $("#grid").innerHTML = '<div class="empty">Nothing is in the shop yet. Please check back soon.</div>'; return; }
   $("#grid").innerHTML = items.map(it => '<article class="card' + (it.sold_out || it.left < 1 ? " sold" : "") + '" data-sku="' + esc(it.sku) + '"' + (matches(it, FILTER) ? "" : " hidden") + ">" +
     picHtml(it) + '<div class="info"><h3>' + esc(it.name) + '</h3><div class="meta">' + esc(it.brand || it.category || "") + '</div><div class="prow"><span class="price amt">' + esc(money(it.price)) + "</span>" + (it.size_ml ? '<span class="sz">' + esc(it.size_ml) + "ml</span>" : "") + '</div><div class="act">' + actHtml(it) + "</div></div></article>").join("");
+  if (QUERY) applyFilter(FILTER);          // a refresh while a search is typed keeps the search and its message
 }
 function applyFilter(key) {
   FILTER = key;
   document.querySelectorAll("#chips .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.f === key)));
-  document.querySelectorAll("#grid .card").forEach(c => { const it = itemById(c.dataset.sku); c.hidden = !(it && matches(it, key)); });
+  let shown = 0;
+  document.querySelectorAll("#grid .card").forEach(c => { const it = itemById(c.dataset.sku), ok = !!(it && matches(it, key)); c.hidden = !ok; if (ok) shown++; });
+  const nm = $("#noMatch"), has = document.querySelectorAll("#grid .card").length > 0;
+  nm.hidden = !(has && !shown);
+  if (!nm.hidden) $("#noMatchTxt").textContent = QUERY.trim() ? "No items match “" + QUERY.trim() + "”. Try another word." : "Nothing in this group yet.";
+  $("#qClear").hidden = !QUERY;
 }
 function updateCard(sku) {
   const it = itemById(sku), card = $('#grid .card[data-sku="' + CSS.escape(sku) + '"]');
@@ -886,6 +916,11 @@ document.addEventListener("click", ev => {
   if (t.dataset.pay) { PAYM = t.dataset.pay; return renderCheckout(); }
 });
 $("#barGo").onclick = () => { if (bagCount() > 0) go("checkout", true); };
+$("#q").addEventListener("input", e => { QUERY = e.target.value; applyFilter(FILTER); });
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+function clearSearch() { QUERY = ""; $("#q").value = ""; applyFilter(FILTER); }
+$("#qClear").onclick = () => { clearSearch(); $("#q").focus(); };
+$("#noMatchClear").onclick = clearSearch;
 $("#bagTop").onclick = () => { if (bagCount() > 0) go("checkout", true); else showToast("Your bag is empty. Tap Add on an item."); };
 $("#coBack").onclick = () => go("shop", true);
 $("#coForm").addEventListener("submit", placeOrder);
@@ -896,7 +931,6 @@ $("#adminSwitch").onclick = () => { if ($("#s-photos").hidden) go("photos", true
 (function start() {
   try { BAG = JSON.parse(store.get("ge_bag") || "{}") || {}; } catch (e) { BAG = {}; }
   try { ORDER = JSON.parse(store.get("ge_order") || "null"); } catch (e) { ORDER = null; }
-  $("#adminLink").hidden = !API_URL;
   if (!API_URL) { $("#s-shop").hidden = false; $("#grid").innerHTML = '<div class="empty">The shop is not connected yet.</div>'; return; }
   const c = loadCached();
   $("#s-shop").hidden = false; $("#bar").hidden = false;
