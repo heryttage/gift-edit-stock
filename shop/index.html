@@ -537,10 +537,12 @@ function renderCheckout() {
   if (DATA.momo) opts.push(["MoMo", "MoMo", "Pay now, then type the transaction ID"]);
   opts.push(["Cash", "Cash", HOW === "Delivery" ? "Pay when you receive it" : "Pay when you pick it up"]);
   $("#coPay").innerHTML = opts.map(o => '<button type="button" class="pay" data-pay="' + o[0] + '" aria-pressed="' + (PAYM === o[0]) + '"><span class="dot"></span><span><b>' + o[1] + "</b><small>" + o[2] + "</small></span></button>").join("");
-  const fee = HOW === "Delivery" ? Number(DATA.delivery_fee) || 0 : 0, sub = bagTotal();
+  const tbc = HOW === "Delivery" && (DATA.delivery_fee === null || DATA.delivery_fee === undefined || DATA.delivery_fee === "");
+  const fee = HOW === "Delivery" && !tbc ? Number(DATA.delivery_fee) || 0 : 0, sub = bagTotal();
   $("#coTotals").innerHTML = '<div><span class="muted">Items</span><span class="amt">' + esc(money(sub)) + "</span></div>" +
-    (HOW === "Delivery" ? '<div><span class="muted">Delivery</span><span class="amt">' + esc(money(fee)) + "</span></div>" : "") +
-    '<div class="sum"><span>Total</span><span class="amt">' + esc(money(sub + fee)) + "</span></div>";
+    (HOW === "Delivery" ? '<div><span class="muted">Delivery</span><span class="amt">' + (tbc ? "To be confirmed" : esc(money(fee))) + "</span></div>" : "") +
+    '<div class="sum"><span>' + (tbc ? "Total (items only)" : "Total") + '</span><span class="amt">' + esc(money(sub + fee)) + "</span></div>" +
+    (tbc ? '<p class="muted" style="margin:8px 0 0;font-size:13px;line-height:1.45">The delivery fee is not included yet. We will confirm it with you on WhatsApp.</p>' : "");
   const saved = (() => { try { return JSON.parse(store.get("ge_me") || "{}"); } catch (e) { return {}; } })();
   if (!$("#coName").value && saved.name) $("#coName").value = saved.name;
   if (!$("#coPhone").value && saved.phone) $("#coPhone").value = saved.phone;
@@ -591,7 +593,7 @@ function steps(current, how) {
 }
 function orderSummaryText(o) {
   const lines = (o.items || []).map(i => i.qty + " × " + i.name + (i.size_ml ? " " + i.size_ml + " ml" : "")).join(", ");
-  return lines + ". Total " + money(o.total);
+  return lines + ". " + (o.delivery_tbc ? "Items total " : "Total ") + money(o.total) + (o.delivery_tbc ? " (delivery fee to be confirmed)" : "");
 }
 function renderOrder() {
   const o = ORDER, el = $("#s-order");
@@ -599,9 +601,9 @@ function renderOrder() {
   const momo = o.pay === "MoMo";
   let h = '<div class="done"><div class="tick">' + TICK + '</div><h1>Order ' + esc(o.order) + ' received</h1><div class="step">Step 3 of 3 · One last thing: ' + (momo ? "pay" : "confirm") + "</div></div>";
   if (momo) {
-    h += '<div class="panel"><div class="sm">Send this amount on MoMo</div><div class="big">' + esc(money(o.total)) + '</div>' +
+    h += '<div class="panel"><div class="sm">Send this amount on MoMo' + (o.delivery_tbc ? " (items only)" : "") + '</div><div class="big">' + esc(money(o.total)) + '</div>' +
       '<div class="momo"><div><div class="num" id="momoNum">' + esc(phoneShow(o.momo_number)) + '</div>' + (o.momo_name ? '<div class="sm" style="margin-top:2px">' + esc(o.momo_name) + "</div>" : "") + '</div><button type="button" id="copyNum">Copy</button></div>' +
-      '<div class="sm" style="margin-top:12px;font-size:14px;line-height:1.45">Use <b>' + esc(o.order) + "</b> as the reference.</div></div>";
+      '<div class="sm" style="margin-top:12px;font-size:14px;line-height:1.45">Use <b>' + esc(o.order) + "</b> as the reference." + (o.delivery_tbc ? " The delivery fee is not included. We will confirm it with you on WhatsApp." : "") + "</div></div>";
     if (o.txn) {
       h += '<div class="okbox"><b>Thank you!</b>We have your transaction ID (' + esc(o.txn) + "). We are checking your payment now.<br><button type=\"button\" id=\"txnAgain\">Typed it wrong? Send it again</button></div>";
     } else {
@@ -610,13 +612,13 @@ function renderOrder() {
         '<div class="formerr" id="txnErr" role="alert" hidden></div><button type="submit" class="btn" id="txnGo" style="margin-top:12px;min-height:52px;font-size:16px">I have paid</button></form>';
     }
     h += steps({label: "Payment"}, o.how) + '<div class="centertxt">We check your payment, then message you.</div>';
-    const q = waLink("Hello! I have a question about my order " + o.order + ".");
-    h += '<div class="foot">' + (q ? '<a class="btn wa" href="' + esc(q) + '" target="_blank" rel="noopener">' + WA_ICON + "Questions? Message us on WhatsApp</a>" : "") + '<button type="button" class="linkbtn" id="backShop">Back to the shop</button></div>';
+    const q = waLink(o.delivery_tbc ? "Hello! My order is " + o.order + " (delivery to: " + o.address + "). Please confirm the delivery fee." : "Hello! I have a question about my order " + o.order + ".");
+    h += '<div class="foot">' + (q ? '<a class="btn wa" href="' + esc(q) + '" target="_blank" rel="noopener">' + WA_ICON + (o.delivery_tbc ? "Ask for the delivery fee on WhatsApp" : "Questions? Message us on WhatsApp") + "</a>" : "") + '<button type="button" class="linkbtn" id="backShop">Back to the shop</button></div>';
   } else {
-    const msg = waLink("Hello! I placed order " + o.order + " on your online shop.\nName: " + o.name + "\n" + orderSummaryText(o) + "\n" + (o.how === "Delivery" ? "Delivery to: " + o.address : "Pickup") + ", paying cash.\nPlease confirm my order.");
+    const msg = waLink("Hello! I placed order " + o.order + " on your online shop.\nName: " + o.name + "\n" + orderSummaryText(o) + "\n" + (o.how === "Delivery" ? "Delivery to: " + o.address : "Pickup") + ", paying cash.\nPlease confirm my order" + (o.delivery_tbc ? " and the delivery fee." : "."));
     h += '<div class="box"><div class="t">Confirm your order on WhatsApp</div><div class="p">' + (msg ? "Tap the button and send the message. We pack your order once we reply." : "We will message you on " + esc(phoneShow(o.phone)) + " to confirm your order. Please keep your phone with you.") + "</div>" +
       (msg ? '<a class="btn wabig" id="waConfirm" href="' + esc(msg) + '" target="_blank" rel="noopener" style="margin-top:14px;border-radius:14px">' + WA_ICON + "Confirm on WhatsApp</a>" : "") + "</div>";
-    h += '<div class="panel" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="sm">You pay in cash</div><div class="sm" style="margin-top:2px">' + (o.how === "Delivery" ? "When you receive it" : "When you pick it up at the shop") + '</div></div><div class="amt" style="font-size:26px;letter-spacing:-.01em">' + esc(money(o.total)) + "</div></div>";
+    h += '<div class="panel" style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="sm">You pay in cash' + (o.delivery_tbc ? " (items only)" : "") + '</div><div class="sm" style="margin-top:2px">' + (o.how === "Delivery" ? (o.delivery_tbc ? "When you receive it. The delivery fee is confirmed on WhatsApp." : "When you receive it") : "When you pick it up at the shop") + '</div></div><div class="amt" style="font-size:26px;letter-spacing:-.01em">' + esc(money(o.total)) + "</div></div>";
     h += steps({label: "Confirm"}, o.how);
     h += '<div class="foot"><button type="button" class="btn dark" id="backShop" style="min-height:52px;font-size:16px">Back to the shop</button></div>';
   }
