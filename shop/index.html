@@ -118,26 +118,27 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .note a { font-weight: 700; }
 
 /* chips */
-.chips { display: flex; gap: 8px; padding: 12px 0 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; }
+.chips { display: flex; gap: 6px; padding: 8px 0 2px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; }
 .chips::-webkit-scrollbar { display: none; }
 .chips { scroll-padding-left: 16px; }
-.chip { flex: none; min-height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 14px; }
+.chip { flex: none; min-height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--btn); border-color: var(--btn-line); color: var(--on-btn); font-weight: 600; }
 
 /* grid + cards */
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 0; }
-@media (min-width: 560px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.pic { position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: var(--tint, var(--t0)); }
-.pic svg { height: 66%; width: auto; max-width: 70%; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 0; }
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.pic { position: relative; aspect-ratio: 1 / 1; overflow: hidden; min-height: 0; display: flex; align-items: center; justify-content: center; background: var(--tint, var(--t0)); }
+.pic svg { height: 62%; width: auto; max-width: 70%; }
 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--pic); }
 .card.sold .pic { opacity: .55; }
 .t0 { --tint: var(--t0); --lab: var(--l0); } .t1 { --tint: var(--t1); --lab: var(--l1); } .t2 { --tint: var(--t2); --lab: var(--l2); }
 .t3 { --tint: var(--t3); --lab: var(--l3); } .t4 { --tint: var(--t4); --lab: var(--l4); } .t5 { --tint: var(--t5); --lab: var(--l5); }
-.info { padding: 10px 12px 12px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.info h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
-.meta { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-.price { font-size: 15px; margin: 6px 0 8px; }
+.info { padding: 6px 7px 8px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.info h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 12.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.meta { font-size: 10px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.price { font-size: 12px; margin: 3px 0 5px; }
 .act { margin-top: auto; }
 .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--gold); color: var(--on-gold); font-size: 15px; font-weight: 700; text-decoration: none; text-align: center; }
 .btn:disabled { background: var(--line); color: var(--muted); cursor: default; }
@@ -146,6 +147,9 @@ body.noBar { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); }
 .btn.wa { background: var(--card); color: var(--green); border: 1.5px solid var(--green-line); font-size: 15px; }
 .btn.wabig { background: #1f5a3f; color: #fff; font-size: 16px; min-height: 52px; }
 .btn.small { min-height: 44px; font-size: 14px; }
+.card .btn { min-height: 32px; padding: 0 6px; border-radius: 8px; font-size: 12px; }
+.card .stepper { min-height: 32px; border-radius: 8px; }
+.card .stepper button { width: 32px; height: 30px; font-size: 17px; }
 .stepper { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-radius: 12px; border: 1px solid var(--gold); background: var(--bg); }
 .stepper button { width: 48px; height: 46px; border: 0; background: transparent; font-size: 22px; color: var(--ink); }
 .stepper b { font-family: var(--num); font-weight: 600; }
@@ -231,6 +235,81 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 .nophoto { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.4; padding: 0 8px; }
 .pic .nophoto { position: absolute; left: 0; right: 0; bottom: 6px; }
 .pic.nph svg { height: 52%; margin-bottom: 14px; }
+
+/* modern polish: tonal buttons, soft cards, compact forms */
+:root { --ok: #16a34a; --ok-bg: #e3f6ea; --ok-ink: #11793a; --no-bg: #fde8e6; --no-ink: #c4372c; --card-sh: 0 1px 2px rgba(43,35,32,.06), 0 4px 14px rgba(43,35,32,.06); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ok: #34d17a; --ok-bg: rgba(52,209,122,.16); --ok-ink: #7fe5ab; --no-bg: rgba(255,120,108,.16); --no-ink: #ff9a90; --card-sh: 0 1px 2px rgba(0,0,0,.3); } }
+:root[data-theme="dark"] { --ok: #34d17a; --ok-bg: rgba(52,209,122,.16); --ok-ink: #7fe5ab; --no-bg: rgba(255,120,108,.16); --no-ink: #ff9a90; --card-sh: 0 1px 2px rgba(0,0,0,.3); }
+.grid { gap: 10px; }
+.card { border: 0; border-radius: 16px; box-shadow: var(--card-sh); padding: 5px; }
+.pic { border-radius: 12px; }
+.pic img { border-radius: 12px; }
+.info { padding: 8px 5px 5px; }
+.info h3 { font-family: var(--sans); font-weight: 600; font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { font-size: 11px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow { display: flex; align-items: baseline; justify-content: space-between; gap: 3px; margin: 5px 0 7px; white-space: nowrap; }
+.info .prow .price { margin: 0; font-size: 12.5px; font-weight: 700; }
+.sz { font-size: 9px; color: var(--muted); background: var(--line); border-radius: 5px; padding: 1px 4px; }
+.card .btn { min-height: 32px; border-radius: 10px; font-size: 12.5px; font-weight: 700; background: var(--ok-bg); color: var(--ok-ink); }
+.card .btn:not(:disabled)::before { content: "+"; font-size: 16px; font-weight: 600; line-height: 1; margin-right: 2px; }
+.card .btn:disabled { background: var(--no-bg); color: var(--no-ink); }
+.card .stepper { min-height: 32px; border: 0; border-radius: 10px; background: var(--ok-bg); }
+.card .stepper button { color: var(--ok-ink); font-size: 18px; }
+.card .stepper b { color: var(--ok-ink); font-size: 13px; }
+.chip { border: 0; background: var(--card); box-shadow: var(--card-sh); }
+.chip[aria-pressed="true"] { box-shadow: none; }
+/* checkout */
+#s-checkout .back { width: 40px; height: 40px; border-radius: 12px; }
+#s-checkout .pagehead h1 { font-family: var(--sans); font-weight: 700; font-size: 20px; }
+#s-checkout .lines { border: 0; border-radius: 16px; box-shadow: var(--card-sh); padding: 2px 14px; margin-top: 10px; }
+#s-checkout .line { padding: 8px 0; font-size: 13.5px; }
+#s-checkout h2.q { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+.seg button { min-height: 40px; border: 0; border-radius: 12px; font-size: 14px; box-shadow: var(--card-sh); }
+.fields { gap: 8px; }
+.field span { font-size: 12px; margin: 0 0 3px 2px; }
+.in { min-height: 42px; padding: 0 12px; border-radius: 12px; font-size: 16px; border-color: var(--line); }
+textarea.in { min-height: 56px; padding: 10px 12px; }
+.pay { padding: 9px 12px; border: 0; border-radius: 14px; box-shadow: var(--card-sh); gap: 10px; }
+.pay + .pay { margin-top: 6px; }
+.pay[aria-pressed="true"] { border: 0; padding: 9px 12px; box-shadow: 0 0 0 2px var(--gold); }
+.pay .dot { width: 20px; height: 20px; border-radius: 10px; }
+.pay[aria-pressed="true"] .dot { border: 6px solid var(--gold); }
+.pay b { font-size: 14px; } .pay small { font-size: 12px; }
+.totals { border: 0; border-radius: 16px; box-shadow: var(--card-sh); padding: 10px 14px; font-size: 13.5px; }
+.totals .sum { font-size: 16px; }
+#coGo { min-height: 48px !important; font-size: 15px !important; border-radius: 14px; background: var(--btn); color: var(--on-btn); border: 1px solid var(--btn-line); }
+.bar .go { min-height: 48px; border-radius: 14px; }
+.req { color: var(--no-ink); font-style: normal; font-weight: 700; }
+.reqnote { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11px; margin-left: 6px; }
+.in::placeholder { font-size: 13px; color: var(--muted); opacity: .6; }
+.in { min-height: 40px; }
+.seg { display: inline-grid; grid-template-columns: repeat(2, auto); gap: 2px; padding: 3px; border-radius: 12px; background: var(--line); }
+.seg button { min-height: 32px; padding: 0 18px; border-radius: 9px; font-size: 13px; font-weight: 500; background: transparent; box-shadow: none; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: var(--card-sh); border-color: transparent; }
+
+/* step 3 */
+.done { padding-top: max(16px, env(safe-area-inset-top, 0px)); }
+.tick { width: 48px; height: 48px; border-radius: 24px; background: var(--ok-bg); color: var(--ok-ink); }
+.tick svg { width: 24px; height: 24px; }
+.done h1 { font-family: var(--sans); font-weight: 700; font-size: 20px; margin-top: 10px; }
+.panel { margin-top: 16px; background: var(--card); color: var(--ink); box-shadow: var(--card-sh); border-radius: 16px; padding: 14px 16px; text-align: left; }
+.panel .sm { font-size: 12.5px; color: var(--muted); opacity: 1; }
+.panel .big { font-size: 28px; font-weight: 700; color: var(--ink); }
+.momo { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+.momo .num { font-size: 18px; letter-spacing: .5px; }
+.momo button { min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--gold); color: var(--on-gold); font-size: 13px; }
+.box { border: 0; box-shadow: var(--card-sh); border-radius: 16px; padding: 14px 16px; text-align: left; }
+.box .t { font-size: 15px; }
+.box .p { font-size: 13px; }
+.okbox { border-radius: 16px; background: var(--ok-bg); color: var(--ok-ink); }
+.track { margin-top: 16px; font-size: 11.5px; }
+.track i { width: 22px; height: 22px; border-radius: 11px; border-width: 2px; border-color: var(--line); }
+.track .d i { background: var(--ok); border-color: var(--ok); }
+.track .c i { border: 3px solid var(--gold); }
+.btn.wabig { background: var(--btn); color: var(--on-btn); min-height: 46px; font-size: 15px; border-radius: 14px; }
+.btn.wa { background: var(--ok-bg); color: var(--ok-ink); border: 0; min-height: 44px; font-size: 14px; border-radius: 14px; }
+.btn.dark { background: var(--card); color: var(--ink); border: 0; box-shadow: var(--card-sh); min-height: 44px; font-size: 14px; border-radius: 14px; }
+#txnGo, #txnForm .btn { background: var(--btn); color: var(--on-btn); min-height: 46px; font-size: 15px; border-radius: 14px; }
 </style>
 </head>
 <body>
@@ -279,10 +358,10 @@ body.noBar .toast { bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
       <button type="button" data-how="Pickup" aria-pressed="false">Pickup</button>
     </div>
     <div class="fields" style="margin-top:16px">
-      <h2 class="q" style="margin:0">Your details</h2>
-      <label class="field"><span>Your name</span><input class="in" id="coName" name="name" autocomplete="name" maxlength="60" required></label>
-      <label class="field"><span>Phone number</span><input class="in" id="coPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 000 0000" maxlength="20" required></label>
-      <label class="field" id="coAddrWrap"><span>Delivery area and landmark</span><input class="in" id="coAddr" name="address" autocomplete="street-address" placeholder="e.g. Community 25, Tema, near the market" maxlength="160"></label>
+      <h2 class="q" style="margin:0">Your details <span class="reqnote">* required</span></h2>
+      <label class="field"><span>Your name <i class="req" aria-hidden="true">*</i></span><input class="in" id="coName" name="name" autocomplete="name" maxlength="60" required></label>
+      <label class="field"><span>Phone number <i class="req" aria-hidden="true">*</i></span><input class="in" id="coPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 000 0000" maxlength="20" required></label>
+      <label class="field" id="coAddrWrap"><span>Delivery area and landmark <i class="req" aria-hidden="true">*</i></span><input class="in" id="coAddr" name="address" autocomplete="street-address" placeholder="e.g. Community 25, Tema, near the market" maxlength="160"></label>
       <div id="coPickup" class="note" style="margin-top:0" hidden></div>
       <label class="field"><span>Note (optional)</span><textarea class="in" id="coNote" name="note" maxlength="200" placeholder="Gift wrap, a message, anything we should know"></textarea></label>
       <div class="hp" aria-hidden="true"><label>Website <input id="coHp" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -508,7 +587,7 @@ function renderGrid() {
   const items = DATA.items;
   if (!items.length) { $("#grid").innerHTML = '<div class="empty">Nothing is in the shop yet. Please check back soon.</div>'; return; }
   $("#grid").innerHTML = items.map(it => '<article class="card' + (it.sold_out || it.left < 1 ? " sold" : "") + '" data-sku="' + esc(it.sku) + '"' + (matches(it, FILTER) ? "" : " hidden") + ">" +
-    picHtml(it) + '<div class="info"><h3>' + esc(it.name) + '</h3><div class="meta">' + esc(itemMeta(it)) + '</div><div class="price amt">' + esc(money(it.price)) + '</div><div class="act">' + actHtml(it) + "</div></div></article>").join("");
+    picHtml(it) + '<div class="info"><h3>' + esc(it.name) + '</h3><div class="meta">' + esc(it.brand || it.category || "") + '</div><div class="prow"><span class="price amt">' + esc(money(it.price)) + "</span>" + (it.size_ml ? '<span class="sz">' + esc(it.size_ml) + "ml</span>" : "") + '</div><div class="act">' + actHtml(it) + "</div></div></article>").join("");
 }
 function applyFilter(key) {
   FILTER = key;
