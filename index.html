@@ -892,7 +892,7 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 </div>
 
 <!-- Product dialog -->
-<dialog id="dlgProduct">
+<dialog id="dlgProduct" tabindex="-1" autofocus>
   <form method="dialog" id="formProduct" autocomplete="off">
     <div class="dlg-head" id="prodTitle">Add item</div>
     <div class="dlg-body">
@@ -2005,7 +2005,9 @@ function openProduct(sku) {
   $("#openingWrap").classList.toggle("hidden", !!p);
   $("#btnDelProd").classList.toggle("hidden", !p);
   $("#prodErr").textContent = "";
-  $("#dlgProduct").showModal();
+  const dlg = $("#dlgProduct"); dlg.showModal();
+  // no box is focused on opening, so the phone keyboard stays away until a box is tapped
+  const a = document.activeElement; if (a && a !== dlg && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
 }
 $("#p_name").onblur = () => { $("#p_name").value = tc($("#p_name").value); }; $("#p_brand").onblur = () => { $("#p_brand").value = tc($("#p_brand").value); };
 $("#formProduct").onsubmit = async e => {
@@ -2020,13 +2022,18 @@ $("#formProduct").onsubmit = async e => {
   try {
     if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
     else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
+    // an edited item shows its new details at once; the full refresh then runs quietly behind it
+    const mine = editingSku && PRODUCTS.find(x => x.sku === editingSku);
+    if (mine) { Object.assign(mine, {name: body.name, brand: body.brand, category: body.category, size_ml: Number(body.size_ml) || 0, cost_price: Number(body.cost_price) || 0,
+      sell_price: Number(body.sell_price) || 0, supplier: body.supplier, notes: body.notes, barcode: body.barcode, in_shop: !!body.in_shop, audience: body.audience});
+      mine.retail_value = Math.round((Number(mine.stock) || 0) * mine.sell_price * 100) / 100; rerender(); }
     delete RID.prod; $("#dlgProduct").close(); toast(editingSku ? "Item updated" : "Item added", true); refresh();
   } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; btn.textContent = btnText; }
 };
 async function removeProduct(sku) {
   const p = PRODUCTS.find(x => x.sku === sku);
   if (!confirm(`Remove “${p.name}” from the app?\n\nIt disappears from the lists, but its history is kept and the removal is written to the Audit sheet.`)) return false;
-  try { await api("/api/products/" + encodeURIComponent(sku), {method: "DELETE"}); toast("Removed", true); refresh(); return true; }
+  try { await api("/api/products/" + encodeURIComponent(sku), {method: "DELETE"}); PRODUCTS = PRODUCTS.filter(x => x.sku !== sku); rerender(); toast("Removed", true); refresh(); return true; }
   catch (err) { toast(err.message); return false; }
 }
 $("#btnDelProd").onclick = async () => { if (await removeProduct(editingSku)) $("#dlgProduct").close(); };
