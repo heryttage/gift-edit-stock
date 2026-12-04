@@ -2019,14 +2019,21 @@ $("#formProduct").onsubmit = async e => {
     sell_price: $("#p_price").value, reorder_level: "",       // the low-stock level is always the Settings default (B5)
     opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim(), in_shop: $("#p_shop").checked, audience: $("#p_for").value};
   if (!editingSku) body.rid = rid_("prod", JSON.stringify(body));
+  let added = null;
   try {
     if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
-    else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
+    else added = await api("/api/products", {method: "POST", body: JSON.stringify(body)});
     // an edited item shows its new details at once; the full refresh then runs quietly behind it
     const mine = editingSku && PRODUCTS.find(x => x.sku === editingSku);
     if (mine) { Object.assign(mine, {name: body.name, brand: body.brand, category: body.category, size_ml: Number(body.size_ml) || 0, cost_price: Number(body.cost_price) || 0,
       sell_price: Number(body.sell_price) || 0, supplier: body.supplier, notes: body.notes, barcode: body.barcode, in_shop: !!body.in_shop, audience: body.audience});
       mine.retail_value = Math.round((Number(mine.stock) || 0) * mine.sell_price * 100) / 100; rerender(); }
+    if (added && added.sku && !PRODUCTS.some(x => x.sku === added.sku)) {      // a new item joins the list at once too (its code comes back from the server)
+      const op = Math.max(0, Number(body.opening_stock) || 0), cp = Number(body.cost_price) || 0, sp = Number(body.sell_price) || 0;
+      PRODUCTS.push({sku: added.sku, name: body.name, brand: body.brand, category: body.category, size_ml: Number(body.size_ml) || 0, cost_price: cp, sell_price: sp, reorder_level: LOW,
+        supplier: body.supplier, notes: body.notes, barcode: body.barcode, in_shop: !!body.in_shop, audience: body.audience, removed: false,
+        stock: op, status: op <= 0 ? "out" : (op <= LOW ? "low" : "ok"), stock_value: Math.round(op * cp * 100) / 100, batches: op > 0 ? [{q: op, c: cp}] : [], retail_value: Math.round(op * sp * 100) / 100});
+      rerender(); }
     delete RID.prod; $("#dlgProduct").close(); toast(editingSku ? "Item updated" : "Item added", true); refresh();
   } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; btn.textContent = btnText; }
 };
