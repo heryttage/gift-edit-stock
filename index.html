@@ -2218,8 +2218,8 @@ async function loadOrders(quiet) {
 const waCustomer = o => "https://wa.me/233" + String(o.phone || "").replace(/^0/, "") + "?text=" + encodeURIComponent("Hello " + o.name + ", this is " + ($("#brandName").textContent || "us") + " about your order " + o.id + ".");
 function ordCard(o) {
   const lines = o.items.map(i => `<div><span>${int(i.qty)} × ${esc(i.name)}${i.size_ml ? " · " + esc(i.size_ml) + " ml" : ""}</span><span>${money(i.qty * i.price)}</span></div>`).join("")
-    + (o.delivery ? `<div><span>Delivery</span><span>${money(o.delivery)}</span></div>` : "")
-    + `<div class="tot"><span>Total</span><span>${money(o.total)}</span></div>`;
+    + (o.delivery_tbc ? `<div><span>Delivery fee</span><span>to be confirmed</span></div>` : (o.delivery ? `<div><span>Delivery</span><span>${money(o.delivery)}</span></div>` : ""))
+    + `<div class="tot"><span>${o.delivery_tbc ? "Total (items only)" : "Total"}</span><span>${money(o.total)}</span></div>`;
   const how = o.how === "Delivery" ? "Delivery · " + esc(o.address) : "Pickup at the shop";
   let pay;
   if (o.pay === "MoMo") pay = o.txn ? `MoMo · transaction ID <b>${esc(o.txn)}</b>` : (o.status === "New" ? "MoMo · waiting for the customer's transaction ID" : "MoMo");
