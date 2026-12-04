@@ -554,6 +554,29 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
   .switch input:checked+.track{background:var(--gold-d)} .switch input:checked+.track::after{left:21px}
   .switch input:focus-visible+.track{outline:2px solid var(--gold);outline-offset:2px}
   .switch small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+  /* online shop orders (admin) */
+  .nbadge{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--out);color:#fff;font:700 11px/19px "Segoe UI",system-ui,sans-serif;text-align:center}
+  .bn-item{position:relative}
+  .bn-item .nbadge{position:absolute;top:1px;left:calc(50% + 6px);margin:0}
+  .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;align-items:start}
+  .ocard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh1)}
+  .ocard.isnew{border-color:var(--gold)}
+  .ohead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ohead b{font-size:15px}
+  .ohead .when{margin-left:auto;font-size:12px;color:var(--muted)}
+  .ostat{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+  .ostat.New{background:var(--low-bg);color:var(--low)} .ostat.Paid,.ostat.Delivered{background:var(--ok-bg);color:var(--ok)} .ostat.Cancelled{background:var(--out-bg);color:var(--out)}
+  .ocust{margin-top:6px;font-size:14px}
+  .ocust a{color:var(--gold-d);font-weight:600;text-decoration:none}
+  :root[data-theme="dark"] .ocust a{color:var(--gold)}
+  .olines{margin-top:8px;padding-top:6px;border-top:1px solid var(--rowline);font-size:14px}
+  .olines div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .olines .tot{font-weight:700;border-top:1px solid var(--rowline);margin-top:4px;padding-top:6px}
+  .opay{margin-top:8px;font-size:13px}
+  .opay.warn{color:var(--low)}
+  .onote{margin-top:4px;font-size:12.5px;color:var(--muted)}
+  .oact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .oact .btn{min-height:38px}
   .tag-cancel{display:inline-block;font-size:11px;font-weight:700;color:var(--out);background:var(--out-bg);border-radius:6px;padding:1px 6px;margin-left:6px;text-transform:uppercase;letter-spacing:.4px}
   .paytag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px}
   .tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
@@ -706,6 +729,7 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
       </div>
       <button class="sb-item" type="button" data-tab="insights" data-owner title="Insights (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><span>Insights</span></button>
       <button class="sb-item" type="button" data-tab="inventory" title="Inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
+      <button class="sb-item" type="button" data-tab="orders" data-owner title="Online shop orders (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span><span class="nbadge hidden" data-ordbadge></span></button>
       <button class="sb-item" type="button" data-tab="movements" title="History"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
       <button class="sb-item" type="button" data-tab="team" data-owner title="Team (admin only)"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
       <button class="sb-item" id="btnDownload" type="button" title="Open the Google Sheet (admin only)" aria-label="Open Google Sheets"><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><span>Google Sheets</span></button>
@@ -730,6 +754,7 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 <nav class="bottomnav" id="bottomNav" aria-label="Pages">
   <button class="bn-item" type="button" data-tab="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-dash"/></svg><span>Dashboard</span></button>
   <button class="bn-item" type="button" data-tab="inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
+  <button class="bn-item" type="button" data-tab="orders" data-owner><svg class="ic" aria-hidden="true"><use href="#i-bag"/></svg><span>Orders</span><span class="nbadge hidden" data-ordbadge></span></button>
   <button class="bn-item" type="button" data-tab="movements"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
   <button class="bn-item" type="button" data-tab="team" data-owner><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Team</span></button>
 </nav>
@@ -833,6 +858,15 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
     </div></div>
     <div class="pline" id="insLabel"></div>
     <div id="insights"></div>
+  </section>
+
+  <!-- ORDERS (admin): the online shop -->
+  <section id="tab-orders" class="hidden">
+    <div class="toolbar">
+      <select id="ordFilter" aria-label="Show orders"><option value="open">To handle</option><option value="all">All orders</option><option value="New">New</option><option value="Paid">Paid</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option></select>
+      <a class="btn" id="ordShopLink" href="shop/" target="_blank" rel="noopener">Open the shop</a>
+    </div>
+    <div id="orders"></div>
   </section>
 
   <!-- TEAM (owner) -->
@@ -949,6 +983,19 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
       <div class="err" id="pinErr"></div>
     </div>
     <div class="dlg-foot"><button type="button" class="btn" id="pinClose" style="display:none">Close</button><button type="submit" class="btn primary">Open</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgOrder">
+  <form method="dialog" id="formOrder" autocomplete="off">
+    <div class="dlg-head" id="ordTitle"></div>
+    <div class="dlg-body">
+      <div class="full" id="ordWhat"></div>
+      <div class="full hint" id="ordHelp"></div>
+      <div class="full" id="ordReasonWrap"><label>Reason <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><input id="ordReason" maxlength="120" placeholder="e.g. customer changed their mind"></div>
+      <div class="err" id="ordErr"></div>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn" data-close>Back</button><button type="submit" class="btn primary" id="ordGo">Confirm</button></div>
   </form>
 </dialog>
 
@@ -1291,7 +1338,8 @@ function applyRole() {
   $("#moveType").classList.toggle("hidden", !o); if (!o) $("#moveType").value = "";
   $("#btnMove span").textContent = o ? "Stock movement" : "Record a sale";
   $("#roleFoot").textContent = o ? "Admin" : "Staff";
-  if ((CURTAB === "team" || CURTAB === "insights") && !o) showTab("dashboard", true);
+  if ((CURTAB === "team" || CURTAB === "insights" || CURTAB === "orders") && !o) showTab("dashboard", true);
+  setOrdBadge(ORD_NEW);
   showDTab(DTAB);
 }
 // a short two-note beep for every success message (the first tap anywhere unlocks sound on phones)
@@ -1325,9 +1373,10 @@ function toast(msg, ok, sub) {
 const badge = p => ({ok: '<span class="badge ok">In stock</span>', low: '<span class="badge low">Low</span>', out: '<span class="badge out">Out</span>'}[p.status]);
 
 /* ---------- tabs and the left menu ---------- */
-const TITLES = {dashboard: "Dashboard", insights: "Insights", inventory: "Inventory", movements: "History", team: "Team"};
+const TITLES = {dashboard: "Dashboard", insights: "Insights", inventory: "Inventory", orders: "Orders", movements: "History", team: "Team"};
 const DTITLES = {overview: "Overview", sales: "Sales", fin: "Financials"};
 let CURTAB = "dashboard", DTAB = "overview";
+let ORDERS = [], ORD_NEW = 0, ORD_AT = 0, ORD_LOADING = false, ORD_ERR = "", ORD_ACT = null;
 const validDTab = n => (isOwner() ? ["overview", "sales", "fin"] : ["overview", "sales"]).includes(n);   // staff never get Financials
 function updateNav() {
   document.querySelectorAll("#sbNav .sb-item").forEach(b => {
@@ -1351,13 +1400,14 @@ function showDTab(name) {                      // switch between Overview / Sale
   updateNav();
 }
 function showTab(name, localOnly) {            // localOnly: draw from what is already on the phone, no server trip
-  if ((name === "team" || name === "insights") && !isOwner()) name = "dashboard";
+  if ((name === "team" || name === "insights" || name === "orders") && !isOwner()) name = "dashboard";
   CURTAB = name;
   document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
   updateNav();
   if (name === "dashboard" || name === "team") loadDashboard(localOnly);
   if (name === "insights") loadInsights(localOnly);
   if (name === "inventory") renderInventory();
+  if (name === "orders") { if (localOnly && ORD_AT) renderOrders(); else loadOrders(); }
   if (name === "movements" && !localOnly) loadMovements();
 }
 function go(tab, dtab) {
@@ -1394,6 +1444,7 @@ function applyBoot(d) {
   const c = d.config;
   CUR = c.currency; LOW = c.lowLevel; SHEET_URL = c.sheetUrl || ""; ROLE = c.role || "owner";
   PRODUCTS = d.products; SUMMARY = d.summary; RECENT = d.movements; TEAM = d.staff || [];
+  if (d.shop_new !== undefined) setOrdBadge(d.shop_new);
   BOOTREPORT = d.report || null; if (BOOTREPORT && PMODE === "today") REPORT = BOOTREPORT;
   if (BOOTREPORT && !FILTERS_READY) { FILTERS_READY = true; setupFilters(); }
   BOOT_AT = Date.now();
@@ -1418,9 +1469,9 @@ const loadProducts = loadBoot;
 async function refresh() {
   BOOT_AT = 0; GEN++; Object.keys(REPCACHE).forEach(k => REPCACHE[k].t = 0); HCACHE = {}; await loadBoot();      // old period reports stay on screen at once and refresh quietly
   if (isOwner() && PMODE !== "today") loadReport();          // keep a chosen period up to date after a sale or restock
-  if (activeTab() === "movements") loadMovements(); else if (activeTab() === "insights") loadInsights(); else rerender();
+  if (activeTab() === "movements") loadMovements(); else if (activeTab() === "insights") loadInsights(); else if (activeTab() === "orders") loadOrders(true); else rerender();
 }
-function rerender() { const t = activeTab(); if (t === "dashboard" || t === "team") renderDashboard(); else if (t === "inventory") renderInventory(); else if (t === "insights") renderInsights(); }
+function rerender() { const t = activeTab(); if (t === "dashboard" || t === "team") renderDashboard(); else if (t === "inventory") renderInventory(); else if (t === "insights") renderInsights(); else if (t === "orders") renderOrders(); }
 
 /* ---------- dashboard ---------- */
 async function loadDashboard(localOnly) {
@@ -2149,6 +2200,78 @@ $("#formCancel").onsubmit = async e => {
     delete RID["cancel" + CANCELING];
     $("#dlgCancel").close(); toast("Sale cancelled", true, r.new_stock + " now in stock"); CANCELING = 0; refresh();
   } catch (err) { $("#cancelErr").textContent = err.message === OFFLINE_MSG ? "Internet connectivity weak, not cancelled. Try again." : err.message; }
+  finally { btn.disabled = false; }
+};
+
+/* ---- online shop orders (admin) ---- */
+function setOrdBadge(n) {
+  ORD_NEW = Number(n) || 0;
+  document.querySelectorAll("[data-ordbadge]").forEach(b => { b.textContent = ORD_NEW > 99 ? "99+" : String(ORD_NEW); b.classList.toggle("hidden", !ORD_NEW || !isOwner()); });
+}
+async function loadOrders(quiet) {
+  if (!isOwner()) return;
+  ORD_LOADING = !ORDERS.length; ORD_ERR = ""; renderOrders();
+  try { const d = await request("orders", {}, quiet); ORDERS = d.orders || []; ORD_AT = Date.now(); setOrdBadge(d.new_count); }
+  catch (e) { ORD_ERR = e.message; }
+  ORD_LOADING = false; renderOrders();
+}
+const waCustomer = o => "https://wa.me/233" + String(o.phone || "").replace(/^0/, "") + "?text=" + encodeURIComponent("Hello " + o.name + ", this is " + ($("#brandName").textContent || "us") + " about your order " + o.id + ".");
+function ordCard(o) {
+  const lines = o.items.map(i => `<div><span>${int(i.qty)} × ${esc(i.name)}${i.size_ml ? " · " + esc(i.size_ml) + " ml" : ""}</span><span>${money(i.qty * i.price)}</span></div>`).join("")
+    + (o.delivery ? `<div><span>Delivery</span><span>${money(o.delivery)}</span></div>` : "")
+    + `<div class="tot"><span>Total</span><span>${money(o.total)}</span></div>`;
+  const how = o.how === "Delivery" ? "Delivery · " + esc(o.address) : "Pickup at the shop";
+  let pay;
+  if (o.pay === "MoMo") pay = o.txn ? `MoMo · transaction ID <b>${esc(o.txn)}</b>` : (o.status === "New" ? "MoMo · waiting for the customer's transaction ID" : "MoMo");
+  else pay = "Cash · the customer confirms on WhatsApp";
+  const warn = o.status === "New" && o.pay === "MoMo" && !o.txn;
+  const acts = o.status === "New" ? `<button class="btn primary" type="button" data-oact="orderPaid" data-oid="${esc(o.id)}">Mark as paid</button><button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>`
+    : o.status === "Paid" ? `<button class="btn primary" type="button" data-oact="orderDelivered" data-oid="${esc(o.id)}">Delivered</button><button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>`
+    : o.status === "Delivered" ? `<button class="btn danger" type="button" data-oact="orderCancel" data-oid="${esc(o.id)}">Cancel</button>` : "";
+  return `<div class="ocard${o.status === "New" ? " isnew" : ""}">
+    <div class="ohead"><b>${esc(o.id)}</b><span class="ostat ${esc(o.status)}">${esc(o.status)}</span><span class="when">${esc(o.placed)}</span></div>
+    <div class="ocust"><b>${esc(o.name)}</b> · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="${waCustomer(o)}" target="_blank" rel="noopener">WhatsApp</a></div>
+    <div class="subtle">${how}</div>
+    <div class="olines">${lines}</div>
+    <div class="opay${warn ? " warn" : ""}">${pay}</div>
+    ${o.note ? `<div class="onote">Note: ${esc(o.note)}</div>` : ""}
+    ${acts ? `<div class="oact">${acts}</div>` : ""}</div>`;
+}
+function renderOrders() {
+  const box = $("#orders"); if (!box) return;
+  if (ORD_LOADING) { box.innerHTML = '<div class="empty">Loading orders…</div>'; return; }
+  if (ORD_ERR && !ORDERS.length) { box.innerHTML = `<div class="empty">${esc(ORD_ERR)}</div>`; return; }
+  const f = $("#ordFilter").value;
+  const list = ORDERS.filter(o => f === "all" || (f === "open" ? (o.status === "New" || o.status === "Paid") : o.status === f));
+  box.innerHTML = list.length ? `<div class="ogrid">${list.map(ordCard).join("")}</div>`
+    : `<div class="empty">${f === "open" ? "No orders to handle right now. New online orders show up here." : "No orders to show."}</div>`;
+}
+$("#ordFilter").onchange = renderOrders;
+if (!API_URL) $("#ordShopLink").classList.add("hidden");
+const ORD_TEXT = {
+  orderPaid: ["Mark this order as paid?", "The items are taken out of stock and the sale is recorded in your sales and profit. Before you do this, check that the money has reached you (for MoMo, the transaction ID in your MoMo message).", false, "Mark as paid"],
+  orderDelivered: ["Mark this order as delivered?", "", false, "Delivered"],
+  orderCancel: ["Cancel this order?", "If it was already paid, the sales are cancelled too and the items go back in stock. Nothing is deleted.", true, "Cancel the order"]
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-oact]"); if (!b) return;
+  const o = ORDERS.find(x => x.id === b.dataset.oid); if (!o) return;
+  const t = ORD_TEXT[b.dataset.oact]; ORD_ACT = {action: b.dataset.oact, id: o.id};
+  $("#ordTitle").textContent = t[0]; $("#ordWhat").innerHTML = `<b>${esc(o.id)} · ${esc(o.name)} · ${money(o.total)}</b>`;
+  $("#ordHelp").textContent = t[1]; $("#ordHelp").classList.toggle("hidden", !t[1]); $("#ordReasonWrap").classList.toggle("hidden", !t[2]);
+  $("#ordReason").value = ""; $("#ordErr").textContent = ""; $("#ordGo").textContent = t[3]; $("#ordGo").className = "btn " + (b.dataset.oact === "orderCancel" ? "danger" : "primary");
+  $("#dlgOrder").showModal();
+});
+$("#formOrder").onsubmit = async e => {
+  e.preventDefault();
+  if (!ORD_ACT) return;
+  const btn = $("#ordGo"); if (btn.disabled) return; btn.disabled = true;
+  try { if (!WHO) await askName(); } catch (x) {}
+  try {
+    const r = await request(ORD_ACT.action, {order: ORD_ACT.id, by: WHO, reason: $("#ordReason").value});
+    $("#dlgOrder").close();
+    toast(r.status === "Paid" ? "Order marked as paid" : r.status === "Delivered" ? "Order delivered" : "Order cancelled", true, ORD_ACT.id); ORD_ACT = null; refresh();
+  } catch (err) { $("#ordErr").textContent = err.message === OFFLINE_MSG ? "Internet connectivity weak, not saved. Try again." : err.message; }
   finally { btn.disabled = false; }
 };
 
