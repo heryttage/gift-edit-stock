@@ -545,6 +545,15 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
   .seg.four label{padding:8px 4px;font-size:13px;min-height:40px;box-sizing:border-box}
   .btn.cancelbtn{color:var(--out);margin-top:6px;min-height:36px}
   .cancelled-row{opacity:.62} .cancelled-row .name{text-decoration:line-through}
+  .shop-tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:0 6px;line-height:15px;border-radius:8px;background:rgba(176,141,87,.16);color:var(--gold-d);margin-left:6px;vertical-align:middle;white-space:nowrap}
+  :root[data-theme="dark"] .shop-tag{color:var(--gold)}
+  .dlg-body label.switch{display:flex;align-items:center;gap:12px;cursor:pointer;text-transform:none;letter-spacing:0;font:600 14px var(--ui,inherit);color:var(--ink);margin:0;min-height:44px}
+  .switch input{position:absolute;opacity:0;width:1px;height:1px}
+  .switch .track{flex:none;width:46px;height:28px;border-radius:14px;background:#8b7f73;position:relative;transition:background .15s}
+  .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fffdf9;transition:left .15s}
+  .switch input:checked+.track{background:var(--gold-d)} .switch input:checked+.track::after{left:21px}
+  .switch input:focus-visible+.track{outline:2px solid var(--gold);outline-offset:2px}
+  .switch small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
   .tag-cancel{display:inline-block;font-size:11px;font-weight:700;color:var(--out);background:var(--out-bg);border-radius:6px;padding:1px 6px;margin-left:6px;text-transform:uppercase;letter-spacing:.4px}
   .paytag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px}
   .tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
@@ -565,6 +574,81 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
     body.printing #printArea{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;padding:8mm;background:#fff}
     body.printing{background:#fff!important}
   }
+/* ---- compact cards (phones): tidy pass, Dec 2026 ---- */
+@media(max-width:720px){
+  .pcard{padding:9px 12px !important;margin-bottom:8px !important;border-radius:14px !important}
+  .pcard .name{font-size:15px !important;line-height:1.25}
+  .pcard .subtle{font-size:12px !important;line-height:1.3}
+  .pcard .sku{font-size:11px !important}
+  .pc-top{gap:8px !important}
+  .pc-stock{min-width:50px !important;padding:4px 8px !important;border-radius:14px !important;line-height:1.1 !important}
+  .pc-stock b{font-size:16px !important}
+  .pc-stock small{font-size:8.5px !important;letter-spacing:.4px !important}
+  .pc-meta{font-size:12.5px !important;margin:5px 0 0 !important}
+  .pcard .batch{font-size:11.5px !important;margin:1px 0 7px !important}
+  .pc-actions{gap:6px !important}
+  .pc-actions .btn{padding:5px 6px !important;font-size:12.5px !important;border-radius:99px !important}
+  .pc-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 12px;margin:5px 0 7px}
+  .pc-info .pc-meta{margin:0 !important}
+  .pc-info .batch{margin:0 !important}
+  .pc-stock{min-width:44px !important;padding:3px 7px !important}
+  .pc-stock b{font-size:14px !important}
+  .pc-stock small{font-size:8px !important;letter-spacing:.3px !important}
+  .pcard{padding:8px 11px !important;margin-bottom:7px !important}
+  .pc-actions .btn{padding:4px 6px !important;font-size:12px !important}
+  .pc-info .batch{font-size:9.5px !important;opacity:.85}
+  .pc-stock{min-width:52px !important;padding:4px 11px !important}.pc-stock small{font-size:7px !important;letter-spacing:.3px !important}.pc-stock b{font-size:14px !important}
+  .pcard .shop-tag{font-size:7.5px !important;line-height:13px !important;padding:0 5px !important;margin-left:5px !important;letter-spacing:.3px !important}
+  /* panels on Dashboard / Sales / Financials / Team */
+  #tab-dashboard .panel,#tab-team .panel{padding:11px 13px !important;margin-bottom:10px !important;border-radius:14px !important}
+  #tab-dashboard .panel h2,#tab-team .panel h2{font-size:14px !important;margin:0 0 4px !important}
+  #tab-dashboard .more{font-size:12px !important}
+  .empty{padding:14px 8px !important;font-size:13px !important}
+  #tab-dashboard .panel .empty,#tab-team .panel .empty{padding:10px 6px !important}
+  #tab-dashboard .mrow{padding:6px 0 !important;gap:8px !important}
+  #tab-dashboard .mrow .name,#tab-dashboard .panel table .name{font-size:13.5px !important;line-height:1.25 !important}
+  #tab-dashboard .mrow small,#tab-dashboard .panel table .subtle,#tab-dashboard .panel table .sku{font-size:11px !important;line-height:1.3 !important}
+  #tab-dashboard .mrow .mr b{font-size:14px !important}
+  .btn.sm,.mrow .btn,.mcard .btn,.panel .btn.sm{padding:3px 10px !important;font-size:12px !important;min-height:0 !important;border-radius:99px !important}
+  #tab-dashboard .panel table td{padding:6px 4px !important;font-size:13px !important}
+  #tab-dashboard .panel table .badge{font-size:11px !important;padding:2px 8px !important}
+  #tab-dashboard .grid21>div:not(.panel),#tab-dashboard .grid2>div:not(.panel){margin:0 !important}
+  #tab-dashboard .hint,#tab-dashboard p.subtle{font-size:11.5px !important;line-height:1.4 !important}
+  /* insights */
+  .inshead{padding:10px 14px !important;margin-bottom:9px !important;border-radius:14px !important}
+  .inshead h2{font-size:clamp(17px,4.4vw,20px) !important;margin:0 0 2px !important}
+  .inshead p{font-size:12.5px !important;line-height:1.4 !important}
+  .insgrid{gap:8px !important;margin-bottom:9px !important}
+  .insc{padding:8px 13px !important;border-radius:14px !important}
+  .insc h3{font-size:13.5px !important;margin:0 0 2px !important}
+  .insc p{font-size:12.5px !important;line-height:1.4 !important}
+  .insnote{font-size:11px !important}
+  /* history cards */
+  .mcard{padding:8px 11px !important;margin-bottom:7px !important;border-radius:14px !important}
+  .mcard .name{font-size:13.5px !important}
+}
+/* dark mode: the chosen option (Cash / MoMo / Stock in...) is a clear gold pill */
+:root[data-theme="dark"] .seg{background:#1b1512}
+:root[data-theme="dark"] .dtabs-m button.active{background:var(--gold);color:#1b1512;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .dtabs-m{background:#1b1512}
+:root[data-theme="dark"] .seg label:has(input:checked){background:var(--gold);color:#1b1512;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .seg label:has(input:checked) span{font-weight:700}
+/* readable text on the gold buttons (dark brown on gold) */
+.btn.primary,.topbar .btn.primary,.fab{color:#2b2320 !important;text-shadow:none}
+.btn.primary:hover{background:linear-gradient(180deg,#cfae77,#b8935a) !important;border-color:#a07c46 !important}
+/* Inventory table on desktop: the item name keeps its room, the buttons are never cut off */
+@media(min-width:721px){
+  #tab-inventory table td:first-child{min-width:190px}
+  #tab-inventory table td.actions{white-space:nowrap}
+  #tab-inventory table td,#tab-inventory table th{padding-left:7px;padding-right:7px}
+}
+@media(min-width:721px) and (max-width:1400px){.c-md{display:none}}
+@media(min-width:721px) and (max-width:1500px){#dv-sales .grid21{grid-template-columns:1fr}}
+/* sales tables on desktop: the item column keeps its room and the Cancel button is never cut off */
+.salesT{width:100%}
+.salesT td:nth-child(2){min-width:130px}
+.salesT td:last-child,.salesT th:last-child{white-space:nowrap;text-align:right}
+.salesT .name{white-space:normal}
 </style>
 </head>
 <body>
@@ -788,8 +872,10 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
       </div>
       <div><label>Cost price *</label><input id="p_cost" type="number" min="0" step="any" required></div>
       <div><label>Sell price *</label><input id="p_price" type="number" min="0" step="any" required></div>
+      <div><label>For <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><select id="p_for"><option value="">Not set</option><option>Women</option><option>Men</option><option>Unisex</option></select></div>
       <div id="openingWrap"><label>Opening stock</label><input id="p_opening" type="number" min="0" step="1" value="0"></div>
       <div class="full"><label>Barcode or QR code <span class="subtle" style="text-transform:none;letter-spacing:0">(optional)</span></label><div class="rowflex"><input id="p_barcode" maxlength="64" placeholder="Scan it or type it" autocapitalize="off" autocomplete="off"><button type="button" class="btn" id="btnScanProd" aria-label="Scan a barcode or QR code" title="Scan a barcode or QR code"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg></button></div></div>
+      <div class="full"><label class="switch"><input type="checkbox" id="p_shop"><span class="track" aria-hidden="true"></span><span>Show in the online shop<small>Customers can see and order this item.</small></span></label></div>
       <div class="full"><label>Supplier</label><input id="p_supplier"></div>
       <div class="full"><label>Notes</label><textarea id="p_notes" rows="2"></textarea></div>
       <div class="err" id="prodErr"></div>
@@ -1323,14 +1409,14 @@ function applyBoot(d) {
 }
 function loadBoot() {
   if (!bootInflight) {
-    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); return d; })
+    bootInflight = request("boot", {by: WHO, recent: 30}).then(d => { if (d.v === undefined || d.v !== CHG) HCACHE = {}; CHG = d.v === undefined ? null : d.v; LAST_FULL = Date.now(); applyBoot(d); saveCache(d); noteCheck(); schedulePrefetch(); return d; })
       .finally(() => { bootInflight = null; });
   }
   return bootInflight;
 }
 const loadProducts = loadBoot;
 async function refresh() {
-  BOOT_AT = 0; REPCACHE = {}; HCACHE = {}; await loadBoot();
+  BOOT_AT = 0; GEN++; Object.keys(REPCACHE).forEach(k => REPCACHE[k].t = 0); HCACHE = {}; await loadBoot();      // old period reports stay on screen at once and refresh quietly
   if (isOwner() && PMODE !== "today") loadReport();          // keep a chosen period up to date after a sale or restock
   if (activeTab() === "movements") loadMovements(); else if (activeTab() === "insights") loadInsights(); else rerender();
 }
@@ -1350,15 +1436,16 @@ function todayRows(list) {
     <div class="mc-r"><b>${int(m.qty)}×</b><small>${money(m.qty * m.unit_price)}</small></div></div>`).join("");
 }
 /* ---- owner: sales performance for any period ---- */
-let FILTERS_READY = false, REPCACHE = {}, REPORT = null, BOOTREPORT = null, PMODE = "today", PSEQ = 0, PLOADING = false, PERR = "";
+let GEN = 0, FILTERS_READY = false, REPCACHE = {}, REPORT = null, BOOTREPORT = null, PMODE = "today", PSEQ = 0, PLOADING = false, PERR = "";
+window.PMODE_NOW = () => PMODE;
 const pad2 = n => String(n).padStart(2, "0");
 const ymd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
 const toDate = s => new Date(s + "T12:00:00");
 const addDays = (s, n) => { const d = toDate(s); d.setDate(d.getDate() + n); return ymd(d); };
 const baseToday = () => (REPORT && REPORT.today) || (BOOTREPORT && BOOTREPORT.today) || ymd(new Date());
 const nice = s => toDate(s).toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"});
-function periodArgs() {
-  const t = baseToday();
+function periodArgs(mode) {
+  const t = baseToday(), PMODE = mode || window.PMODE_NOW();
   if (PMODE === "7d") return {from: addDays(t, -6), to: t};
   if (PMODE === "30d") return {from: addDays(t, -29), to: t};
   if (PMODE === "range") { const f = $("#pFrom").value || t, to = $("#pTo").value || f; return {from: f, to: to}; }
@@ -1391,12 +1478,37 @@ $("#pMode").onchange = filterChanged;
 async function loadReport() {
   if (!isOwner()) return;
   if (PMODE === "today" && BOOTREPORT) { REPORT = BOOTREPORT; PLOADING = false; PERR = ""; renderPerf(); return; }
-  const args = periodArgs(), key = JSON.stringify(args), hit = REPCACHE[key];
-  if (hit && Date.now() - hit.t < 60000) { REPORT = hit.r; PLOADING = false; PERR = ""; renderPerf(); return; }     // same period again: no trip
+  const args = periodArgs(), key = JSON.stringify(args), hit = REPCACHE[key], gen = GEN;
+  if (hit) {                                                                          // seen before: show it at once, no waiting
+    REPORT = hit.r; PLOADING = false; PERR = ""; renderPerf();
+    if (Date.now() - hit.t < 60000) return;                                           // still fresh: no trip
+    const seq = ++PSEQ;                                                               // older: refresh quietly behind the scenes
+    try { const r = await request("report", args, true); if (seq !== PSEQ || gen !== GEN) return; REPORT = r; REPCACHE[key] = {t: Date.now(), r}; renderPerf(); } catch (e) {}
+    return;
+  }
   const seq = ++PSEQ; PLOADING = true; PERR = ""; renderPerf();
   try { const r = await request("report", args); if (seq !== PSEQ) return; REPORT = r; REPCACHE[key] = {t: Date.now(), r}; }
   catch (e) { if (seq !== PSEQ) return; PERR = e.message || "Could not load this period."; }
   PLOADING = false; renderPerf();
+}
+/* quietly load the common periods in the background, so choosing one later shows at once */
+let PREF_ON = false;
+function schedulePrefetch() {
+  if (!isOwner() || PREF_ON || window.NO_PREFETCH) return;
+  PREF_ON = true; const cache = REPCACHE, gen = GEN;
+  setTimeout(async () => {
+    const done = () => { PREF_ON = false; };
+    if (gen !== GEN) return done();
+    const t = baseToday(), d = n => ({from: addDays(t, -(n - 1)), to: t}), p7 = d(7), p30 = d(30), y = Number(t.slice(0, 4)), mo = Number(t.slice(5, 7));
+    const list = [p7, p30, {from: t.slice(0, 8) + "01", to: ymd(new Date(y, mo, 0))},
+      {from: addDays(p7.from, -7), to: addDays(p7.from, -1)}, {from: addDays(p30.from, -30), to: addDays(p30.from, -1)}];
+    for (const a of list) {
+      if (gen !== GEN || document.hidden) return done();
+      const key = JSON.stringify(a); if (cache[key]) continue;
+      try { const r = await request("report", a, true); if (gen !== GEN) return done(); cache[key] = {t: Date.now(), r}; } catch (e) { return done(); }
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }, 3000);
 }
 function trendHtml(r, tall) {
   if (HIDE) return `<div class="hiddenchart">${ic("eyeoff")}<span>Chart hidden while amounts are hidden. Choose <b>Show amounts</b> to see it.</span></div>`;
@@ -1423,16 +1535,20 @@ function costNote(m) {
   return "Cost: " + m.parts.map(x => nItems(x[0]) + " at " + money(x[1])).join(" + ") + (m.parts.length > 1 ? " = " + money(m.cost) : "");
 }
 /* one sale line: phone = compact row, desktop = table */
-function salesRows(list, empty) {
+function salesRows(list, empty, compact) {
   if (!list.length) return `<div class="empty" style="padding:18px 8px">${empty}</div>`;
   const when = m => { const d = String(m.date); return d.slice(8, 10) + "/" + d.slice(5, 7) + " " + d.slice(11, 16); };   // 30/11 11:15
   return `<div class="only-mobile">${list.map(m => `<div class="mrow"><div><div class="name">${esc(m.name)}${payTag(m)}</div>
       <small>${esc(when(m))}${m.by ? " · " + esc(m.by) : ""}${m.note ? " · " + esc(m.note) : ""}</small>${costNote(m) ? `<small class="costnote">${esc(costNote(m))}</small>` : ""}${cancelBtn(m, m.qty)}</div>
       <div class="mr"><b>${money(m.qty * m.unit_price)}</b><small>${int(m.qty)}× · <span class="${m.profit < 0 ? "neg" : "pos"}">+${money(m.profit)}</span></small></div></div>`).join("")}</div>
-    <div class="only-desktop" style="overflow-x:auto"><table><thead><tr><th>When</th><th>Item</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Cost</th><th class="num">Profit</th><th>Paid</th><th>By</th><th></th></tr></thead><tbody>
+    <div class="only-desktop" style="overflow-x:auto">${compact ? `<table class="salesT compact"><thead><tr><th>When</th><th>Item</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Profit</th><th></th></tr></thead><tbody>
+    ${list.map(m => `<tr><td class="sku">${esc(when(m))}</td><td><div class="name">${esc(m.name)}${payTag(m)}</div><div class="subtle">${esc([m.by, m.note].filter(Boolean).join(" · "))}</div></td>
+      <td class="num">${int(m.qty)}</td><td class="num">${money(m.qty * m.unit_price)}</td>
+      <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${cancelBtn(m, m.qty)}</td></tr>`).join("")}</tbody></table>` :
+    `<table class="salesT"><thead><tr><th>When</th><th>Item</th><th class="num">Qty</th><th class="num">Amount</th><th class="num">Cost</th><th class="num">Profit</th><th>Paid</th><th>By</th><th></th></tr></thead><tbody>
     ${list.map(m => `<tr><td class="sku">${esc(when(m))}</td><td><div class="name">${esc(m.name)}</div>${m.note ? `<div class="subtle">${esc(m.note)}</div>` : ""}${costNote(m) ? `<div class="subtle costnote">${esc(costNote(m))}</div>` : ""}</td>
       <td class="num">${int(m.qty)}</td><td class="num">${money(m.qty * m.unit_price)}</td><td class="num">${money(m.cost)}</td>
-      <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${esc(m.payment || "")}</td><td>${esc(m.by)}</td><td>${cancelBtn(m, m.qty)}</td></tr>`).join("")}</tbody></table></div>`;
+      <td class="num ${m.profit < 0 ? "neg" : "pos"}">${money(m.profit)}</td><td>${esc(m.payment || "")}</td><td>${esc(m.by)}</td><td>${cancelBtn(m, m.qty)}</td></tr>`).join("")}</tbody></table>`}</div>`;
 }
 const topList = (list, empty) => list.length ? `<table>${list.map(t => `
     <tr><td><div class="name">${esc(t.name)}</div><div class="sku">${esc(t.sku)}</div></td>
@@ -1487,7 +1603,7 @@ function renderPerf() {
   const chart = trendHtml(r, false);
   $("#trend").innerHTML = chart; $("#ovTrendPanel").classList.toggle("hidden", !chart);
   $("#finTrend").innerHTML = trendHtml(r, true) || '<div class="empty" style="padding:18px 8px">A chart needs more than one day. Pick a longer period.</div>';
-  $("#ovSales").innerHTML = salesRows(r.sales.slice(0, 5), "No sales in this period.");
+  $("#ovSales").innerHTML = salesRows(r.sales.slice(0, 5), "No sales in this period.", true);
   $("#top").innerHTML = topList(r.top.slice(0, 5), "No sales in this period.");
   $("#topFull").innerHTML = topList(r.top, "No sales in this period.");
   $("#periodSales").innerHTML = salesRows(r.sales, "No sales in this period.")
@@ -1555,8 +1671,16 @@ function insRanges() {
 async function loadInsights(localOnly) {
   if (!isOwner()) return;
   if (localOnly && INS) { renderInsights(); return; }
-  if (Date.now() - BOOT_AT > 20000) await loadBoot();
-  const R = insRanges(), seq = ++INSSEQ; INSLOAD = true; INSERR = ""; renderInsights();
+  const R = insRanges(), seq = ++INSSEQ, cache = REPCACHE, gen = GEN, k1 = JSON.stringify({from: R.from, to: R.to}), k2 = JSON.stringify({from: R.pf, to: R.pt});
+  if (cache[k1] && cache[k2]) {                                                       // both periods seen before: show at once
+    INS = {R, cur: cache[k1].r, prev: cache[k2].r}; INSLOAD = false; INSERR = ""; renderInsights();
+    if (Date.now() - Math.min(cache[k1].t, cache[k2].t) < 60000) return;
+    try { const [cur, prev] = await Promise.all([request("report", {from: R.from, to: R.to}, true), request("report", {from: R.pf, to: R.pt}, true)]);
+      if (seq !== INSSEQ || gen !== GEN) return; cache[k1] = {t: Date.now(), r: cur}; cache[k2] = {t: Date.now(), r: prev}; INS = {R, cur, prev}; renderInsights(); } catch (e) {}
+    return;
+  }
+  if (!INS && Date.now() - BOOT_AT > 20000) await loadBoot();
+  INSLOAD = true; INSERR = ""; renderInsights();
   const get = async a => { const key = JSON.stringify(a), hit = REPCACHE[key]; if (hit && Date.now() - hit.t < 60000) return hit.r; const r = await request("report", a); REPCACHE[key] = {t: Date.now(), r}; return r; };
   try { const [cur, prev] = await Promise.all([get({from: R.from, to: R.to}), get({from: R.pf, to: R.pt})]); if (seq !== INSSEQ) return; INS = {R, cur, prev}; }
   catch (e) { if (seq !== INSSEQ) return; INSERR = e.message || "Could not load the insights."; }
@@ -1689,7 +1813,7 @@ function moreInventory() { INV_SHOW += INV_BATCH; renderInventory(); }
 function filteredInventory() {
   const q = $("#q").value.trim().toLowerCase(), f = $("#statusFilter").value;
   return PRODUCTS.filter(p => (!f || (f === "attn" ? p.status !== "ok" : p.status === f)) &&
-    (!q || [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode].some(x => String(x || "").toLowerCase().includes(q))));
+    (!q || (p._s || (p._s = [p.name, p.brand, p.sku, p.category, p.supplier, p.barcode].map(x => String(x || "").toLowerCase()).join("\u0001"))).includes(q)));
 }
 function renderInventory() {
   renderStockCards();
@@ -1706,16 +1830,16 @@ function renderInventory() {
   const more = total > rows.length ? `<div style="text-align:center;margin:12px 0"><div class="subtle" style="margin-bottom:8px">Showing ${rows.length} of ${total} items</div><button class="btn" id="invMore" onclick="moreInventory()">Show ${Math.min(INV_BATCH, total - rows.length)} more</button></div>` : "";
   if (SMALL.matches) { $("#inventory").innerHTML = fifoHint + invCards(rows) + more; return; }
   $("#inventory").innerHTML = fifoHint + `<div class="only-desktop"><table><thead><tr>
-    <th>Item</th><th>Category</th><th class="num">Size</th><th class="num">Stock</th>
-    ${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num">Margin</th><th class="num">Stock at cost</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
+    <th>Item</th><th class="num">Size</th><th class="num">Stock</th>
+    ${isOwner() ? '<th class="num">Cost</th>' : ""}<th class="num">Price</th>${isOwner() ? '<th class="num c-md">Margin</th><th class="num">Stock at cost</th>' : ""}<th>Status</th><th></th></tr></thead><tbody>
     ${rows.map(p => {
       const margin = p.sell_price ? Math.round((p.sell_price - (p.cost_price || 0)) / p.sell_price * 100) : 0;
       return `<tr>
-      <td><div class="name">${esc(p.name)}</div><div class="subtle">${esc(p.brand)}</div><div class="sku">${esc(p.sku)}</div>${batchLine(p)}</td>
-      <td>${esc(p.category)}</td><td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
+      <td><div class="name">${esc(p.name)}${shopTag(p)}</div><div class="subtle">${esc([p.brand, p.category, p.audience].filter(Boolean).join(" · "))}</div><div class="sku">${esc(p.sku)}</div>${batchLine(p)}</td>
+      <td class="num">${p.size_ml ? p.size_ml + " ml" : ""}</td>
       <td class="num"><b>${int(p.stock)}</b></td>
       ${isOwner() ? `<td class="num">${money(p.cost_price)}</td>` : ""}<td class="num">${price(p.sell_price)}</td>
-      ${isOwner() ? `<td class="num">${margin}%</td><td class="num">${money(p.stock_value)}</td>` : ""}<td>${badge(p)}</td>
+      ${isOwner() ? `<td class="num c-md">${margin}%</td><td class="num">${money(p.stock_value)}</td>` : ""}<td>${badge(p)}</td>
       <td class="actions">
         ${isOwner() ? `<button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')" title="Stock in" aria-label="Stock in">${ic("plus")}</button>` : ""}
         <button class="btn sm" onclick="openMove('${esc(p.sku)}','OUT')" title="Sell / stock out" aria-label="Sell">${ic("minus")}</button>
@@ -1724,18 +1848,18 @@ function renderInventory() {
       </td></tr>`;}).join("")}
     </tbody></table></div>` + more;
 }
+const shopTag = p => isOwner() && p.in_shop ? '<span class="shop-tag">In shop</span>' : "";
 function invCards(rows) {
   const word = {ok: "in stock", low: "low", out: "out"};
   return `<div class="only-mobile">${rows.map(p => `
     <div class="pcard">
       <div class="pc-top">
-        <div><div class="name">${esc(p.name)}</div>
-          <div class="subtle">${esc([p.brand, p.size_ml ? p.size_ml + " ml" : "", p.category].filter(Boolean).join(" · "))}</div>
+        <div><div class="name">${esc(p.name)}${shopTag(p)}</div>
+          <div class="subtle">${esc([p.brand, p.size_ml ? p.size_ml + " ml" : "", p.category, p.audience].filter(Boolean).join(" · "))}</div>
           <div class="sku">${esc(p.sku)}</div></div>
         <div class="pc-stock ${p.status}"><b>${int(p.stock)}</b><small>${word[p.status]}</small></div>
       </div>
-      <div class="pc-meta"><span>Price <b>${price(p.sell_price)}</b></span></div>
-      ${batchLine(p)}
+      <div class="pc-info"><div class="pc-meta"><span>Price <b>${price(p.sell_price)}</b></span></div>${batchLine(p)}</div>
       <div class="pc-actions">
         ${isOwner() ? `<button class="btn in" onclick="openMove('${esc(p.sku)}','IN')">${ic("plus")} Stock in</button>` : ""}
         <button class="btn out" onclick="openMove('${esc(p.sku)}','OUT')">${ic("minus")} Sell</button>
@@ -1743,7 +1867,9 @@ function invCards(rows) {
       </div>
     </div>`).join("")}</div>`;
 }
-$("#q").oninput = renderInventory; $("#statusFilter").onchange = renderInventory;
+let QRAF = 0;
+$("#q").oninput = () => { cancelAnimationFrame(QRAF); QRAF = requestAnimationFrame(() => setTimeout(renderInventory, 60)); };      // wait for a pause in typing
+$("#statusFilter").onchange = renderInventory;
 
 /* ---------- movements ---------- */
 // Staff don't see what was paid when restocking (the server blanks it too)
@@ -1824,6 +1950,7 @@ function openProduct(sku) {
   $("#p_cost").value = p ? p.cost_price : ""; $("#p_price").value = p ? p.sell_price : "";
   $("#p_opening").value = 0;
   $("#p_supplier").value = p ? p.supplier : ""; $("#p_notes").value = p ? p.notes : ""; $("#p_barcode").value = p ? (p.barcode || "") : "";
+  $("#p_shop").checked = p ? !!p.in_shop : false; $("#p_for").value = p ? (p.audience || "") : "";
   $("#openingWrap").classList.toggle("hidden", !!p);
   $("#btnDelProd").classList.toggle("hidden", !p);
   $("#prodErr").textContent = "";
@@ -1836,7 +1963,7 @@ $("#formProduct").onsubmit = async e => {
   const body = {sku: $("#p_sku").value, name: tc($("#p_name").value.trim()), brand: tc($("#p_brand").value.trim()),
     category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
     sell_price: $("#p_price").value, reorder_level: "",       // the low-stock level is always the Settings default (B5)
-    opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim()};
+    opening_stock: $("#p_opening").value || 0, by: WHO, supplier: $("#p_supplier").value, notes: $("#p_notes").value, barcode: $("#p_barcode").value.trim(), in_shop: $("#p_shop").checked, audience: $("#p_for").value};
   if (!editingSku) body.rid = rid_("prod", JSON.stringify(body));
   try {
     if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
