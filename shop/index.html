@@ -637,6 +637,9 @@ function renderBar() {
   $("#barAmt").textContent = n ? money(t) : "";
   $("#barGo").hidden = !n;
   $("#barGo").disabled = !(DATA && DATA.open);
+  const showBar = !$("#s-shop").hidden && n > 0;        // an empty bottom strip is not shown: the bar only appears once the bag has something
+  $("#bar").hidden = !showBar;
+  document.body.classList.toggle("noBar", !showBar);
 }
 
 /* ---------- photos (customers see them; the admin can change them) ---------- */
