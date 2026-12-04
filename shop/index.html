@@ -16,6 +16,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gift Edit Shop">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -404,7 +410,7 @@ function applyData(d) {
   const firstTime = !DATA;
   DATA = d;
   $("#brand").innerHTML = esc(d.business || "The Gift Edit Gallery");
-  document.title = (d.business || "The Gift Edit Gallery") + " · Shop";
+  document.title = (d.business || "The Gift Edit Gallery") + " Online Shop";
   // clamp the bag to what is on sale and left
   let changed = false, removed = 0;
   Object.keys(BAG).forEach(s => {
