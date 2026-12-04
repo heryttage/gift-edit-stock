@@ -1,7 +1,7 @@
 {
  "id": "/shop/",
- "name": "The Gift Edit Gallery Shop",
- "short_name": "The Gift Edit Gallery Shop",
+ "name": "Gift Edit Shop",
+ "short_name": "Gift Edit Shop",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
