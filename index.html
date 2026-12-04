@@ -551,7 +551,7 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
   .switch input{position:absolute;opacity:0;width:1px;height:1px}
   .switch .track{flex:none;width:46px;height:28px;border-radius:14px;background:#8b7f73;position:relative;transition:background .15s}
   .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fffdf9;transition:left .15s}
-  .switch input:checked+.track{background:var(--gold-d)} .switch input:checked+.track::after{left:21px}
+  .switch input:checked+.track{background:#2f7d4f} .switch input:checked+.track::after{left:21px}
   .switch input:focus-visible+.track{outline:2px solid var(--gold);outline-offset:2px}
   .switch small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
   /* online shop orders (admin) */
@@ -2011,6 +2011,7 @@ $("#p_name").onblur = () => { $("#p_name").value = tc($("#p_name").value); }; $(
 $("#formProduct").onsubmit = async e => {
   e.preventDefault();
   const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  const btnText = btn.textContent; btn.textContent = "Saving…";      // saving goes to Google and back: show that it is working
   const body = {sku: $("#p_sku").value, name: tc($("#p_name").value.trim()), brand: tc($("#p_brand").value.trim()),
     category: $("#p_category").value, size_ml: $("#p_size").value || 0, cost_price: $("#p_cost").value,
     sell_price: $("#p_price").value, reorder_level: "",       // the low-stock level is always the Settings default (B5)
@@ -2020,7 +2021,7 @@ $("#formProduct").onsubmit = async e => {
     if (editingSku) await api("/api/products/" + encodeURIComponent(editingSku), {method: "PUT", body: JSON.stringify(body)});
     else await api("/api/products", {method: "POST", body: JSON.stringify(body)});
     delete RID.prod; $("#dlgProduct").close(); toast(editingSku ? "Item updated" : "Item added", true); refresh();
-  } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; }
+  } catch (err) { $("#prodErr").textContent = err.message; } finally { btn.disabled = false; btn.textContent = btnText; }
 };
 async function removeProduct(sku) {
   const p = PRODUCTS.find(x => x.sku === sku);
