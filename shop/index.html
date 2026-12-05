@@ -327,6 +327,11 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
 .brandwrap { min-width: 0; }
 .tagline { margin-top: 5px; font-size: 10.5px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); line-height: 1; }
 .adminbar .wrap { gap: 10px; }
+/* signed-in admin: the dark bar sits below the phone's clock and network icons so every button can be tapped */
+.adminbar { padding-top: env(safe-area-inset-top, 0px); position: relative; z-index: 17; }
+body.isAdmin .top { top: env(safe-area-inset-top, 0px); padding-top: 12px; }
+body.isAdmin .pagehead { padding-top: 12px; }
+body.isAdmin::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 16; }
 .adminback { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(243, 230, 200, .35); color: var(--on-panel); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
 #adminTxt { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.25; opacity: .8; text-align: center; }
 .adminbar button { flex: none; white-space: nowrap; }
@@ -931,6 +936,7 @@ async function checkAdmin() {
   if (!r || !r.ok || !r.data || r.data.role !== "owner") return;
   ADMIN = true;
   $("#admin").hidden = false;
+  document.body.classList.add("isAdmin");
 }
 
 /* ---------- wiring ---------- */
