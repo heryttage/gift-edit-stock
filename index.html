@@ -255,8 +255,8 @@ try{var ms=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m
   @media(max-width:899px){
     .sidebar{position:fixed;left:0;top:0;bottom:0;width:272px;height:auto;transform:translateX(-102%);visibility:hidden;transition:transform .2s ease,visibility 0s .2s}
     .app.drawer .sidebar{transform:none;visibility:visible;transition:transform .2s ease;box-shadow:8px 0 30px rgba(0,0,0,.4)}
-    .sb-backdrop{position:fixed;inset:0;background:rgba(20,14,10,.55);z-index:25;opacity:0;pointer-events:none;transition:opacity .2s;display:block}
-    .app.drawer .sb-backdrop{opacity:1;pointer-events:auto}
+    .sb-backdrop{position:fixed;inset:0;background:rgba(20,14,10,.55);z-index:25;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s;display:block}
+    .app.drawer .sb-backdrop{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s}
     .app.rail .sidebar{width:272px}
     .app.rail .brand span#brandName,.app.rail .brand small{display:revert}
     .app.rail .brand small{display:block}
@@ -676,9 +676,8 @@ input::placeholder,textarea::placeholder{font-size:14px;letter-spacing:0;opacity
 .salesT .name{white-space:normal}
 
 /* iPhone Home Screen app: the page runs under the clock and battery, so that strip is painted in the page colour, light or dark, like the shop */
-body{padding-top:env(safe-area-inset-top,0px)}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:200;pointer-events:none}
-.topbar{top:env(safe-area-inset-top,0px)}
+/* no separate fixed strip any more (the iPhone read it as the top colour): the page header itself reaches up under the clock, exactly like the shop's */
+@media(max-width:899px){.topbar{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}}
 .sidebar{padding-top:env(safe-area-inset-top,0px)}
 /* phone bottom menu: a floating rounded bar; icons only, the current tab also shows its name */
 @media(max-width:899px){
@@ -1658,7 +1657,7 @@ function attentionHtml(list, more) {
     <td class="actions"><button class="btn sm" onclick="openMove('${esc(p.sku)}','IN')">Restock</button></td></tr>`).join("")}</table>${more}`;
 }
 /* the dashboard views (Overview / Sales / Financials) share one period filter and never reload the page */
-function placeBar() { const h = document.querySelector("header.topbar"); if (h) document.documentElement.style.setProperty("--hh", "calc(env(safe-area-inset-top, 0px) + " + h.offsetHeight + "px)"); }
+function placeBar() { const h = document.querySelector("header.topbar"); if (h) document.documentElement.style.setProperty("--hh", h.offsetHeight + "px"); }
 window.addEventListener("resize", placeBar); placeBar();
 function renderPerf() {
   const r = REPORT, s = SUMMARY;
