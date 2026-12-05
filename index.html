@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* apply the saved (or system) light/dark choice before anything is drawn, so there is no flash */
 (function(){var t="";try{t=localStorage.getItem("giftedit_theme")||""}catch(e){}
-var d=t?t==="dark":window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches;
+var d=t==="dark";
 document.documentElement.dataset.theme=d?"dark":"light";
 var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?"#14100e":"#2b2320";
 var sb=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(sb)sb.content=d?"black-translucent":"default";})();</script>
@@ -1110,7 +1110,7 @@ try { THEME = localStorage.getItem("giftedit_theme") || ""; localStorage.removeI
 const fmtMoney = n => Number(n || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const money = n => CUR + " " + (HIDE ? "\u2022\u2022\u2022\u2022" : fmtMoney(n));
 const price = n => isOwner() ? money(n) : CUR + " " + fmtMoney(n);      // staff always see selling prices (they quote them to customers); totals and takings still follow the eye
-const isDark = () => THEME ? THEME === "dark" : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+const isDark = () => THEME === "dark";                  // always opens light; dark only after the person switches it on
 function applyPrefs() {
   const d = isDark();
   document.documentElement.dataset.theme = d ? "dark" : "light";
