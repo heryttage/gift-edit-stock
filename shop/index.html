@@ -414,9 +414,9 @@ body.isAdmin::before { content: ""; position: fixed; left: 0; right: 0; top: 0; 
     </div>
     <div class="fields" style="margin-top:16px">
       <h2 class="q" style="margin:0">Your details <span class="reqnote">* required</span></h2>
-      <label class="field"><span>Your name <i class="req" aria-hidden="true">*</i></span><input class="in" id="coName" name="name" autocomplete="name" maxlength="60" required></label>
-      <label class="field"><span>Phone number <i class="req" aria-hidden="true">*</i></span><input class="in" id="coPhone" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 000 0000" maxlength="20" required></label>
-      <label class="field" id="coAddrWrap"><span>Delivery area and landmark <i class="req" aria-hidden="true">*</i></span><input class="in" id="coAddr" name="address" autocomplete="street-address" placeholder="e.g. Community 25, Tema, near the market" maxlength="160"></label>
+      <label class="field"><span>Your name <i class="req" aria-hidden="true">*</i></span><input class="in" id="coName" name="name" autocomplete="off" maxlength="60" required></label>
+      <label class="field"><span>Phone number <i class="req" aria-hidden="true">*</i></span><input class="in" id="coPhone" name="tel" type="tel" inputmode="tel" autocomplete="off" placeholder="024 000 0000" maxlength="20" required></label>
+      <label class="field" id="coAddrWrap"><span>Delivery area and landmark <i class="req" aria-hidden="true">*</i></span><input class="in" id="coAddr" name="address" autocomplete="off" placeholder="e.g. Community 25, Tema, near the market" maxlength="160"></label>
       <div id="coPickup" class="note" style="margin-top:0" hidden></div>
       <label class="field"><span>Note (optional)</span><textarea class="in" id="coNote" name="note" maxlength="200" placeholder="Gift wrap, a message, anything we should know"></textarea></label>
       <div class="hp" aria-hidden="true"><label>Website <input id="coHp" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -759,10 +759,7 @@ function renderCheckout() {
     (HOW === "Delivery" ? '<div><span class="muted">Delivery</span><span class="amt">' + (tbc ? "To be confirmed" : esc(money(fee))) + "</span></div>" : "") +
     '<div class="sum"><span>' + (tbc ? "Total (items only)" : "Total") + '</span><span class="amt">' + esc(money(sub + fee)) + "</span></div>" +
     (tbc ? '<p class="muted" style="margin:8px 0 0;font-size:13px;line-height:1.45">The delivery fee is not included yet. We will confirm it with you on WhatsApp.</p>' : "");
-  const saved = (() => { try { return JSON.parse(store.get("ge_me") || "{}"); } catch (e) { return {}; } })();
-  if (!$("#coName").value && saved.name) $("#coName").value = saved.name;
-  if (!$("#coPhone").value && saved.phone) $("#coPhone").value = saved.phone;
-  if (!$("#coAddr").value && saved.address) $("#coAddr").value = saved.address;
+  store.del("ge_me");   // checkout details are never kept: each order starts with an empty form (this also clears what older visits saved)
   $("#coGo").textContent = busy ? "Placing your order…" : "Place order";
   $("#coGo").disabled = busy || !DATA.open;
 }
@@ -795,7 +792,8 @@ async function placeOrder(ev) {
   }
   store.sdel("ge_rid");
   tellShop(r.data.order, r.data.code, 0);
-  store.set("ge_me", JSON.stringify({name, phone, address: addr}));
+  store.del("ge_me");
+  ["#coName", "#coPhone", "#coAddr", "#coNote"].forEach(id => { const f = $(id); if (f) f.value = ""; });
   ORDER = Object.assign({}, r.data, {name, phone, address: payload.address, txn: ""});
   store.set("ge_order", JSON.stringify(ORDER));
   BAG = {}; saveBag();
