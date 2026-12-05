@@ -320,12 +320,43 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
 .search input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 .search button { position: absolute; right: 5px; width: 32px; height: 32px; border: 0; border-radius: 16px; background: var(--line); color: var(--muted); font-size: 18px; line-height: 1; }
 .nomatch { padding: 28px 8px; font-size: 14px; }
+
+/* the top (shop name, light/dark switch, bag) stays in view while scrolling */
+.top { position: sticky; top: 0; z-index: 15; background: var(--bg); margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: 8px; box-shadow: none; }
+.step { margin-top: 10px; }
+.brandwrap { min-width: 0; }
+.tagline { margin-top: 5px; font-size: 10.5px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); line-height: 1; }
+.adminbar .wrap { gap: 10px; }
+.adminback { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(243, 230, 200, .35); color: var(--on-panel); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
+#adminTxt { flex: 1; min-width: 0; font-size: 11.5px; line-height: 1.25; opacity: .8; text-align: center; }
+.adminbar button { flex: none; white-space: nowrap; }
+/* a smaller bag button and light/dark switch, in proportion to the shop name */
+.topr { gap: 8px; }
+.bagbtn { width: 40px; height: 40px; border-radius: 11px; }
+.bagbtn svg { width: 19px; height: 19px; }
+.modeswitch { width: 64px; height: 40px; padding: 3px; }
+.modeswitch .ms-thumb { top: 3px; left: 3px; width: 32px; height: 32px; }
+:root[data-theme="dark"] .modeswitch .ms-thumb { transform: translateX(24px); }
+.modeswitch svg { width: 16px; height: 16px; }
+.badge { top: -5px; right: -5px; min-width: 18px; height: 18px; font-size: 11px; }
+@media (max-width: 360px) { .modeswitch { width: 60px; } :root[data-theme="dark"] .modeswitch .ms-thumb { transform: translateX(20px); } }
+/* clear the bag */
+.bar .wrap { display: flex; align-items: center; gap: 8px; }
+.bar .go { flex: 1; min-width: 0; width: auto; white-space: nowrap; }
+.bar .clr { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 48px; padding: 0 13px; border: 0; border-radius: 14px; background: var(--no-bg); color: var(--no-ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bar .clr svg { width: 20px; height: 20px; flex: none; }
+.bar .go { gap: 10px; }
+.toast.mini { padding: 7px 8px 7px 14px; border-radius: 999px; font-size: 13px; line-height: 1.2; white-space: nowrap; }
+.toast.mini .undo { margin-left: 8px; padding: 3px 8px; font-size: 13px; }
+.toast .undo { margin-left: 12px; padding: 4px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--gold); font-weight: 700; font-size: inherit; text-decoration: underline; }
+.clrlink { color: var(--no-ink) !important; }
 </style>
 </head>
 <body>
 
 <div id="admin" class="adminbar" hidden>
   <div class="wrap">
+    <a class="adminback" id="adminBack" href="../">&lsaquo; Stock app</a>
     <span id="adminTxt">Signed in as admin · only you see this</span>
     <button type="button" id="adminSwitch">Item photos</button>
   </div>
@@ -334,7 +365,10 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
 <!-- 1 · SHOP -->
 <main id="s-shop" class="wrap" hidden>
   <div class="top">
-    <h1 class="brand" id="brand">The Gift Edit<br>Gallery</h1>
+    <div class="brandwrap">
+      <h1 class="brand" id="brand">The Gift Edit<br>Gallery</h1>
+      <div class="tagline">Online shop</div>
+    </div>
     <div class="topr">
       <button type="button" class="modeswitch" id="btnTheme" aria-label="Switch to dark mode" title="Switch between light and dark mode">
         <span class="ms-thumb" aria-hidden="true"></span>
@@ -366,7 +400,7 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
     <div><h1>Checkout</h1><div class="step">Step 2 of 3</div></div>
   </div>
   <div class="lines" id="coLines"></div>
-  <div id="coEditWrap" style="text-align:right" hidden><button type="button" class="linkbtn" id="coEdit" style="width:auto;display:inline-flex;padding:0 4px;text-decoration:underline">Change my bag</button></div>
+  <div id="coEditWrap" style="text-align:right" hidden><button type="button" class="linkbtn clrlink" id="coClear" style="width:auto;display:inline-flex;padding:0 4px;margin-right:14px;text-decoration:underline">Clear bag</button><button type="button" class="linkbtn" id="coEdit" style="width:auto;display:inline-flex;padding:0 4px;text-decoration:underline">Change my bag</button></div>
   <form id="coForm" novalidate autocomplete="on">
     <h2 class="q">How do you want to get it?</h2>
     <div class="seg" id="coHow" role="group" aria-label="Delivery or pickup">
@@ -404,6 +438,7 @@ textarea.in { min-height: 56px; padding: 10px 12px; }
 
 <div class="bar" id="bar" hidden>
   <div class="wrap">
+    <button type="button" class="clr" id="barClear" aria-label="Clear bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
     <button type="button" class="go" id="barGo"><span id="barTxt">Go to checkout</span><span class="amt" id="barAmt"></span></button>
   </div>
 </div>
@@ -473,7 +508,7 @@ function money(n) {
 function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 function hashIdx(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 6; }
 function showToast(msg) {
-  const t = $("#toast"); t.textContent = msg; t.hidden = false;
+  const t = $("#toast"); t.classList.remove("mini"); t.textContent = msg; t.hidden = false;
   clearTimeout(showToast.t); showToast.t = setTimeout(() => { t.hidden = true; }, 3200);
 }
 function phoneShow(p) { const d = String(p || "").replace(/\D/g, ""); return d.length === 10 ? d.slice(0, 3) + " " + d.slice(3, 6) + " " + d.slice(6) : String(p || ""); }
@@ -919,6 +954,19 @@ document.addEventListener("click", ev => {
   if (t.dataset.pay) { PAYM = t.dataset.pay; return renderCheckout(); }
 });
 $("#barGo").onclick = () => { if (bagCount() > 0) go("checkout", true); };
+/* clear the whole bag with one tap; a short "Undo" message lets the customer take it back */
+function restoreCards() { document.querySelectorAll("#grid .card").forEach(c => updateCard(c.dataset.sku)); renderBar(); }
+function clearBag() {
+  const before = Object.assign({}, BAG);
+  if (!Object.keys(before).length) return;
+  BAG = {}; saveBag(); restoreCards();
+  if (!$("#s-checkout").hidden) go("shop", true);
+  const t = $("#toast"); t.classList.add("mini"); t.innerHTML = 'Bag cleared <button type="button" class="undo" id="undoClear">Undo</button>'; t.hidden = false;
+  $("#undoClear").onclick = () => { BAG = before; saveBag(); restoreCards(); t.hidden = true; clearTimeout(showToast.t); };
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => { t.hidden = true; }, 5000);
+}
+$("#barClear").onclick = clearBag;
+$("#coClear").onclick = clearBag;
 $("#q").addEventListener("input", e => { QUERY = e.target.value; applyFilter(FILTER); });
 $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
 function clearSearch() { QUERY = ""; $("#q").value = ""; applyFilter(FILTER); }
@@ -936,7 +984,7 @@ $("#adminSwitch").onclick = () => { if ($("#s-photos").hidden) go("photos", true
   try { ORDER = JSON.parse(store.get("ge_order") || "null"); } catch (e) { ORDER = null; }
   if (!API_URL) { $("#s-shop").hidden = false; $("#grid").innerHTML = '<div class="empty">The shop is not connected yet.</div>'; return; }
   const c = loadCached();
-  $("#s-shop").hidden = false; $("#bar").hidden = false;
+  $("#s-shop").hidden = false; renderBar();       // the bottom bar shows only when the bag has something, also while the shop is still loading
   if (c) applyData(c); else skeleton();
   loadShop(true);
   checkAdmin();
