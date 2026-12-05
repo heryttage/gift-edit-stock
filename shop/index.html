@@ -784,7 +784,7 @@ async function placeOrder(ev) {
   coError("");
   let rid = store.sget("ge_rid"); if (!rid) { rid = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => b.toString(16).padStart(2, "0")).join(""); store.sset("ge_rid", rid); }
   busy = true; renderCheckout();
-  const payload = {name, phone, how: HOW, address: HOW === "Delivery" ? addr : "", pay: PAYM, note: $("#coNote").value.trim(), hp: $("#coHp").value, rid, items: lines.map(l => ({sku: l.it.sku, qty: l.q}))};
+  const payload = {name, phone, how: HOW, address: HOW === "Delivery" ? addr : "", pay: PAYM, note: $("#coNote").value.trim(), hp: $("#coHp").value, rid, defer: true, items: lines.map(l => ({sku: l.it.sku, qty: l.q}))};
   let r; try { r = await api("shopOrder", payload, "", 45000); } catch (e) { r = {ok: false, error: e.message}; }
   busy = false;
   if (!r || !r.ok) {
@@ -794,12 +794,24 @@ async function placeOrder(ev) {
     return;
   }
   store.sdel("ge_rid");
+  tellShop(r.data.order, r.data.code, 0);
   store.set("ge_me", JSON.stringify({name, phone, address: addr}));
   ORDER = Object.assign({}, r.data, {name, phone, address: payload.address, txn: ""});
   store.set("ge_order", JSON.stringify(ORDER));
   BAG = {}; saveBag();
   loadShop(false);
   go("order", true);
+}
+
+/* The order is saved, so the customer already has the order number. This second call (it survives the page being closed) asks the server to send the shop owner the Telegram alert, so the customer never waits for Telegram. It tries again a few times if the signal drops. */
+function tellShop(order, code, tries) {
+  if (!API_URL || !order || !code) return;
+  try {
+    fetch(API_URL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({action: "shopNotify", payload: {order, code}}), keepalive: true})
+      .then(r => r.json())
+      .then(j => { if (!j || (!j.ok && j.code !== "NOTFOUND")) throw new Error("retry"); })
+      .catch(() => { if (tries < 3) setTimeout(() => tellShop(order, code, tries + 1), 4000 * (tries + 1)); });
+  } catch (e) {}
 }
 
 /* ---------- order received ---------- */
