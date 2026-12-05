@@ -503,6 +503,15 @@ function api(action, payload, session, ms) {
     .finally(() => clearTimeout(timer));
 }
 
+/* wake the server up while the customer fills in the form, so Place order and I have paid do not wait for a cold start */
+function warmUp() {
+  const now = Date.now();
+  if (warmUp.at && now - warmUp.at < 120000) return;
+  warmUp.at = now;
+  try { api("shopItems", {}, "", 25000).catch(() => {}); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ORDER && !ORDER.txn && ORDER.pay === "MoMo" && !$("#s-order").hidden) warmUp(); });
+
 /* ---------- small helpers ---------- */
 function cur() { return (DATA && DATA.currency) || "GH₵"; }
 function money(n) {
@@ -547,8 +556,8 @@ function go(name, push) {
   if (push) { const h = name === "shop" ? "" : "#" + name; if (location.hash !== h && (h || location.hash)) history.pushState(null, "", location.pathname + location.search + h); }
   window.scrollTo(0, 0);
   if (name === "shop") renderBar();
-  if (name === "checkout") renderCheckout();
-  if (name === "order") renderOrder();
+  if (name === "checkout") { renderCheckout(); warmUp(); }
+  if (name === "order") { renderOrder(); if (ORDER && ORDER.pay === "MoMo" && !ORDER.txn) warmUp(); }
   if (name === "photos") renderPhotos();
 }
 function route() {
@@ -849,11 +858,18 @@ async function sendTxn(ev) {
   const fail = m => { err.textContent = m; err.hidden = false; };
   if (!/^[A-Za-z0-9 \-]{4,30}$/.test(v)) return fail("Please type the transaction ID exactly as it is in the MoMo message.");
   err.hidden = true;
-  const b = $("#txnGo"); b.disabled = true; b.textContent = "Sending…";
-  let r; try { r = await api("shopPaid", {order: ORDER.order, code: ORDER.code, txn: v}); } catch (e) { r = {ok: false, error: e.message}; }
-  if (!r || !r.ok) { b.disabled = false; b.textContent = "I have paid"; return fail((r && r.error) || OFFLINE); }
-  ORDER.txn = v; store.set("ge_order", JSON.stringify(ORDER));
+  /* show "Thank you" at once and send it in the background; if it does not go through, the form comes back with the ID still typed in */
+  const o = ORDER;
+  o.txn = v; store.set("ge_order", JSON.stringify(o));
   renderOrder(); window.scrollTo(0, 0);
+  let r; try { r = await api("shopPaid", {order: o.order, code: o.code, txn: v}); } catch (e) { r = {ok: false, error: e.message}; }
+  if (r && (r.ok || r.code === "DUP")) return;
+  o.txn = ""; store.set("ge_order", JSON.stringify(o));
+  if (ORDER !== o || $("#s-order").hidden) return;
+  renderOrder();
+  const e2 = $("#txnErr"), i2 = $("#txnIn");
+  if (i2) i2.value = v;
+  if (e2) { e2.textContent = ((r && r.error) || OFFLINE) + " Your transaction ID is still typed in. Tap I have paid to try again."; e2.hidden = false; }
 }
 
 /* ---------- admin: photos ---------- */
